@@ -7,11 +7,14 @@ import io.github.aldepe.portfolio.application.code.GetLanguageBreakdownUseCase;
 import io.github.aldepe.portfolio.application.code.port.CodeHostingSource;
 import io.github.aldepe.portfolio.infrastructure.github.GitHubApi;
 import io.github.aldepe.portfolio.infrastructure.code.CachingCodeHostingSource;
+import io.github.aldepe.portfolio.infrastructure.code.JsonFileCodeSnapshotStore;
+import io.github.aldepe.portfolio.infrastructure.code.LastGoodCopyCodeHostingSource;
 import io.github.aldepe.portfolio.infrastructure.code.ResilientCodeHostingSource;
 import io.github.aldepe.portfolio.infrastructure.github.ETagCacheInterceptor;
 import io.github.aldepe.portfolio.infrastructure.github.GitHubCodeHostingSource;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.github.resilience4j.retry.RetryRegistry;
+import java.time.Clock;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
@@ -21,6 +24,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.support.RestClientAdapter;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 @EnableCaching
@@ -46,16 +50,19 @@ class GitHubConfiguration {
     }
 
     /**
-     * The GitHub adapter wrapped in decorators. Each one adds a single concern.
+     * The GitHub adapter wrapped in decorators. Each one adds a single concern:
+     * last good copy, then cache, then retries and circuit breaker, then the real calls.
      */
     @Bean
     CodeHostingSource codeHostingSource(GitHubApi api, GitHubProperties properties, CacheManager caches,
-            CircuitBreakerRegistry circuitBreakers, RetryRegistry retries) {
+            CircuitBreakerRegistry circuitBreakers, RetryRegistry retries, ObjectMapper objectMapper) {
         CodeHostingSource gitHub = new GitHubCodeHostingSource(api, properties.username());
         CodeHostingSource resilient = new ResilientCodeHostingSource(gitHub,
                 circuitBreakers.circuitBreaker(RESILIENCE_NAME), retries.retry(RESILIENCE_NAME));
-        return new CachingCodeHostingSource(resilient,
+        CodeHostingSource cached = new CachingCodeHostingSource(resilient,
                 caches.getCache(REPOSITORIES_CACHE), caches.getCache(LANGUAGES_CACHE));
+        return new LastGoodCopyCodeHostingSource(cached,
+                new JsonFileCodeSnapshotStore(properties.snapshotFile(), objectMapper), Clock.systemUTC());
     }
 
     @Bean

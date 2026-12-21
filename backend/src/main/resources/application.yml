@@ -12,6 +12,7 @@ portfolio:
     file: file:../data/resume.json
   github:
     username: Aldepe
+    snapshot-file: file:../site-data/github-snapshot.json
     token: ${GITHUB_TOKEN:}
     featured:
       - aldepe.github.io
