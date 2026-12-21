@@ -7,8 +7,11 @@ import io.github.aldepe.portfolio.application.code.GetLanguageBreakdownUseCase;
 import io.github.aldepe.portfolio.application.code.port.CodeHostingSource;
 import io.github.aldepe.portfolio.infrastructure.github.GitHubApi;
 import io.github.aldepe.portfolio.infrastructure.code.CachingCodeHostingSource;
+import io.github.aldepe.portfolio.infrastructure.code.ResilientCodeHostingSource;
 import io.github.aldepe.portfolio.infrastructure.github.ETagCacheInterceptor;
 import io.github.aldepe.portfolio.infrastructure.github.GitHubCodeHostingSource;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+import io.github.resilience4j.retry.RetryRegistry;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
@@ -24,6 +27,10 @@ import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 @EnableConfigurationProperties(GitHubProperties.class)
 class GitHubConfiguration {
 
+    static final String REPOSITORIES_CACHE = "github-repositories";
+    static final String LANGUAGES_CACHE = "github-languages";
+    static final String RESILIENCE_NAME = "github";
+
     @Bean
     GitHubApi gitHubApi(RestClient.Builder builder, GitHubProperties properties) {
         RestClient.Builder client = builder.clone()
@@ -38,16 +45,16 @@ class GitHubConfiguration {
                 .createClient(GitHubApi.class);
     }
 
-    static final String REPOSITORIES_CACHE = "github-repositories";
-    static final String LANGUAGES_CACHE = "github-languages";
-
     /**
      * The GitHub adapter wrapped in decorators. Each one adds a single concern.
      */
     @Bean
-    CodeHostingSource codeHostingSource(GitHubApi api, GitHubProperties properties, CacheManager caches) {
+    CodeHostingSource codeHostingSource(GitHubApi api, GitHubProperties properties, CacheManager caches,
+            CircuitBreakerRegistry circuitBreakers, RetryRegistry retries) {
         CodeHostingSource gitHub = new GitHubCodeHostingSource(api, properties.username());
-        return new CachingCodeHostingSource(gitHub,
+        CodeHostingSource resilient = new ResilientCodeHostingSource(gitHub,
+                circuitBreakers.circuitBreaker(RESILIENCE_NAME), retries.retry(RESILIENCE_NAME));
+        return new CachingCodeHostingSource(resilient,
                 caches.getCache(REPOSITORIES_CACHE), caches.getCache(LANGUAGES_CACHE));
     }
 

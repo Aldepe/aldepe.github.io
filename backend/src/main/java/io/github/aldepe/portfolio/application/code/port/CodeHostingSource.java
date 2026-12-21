@@ -9,6 +9,9 @@ import java.util.Map;
  */
 public interface CodeHostingSource {
 
+    /**
+     * @throws CodeHostingUnavailableException if the data cannot be read
+     */
     List<CodeRepository> publicRepositories();
 
     /**

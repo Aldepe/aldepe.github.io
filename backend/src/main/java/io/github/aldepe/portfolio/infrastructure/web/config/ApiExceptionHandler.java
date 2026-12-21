@@ -1,5 +1,6 @@
 package io.github.aldepe.portfolio.infrastructure.web.config;
 
+import io.github.aldepe.portfolio.application.code.port.CodeHostingUnavailableException;
 import io.github.aldepe.portfolio.application.resume.port.ResumeUnavailableException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +26,15 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.SERVICE_UNAVAILABLE, "The CV is not available right now. Try again later.");
         problem.setTitle("CV not available");
+        return problem;
+    }
+
+    @ExceptionHandler(CodeHostingUnavailableException.class)
+    ProblemDetail handleCodeHostingUnavailable(CodeHostingUnavailableException e) {
+        log.warn("Code host data not available: {}", e.getMessage());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.SERVICE_UNAVAILABLE, "Repository data is not available right now. Try again later.");
+        problem.setTitle("Repository data not available");
         return problem;
     }
 }

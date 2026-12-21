@@ -18,3 +18,23 @@ portfolio:
       - workout-api
       - workout-lab
       - workout-web
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      github:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 60s
+  retry:
+    instances:
+      github:
+        max-attempts: 3
+        wait-duration: 500ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        # Only network errors and 5xx answers are worth another try.
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
