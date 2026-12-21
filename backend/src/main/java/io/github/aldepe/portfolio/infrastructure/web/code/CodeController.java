@@ -4,6 +4,8 @@ import io.github.aldepe.portfolio.application.code.GetContributionCalendarUseCas
 import io.github.aldepe.portfolio.application.code.GetFeaturedRepositoriesUseCase;
 import io.github.aldepe.portfolio.application.code.GetLanguageBreakdownUseCase;
 import io.github.aldepe.portfolio.application.code.GetRecentCommitsUseCase;
+import io.github.aldepe.portfolio.domain.content.ContentLanguage;
+import io.github.aldepe.portfolio.infrastructure.web.config.LanguageParameter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -12,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -37,8 +40,9 @@ class CodeController {
 
     @Operation(summary = "Repositories I want to highlight, in my chosen order")
     @GetMapping(path = "/repositories", version = "v1")
-    List<RepositoryResponse> repositories() {
-        return featuredRepositories.getFeaturedRepositories().stream().map(RepositoryResponse::from).toList();
+    List<RepositoryResponse> repositories(
+            @LanguageParameter @RequestParam(name = "lang", defaultValue = "en") ContentLanguage language) {
+        return featuredRepositories.getFeaturedRepositories(language).stream().map(RepositoryResponse::from).toList();
     }
 
     @Operation(summary = "Share of code per language across my own repositories",

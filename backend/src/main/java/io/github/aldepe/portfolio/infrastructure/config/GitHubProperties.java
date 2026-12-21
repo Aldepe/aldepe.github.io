@@ -13,6 +13,7 @@ import org.springframework.validation.annotation.Validated;
  * @param token optional. Without it GitHub allows 60 calls per hour.
  * @param featured repositories to show, in this order. Empty means "the most recent ones".
  * @param snapshotFile where the last good data is saved, used when GitHub is not available
+ * @param descriptionsFile my own descriptions of the repositories, in each language
  */
 @Validated
 @ConfigurationProperties(prefix = "portfolio.github")
@@ -24,7 +25,8 @@ public record GitHubProperties(
         @DefaultValue("6") int recentLimit,
         @DefaultValue("1.0") double languageMinimumPercent,
         @DefaultValue("10") int recentCommitsLimit,
-        @NotNull Path snapshotFile) {
+        @NotNull Path snapshotFile,
+        @NotNull Path descriptionsFile) {
 
     public boolean hasToken() {
         return token != null && !token.isBlank();

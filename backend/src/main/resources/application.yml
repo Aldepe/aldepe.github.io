@@ -19,6 +19,7 @@ portfolio:
   github:
     username: Aldepe
     snapshot-file: file:../site-data/github-snapshot.json
+    descriptions-file: file:../data/repositories.json
     token: ${GITHUB_TOKEN:}
     featured:
       - aldepe.github.io

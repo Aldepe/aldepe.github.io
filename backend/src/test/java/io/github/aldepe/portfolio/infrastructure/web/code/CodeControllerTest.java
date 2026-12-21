@@ -13,6 +13,7 @@ import io.github.aldepe.portfolio.domain.code.CodeRepository;
 import io.github.aldepe.portfolio.domain.code.ContributionCalendar;
 import io.github.aldepe.portfolio.domain.code.ContributionDay;
 import io.github.aldepe.portfolio.domain.code.LanguageShare;
+import io.github.aldepe.portfolio.domain.content.ContentLanguage;
 import java.net.URI;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -46,7 +47,7 @@ class CodeControllerTest {
 
     @Test
     void returnsFeaturedRepositories() {
-        given(featuredRepositories.getFeaturedRepositories()).willReturn(List.of(new CodeRepository(
+        given(featuredRepositories.getFeaturedRepositories(ContentLanguage.EN)).willReturn(List.of(new CodeRepository(
                 "workout-api", "Workout API", URI.create("https://github.com/Aldepe/workout-api"), "Python",
                 3, 1, Instant.parse("2026-12-18T17:09:14Z"), List.of("django"), false, false)));
 
@@ -59,7 +60,7 @@ class CodeControllerTest {
 
     @Test
     void returnsServiceUnavailableWhenGitHubCannotBeReached() {
-        given(featuredRepositories.getFeaturedRepositories())
+        given(featuredRepositories.getFeaturedRepositories(ContentLanguage.EN))
                 .willThrow(new CodeHostingUnavailableException("down", null));
 
         var response = mvc.get().uri("/api/v1/code/repositories").exchange();

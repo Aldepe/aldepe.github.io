@@ -26,6 +26,10 @@ public record CodeRepository(
         topics = topics == null ? List.of() : List.copyOf(topics);
     }
 
+    public CodeRepository withDescription(String newDescription) {
+        return new CodeRepository(name, newDescription, url, mainLanguage, stars, forks, lastPush, topics, fork, archived);
+    }
+
     /**
      * Forks and archived repositories are not my current work.
      */

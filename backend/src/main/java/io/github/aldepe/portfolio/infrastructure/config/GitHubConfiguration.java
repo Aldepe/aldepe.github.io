@@ -12,6 +12,7 @@ import io.github.aldepe.portfolio.application.code.port.CodeHostingSource;
 import io.github.aldepe.portfolio.infrastructure.github.GitHubApi;
 import io.github.aldepe.portfolio.infrastructure.code.CachingCodeHostingSource;
 import io.github.aldepe.portfolio.infrastructure.code.JsonFileCodeSnapshotStore;
+import io.github.aldepe.portfolio.infrastructure.code.JsonFileRepositoryDescriptions;
 import io.github.aldepe.portfolio.infrastructure.code.LastGoodCopyCodeHostingSource;
 import io.github.aldepe.portfolio.infrastructure.code.ResilientCodeHostingSource;
 import io.github.aldepe.portfolio.infrastructure.github.ETagCacheInterceptor;
@@ -72,8 +73,9 @@ class GitHubConfiguration {
 
     @Bean
     GetFeaturedRepositoriesUseCase getFeaturedRepositoriesUseCase(CodeHostingSource source,
-            GitHubProperties properties) {
-        return new GetFeaturedRepositoriesService(source, properties.featured(), properties.recentLimit());
+            GitHubProperties properties, ObjectMapper objectMapper) {
+        var descriptions = new JsonFileRepositoryDescriptions(properties.descriptionsFile(), objectMapper);
+        return new GetFeaturedRepositoriesService(source, descriptions, properties.featured(), properties.recentLimit());
     }
 
     @Bean
