@@ -2,6 +2,7 @@ package io.github.aldepe.portfolio.infrastructure.web.resume;
 
 import io.github.aldepe.portfolio.application.resume.GetResumeUseCase;
 import io.github.aldepe.portfolio.domain.content.ContentLanguage;
+import io.github.aldepe.portfolio.infrastructure.web.config.LanguageParameter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -11,6 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Resume", description = "My CV")
@@ -33,7 +35,7 @@ class ResumeController {
             content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                     schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping(version = "v1", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResumeResponse getResume() {
-        return mapper.toResponse(getResume.getResume(ContentLanguage.DEFAULT));
+    ResumeResponse getResume(@LanguageParameter @RequestParam(name = "lang", defaultValue = "en") ContentLanguage language) {
+        return mapper.toResponse(getResume.getResume(language));
     }
 }

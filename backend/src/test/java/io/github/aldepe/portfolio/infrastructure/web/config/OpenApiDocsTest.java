@@ -27,6 +27,15 @@ class OpenApiDocsTest {
     }
 
     @Test
+    void documentsTheLanguagesTheResumeCanBeAskedIn() {
+        var response = mvc.get().uri("/v3/api-docs").exchange();
+
+        assertThat(response).bodyJson()
+                .extractingPath("$.paths['/api/v1/resume'].get.parameters[?(@.name == 'lang')].schema.enum[*]")
+                .asArray().containsExactly("en", "ca", "es");
+    }
+
+    @Test
     void servesSwaggerUi() {
         var response = mvc.get().uri("/swagger-ui/index.html").exchange();
 

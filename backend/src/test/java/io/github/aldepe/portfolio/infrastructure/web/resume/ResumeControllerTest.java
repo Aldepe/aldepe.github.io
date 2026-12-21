@@ -45,6 +45,21 @@ class ResumeControllerTest {
     }
 
     @Test
+    void returnsTheResumeInTheAskedLanguage() {
+        given(getResume.getResume(ContentLanguage.CA)).willReturn(sampleResume());
+
+        assertThat(mvc.get().uri("/api/v1/resume?lang=ca").exchange()).hasStatusOk();
+    }
+
+    @Test
+    void rejectsAnUnknownLanguageWithAProblem() {
+        var response = mvc.get().uri("/api/v1/resume?lang=fr").exchange();
+
+        assertThat(response).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(response).hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
+    }
+
+    @Test
     void rejectsAnUnknownVersionWithAProblem() {
         var response = mvc.get().uri("/api/v9/resume").exchange();
 
