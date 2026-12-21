@@ -3,6 +3,13 @@ import '@fontsource/press-start-2p/latin-400.css';
 import '@fontsource/vt323/latin-400.css';
 import './styles/base.css';
 import './styles/screens.css';
+import './styles/effects.css';
+import { addBackdrop } from './effects/backdrop.js';
+import { addCrt } from './effects/crt.js';
+import { boot } from './effects/boot.js';
 import { startApp } from './app.js';
 
+addBackdrop();
+addCrt();
 startApp(document.getElementById('app'));
+boot();
