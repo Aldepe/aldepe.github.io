@@ -1,0 +1,64 @@
+/* The four colours of a CGA screen. */
+:root {
+  --black: #000;
+  --cyan: #55ffff;
+  --magenta: #ff55ff;
+  --white: #fff;
+  --grey: #aaa;
+
+  --font-title: 'Press Start 2P', monospace;
+  --font-text: 'VT323', monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--black);
+  color: var(--white);
+  font: 22px/1.35 var(--font-text);
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--cyan);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 3px;
+}
+
+.title {
+  font-family: var(--font-title);
+  font-weight: normal;
+  line-height: 1.5;
+  color: var(--cyan);
+  text-shadow: 3px 3px 0 var(--magenta);
+}
+
+.box {
+  border: 3px solid var(--cyan);
+  box-shadow: 4px 4px 0 var(--magenta);
+  background: var(--black);
+  padding: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
