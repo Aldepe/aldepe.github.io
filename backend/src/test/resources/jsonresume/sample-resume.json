@@ -1,0 +1,17 @@
+{
+  "basics": {
+    "name": "Ana Test",
+    "label": "Backend Developer",
+    "url": "https://example.com",
+    "location": { "city": "Madrid", "countryCode": "ES" },
+    "profiles": [{ "network": "GitHub", "username": "ana", "url": "https://github.com/ana" }],
+    "somethingCustom": "ignored"
+  },
+  "work": [
+    { "name": "First Job", "position": "Junior", "startDate": "2019", "endDate": "2021-06-30" },
+    { "name": "Current Job", "position": "Senior", "startDate": "2021-07", "highlights": ["Did things"] }
+  ],
+  "education": [
+    { "institution": "Uni", "area": "CS", "studyType": "Degree", "startDate": "2015", "endDate": "2019" }
+  ]
+}

@@ -1,3 +1,7 @@
 spring:
   application:
     name: portfolio
+
+portfolio:
+  resume:
+    file: ../data/resume.json

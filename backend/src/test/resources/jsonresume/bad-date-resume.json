@@ -1,0 +1,4 @@
+{
+  "basics": { "name": "Ana Test" },
+  "work": [{ "name": "Job", "position": "Dev", "startDate": "June 2020" }]
+}
