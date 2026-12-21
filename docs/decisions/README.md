@@ -10,3 +10,4 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0004](0004-hexagonal-architecture.md) | Hexagonal architecture for the backend |
 | [0005](0005-java-21-spring-boot-maven.md) | Java 21, Spring Boot 4 and Maven |
 | [0006](0006-monorepo-and-plain-frontend.md) | Monorepo with a plain HTML, CSS and JavaScript frontend |
+| [0007](0007-rest-api-design.md) | REST API design: path versioning, DTOs, OpenAPI and problem details |
