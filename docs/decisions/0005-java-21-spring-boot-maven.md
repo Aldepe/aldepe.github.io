@@ -1,4 +1,4 @@
-# ADR-0005: Java 21, Spring Boot 3 and Maven
+# ADR-0005: Java 21, Spring Boot 4 and Maven
 
 - **Status:** Accepted
 - **Date:** 2026-12-21
@@ -18,7 +18,7 @@ in enterprise or banking teams who opens the repo.
 
 ## Decision
 
-Java 21, the latest Spring Boot 3 release and Maven with the Maven Wrapper, so the project builds
+Java 21, the latest Spring Boot 4 release and Maven with the Maven Wrapper, so the project builds
 the same way on any machine and in CI without installing Maven.
 
 ## Consequences
@@ -26,3 +26,7 @@ the same way on any machine and in CI without installing Maven.
 - Records are used for the domain model and for API responses, which keeps the code short.
 - Virtual threads can be turned on for the calls to external APIs with one property.
 - Moving to Java 25 later is a version bump in `pom.xml` and in the CI workflow.
+- I first planned Spring Boot 3, which is still the most common version in banking projects.
+  Free support for the 3.x line has ended, so a new project on it would start out of date.
+  Spring Boot 4 runs on Java 21 and brings built-in retry and concurrency limits, which this
+  project needs for the external APIs.

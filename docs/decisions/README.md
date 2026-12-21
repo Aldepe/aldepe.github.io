@@ -8,5 +8,5 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0002](0002-json-resume-as-source-of-truth.md) | JSON Resume file as the single source of truth for the CV |
 | [0003](0003-linkedin-posts-from-url-list.md) | LinkedIn posts from a list of URLs and the official embed |
 | [0004](0004-hexagonal-architecture.md) | Hexagonal architecture for the backend |
-| [0005](0005-java-21-spring-boot-maven.md) | Java 21, Spring Boot 3 and Maven |
+| [0005](0005-java-21-spring-boot-maven.md) | Java 21, Spring Boot 4 and Maven |
 | [0006](0006-monorepo-and-plain-frontend.md) | Monorepo with a plain HTML, CSS and JavaScript frontend |
