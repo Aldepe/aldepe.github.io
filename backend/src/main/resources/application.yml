@@ -1,6 +1,10 @@
 spring:
   application:
     name: portfolio
+  cache:
+    cache-names: github-repositories, github-languages
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=30m,recordStats
 
 portfolio:
   resume:
