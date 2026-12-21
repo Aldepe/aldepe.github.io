@@ -1,6 +1,6 @@
 # ADR-0003: LinkedIn posts from a list of URLs
 
-- **Status:** Accepted
+- **Status:** Replaced by ADR-0011
 - **Date:** 2026-12-21
 
 ## Context

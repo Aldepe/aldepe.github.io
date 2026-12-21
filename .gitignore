@@ -26,3 +26,6 @@ Thumbs.db
 # Local config
 .env
 application-local.yml
+
+# LinkedIn data export, may contain private posts
+data/private/
