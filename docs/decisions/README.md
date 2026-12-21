@@ -13,3 +13,4 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0007](0007-rest-api-design.md) | REST API design: path versioning, DTOs, OpenAPI and problem details |
 | [0008](0008-github-integration.md) | GitHub integration: HTTP interface, Resilience4j, ETag cache and last good copy |
 | [0009](0009-decorator-chain-for-external-data.md) | Decorator chain for external data: last good copy, cache, resilience |
+| [0010](0010-github-activity-and-contributions.md) | GitHub activity from commit search and contribution calendar from GraphQL |
