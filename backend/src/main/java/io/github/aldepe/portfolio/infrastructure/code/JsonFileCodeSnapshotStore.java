@@ -1,12 +1,16 @@
 package io.github.aldepe.portfolio.infrastructure.code;
 
+import io.github.aldepe.portfolio.domain.code.CodeCommit;
 import io.github.aldepe.portfolio.domain.code.CodeRepository;
+import io.github.aldepe.portfolio.domain.code.ContributionCalendar;
+import io.github.aldepe.portfolio.domain.code.ContributionDay;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -59,18 +63,47 @@ public class JsonFileCodeSnapshotStore implements CodeSnapshotStore {
 
     // The file format is kept apart from the domain records so they can change freely.
     record SnapshotJson(Instant updatedAt, List<RepositoryJson> repositories,
-            Map<String, Map<String, Long>> languages) {
+            Map<String, Map<String, Long>> languages, List<CommitJson> commits, List<DayJson> calendar) {
 
         static SnapshotJson from(CodeSnapshot snapshot) {
             return new SnapshotJson(snapshot.updatedAt(),
                     snapshot.repositories().stream().map(RepositoryJson::from).toList(),
-                    snapshot.languages());
+                    snapshot.languages(),
+                    snapshot.commits().stream().map(CommitJson::from).toList(),
+                    snapshot.calendar() == null ? null
+                            : snapshot.calendar().days().stream().map(DayJson::from).toList());
         }
 
         CodeSnapshot toSnapshot() {
             return new CodeSnapshot(updatedAt,
                     repositories == null ? List.of() : repositories.stream().map(RepositoryJson::toDomain).toList(),
-                    languages);
+                    languages,
+                    commits == null ? List.of() : commits.stream().map(CommitJson::toDomain).toList(),
+                    calendar == null ? null
+                            : new ContributionCalendar(calendar.stream().map(DayJson::toDomain).toList()));
+        }
+    }
+
+    record CommitJson(String repository, String message, String url, Instant date) {
+
+        static CommitJson from(CodeCommit commit) {
+            return new CommitJson(commit.repository(), commit.message(),
+                    commit.url() == null ? null : commit.url().toString(), commit.date());
+        }
+
+        CodeCommit toDomain() {
+            return new CodeCommit(repository, message, url == null ? null : URI.create(url), date);
+        }
+    }
+
+    record DayJson(LocalDate date, int count) {
+
+        static DayJson from(ContributionDay day) {
+            return new DayJson(day.date(), day.count());
+        }
+
+        ContributionDay toDomain() {
+            return new ContributionDay(date, count);
         }
     }
 

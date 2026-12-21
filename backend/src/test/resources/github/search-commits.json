@@ -1,0 +1,17 @@
+{
+  "total_count": 2,
+  "items": [
+    {
+      "sha": "aaa",
+      "html_url": "https://github.com/Aldepe/demo/commit/aaa",
+      "commit": { "message": "feat: add things\n\nDetails", "author": { "date": "2026-12-21T20:16:35.000+01:00" } },
+      "repository": { "name": "demo", "private": false }
+    },
+    {
+      "sha": "bbb",
+      "html_url": "https://github.com/Aldepe/secret/commit/bbb",
+      "commit": { "message": "private work", "author": { "date": "2026-12-20T10:00:00.000+01:00" } },
+      "repository": { "name": "secret", "private": true }
+    }
+  ]
+}

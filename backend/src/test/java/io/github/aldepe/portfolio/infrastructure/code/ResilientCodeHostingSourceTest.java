@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.aldepe.portfolio.application.code.port.CodeHostingSource;
 import io.github.aldepe.portfolio.application.code.port.CodeHostingUnavailableException;
+import io.github.aldepe.portfolio.domain.code.CodeCommit;
 import io.github.aldepe.portfolio.domain.code.CodeRepository;
+import io.github.aldepe.portfolio.domain.code.ContributionCalendar;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
@@ -14,6 +16,7 @@ import io.github.resilience4j.retry.RetryConfig;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
@@ -84,6 +87,16 @@ class ResilientCodeHostingSourceTest {
         @Override
         public Map<String, Long> languagesOf(String repositoryName) {
             return Map.of();
+        }
+
+        @Override
+        public List<CodeCommit> recentCommits(int limit) {
+            return List.of();
+        }
+
+        @Override
+        public Optional<ContributionCalendar> contributionCalendar() {
+            return Optional.empty();
         }
     }
 }

@@ -23,6 +23,7 @@ public record GitHubProperties(
         @DefaultValue List<String> featured,
         @DefaultValue("6") int recentLimit,
         @DefaultValue("1.0") double languageMinimumPercent,
+        @DefaultValue("10") int recentCommitsLimit,
         @NotNull Path snapshotFile) {
 
     public boolean hasToken() {

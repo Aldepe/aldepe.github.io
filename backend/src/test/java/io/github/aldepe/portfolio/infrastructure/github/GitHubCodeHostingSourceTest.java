@@ -5,6 +5,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import io.github.aldepe.portfolio.domain.code.CodeCommit;
 import io.github.aldepe.portfolio.domain.code.CodeRepository;
 import java.time.Instant;
 import java.util.List;
@@ -48,6 +49,18 @@ class GitHubCodeHostingSourceTest {
         assertThat(first.topics()).containsExactly("django", "redis");
         assertThat(repositories.get(1).fork()).isTrue();
         server.verify();
+    }
+
+    @Test
+    void readsRecentCommitsAndSkipsPrivateOnes() {
+        server.expect(requestTo("https://api.github.com/search/commits?sort=author-date&order=desc&q=author%3AAldepe&per_page=5"))
+                .andRespond(withSuccess(new ClassPathResource("github/search-commits.json"), MediaType.APPLICATION_JSON));
+
+        List<CodeCommit> commits = source.recentCommits(5);
+
+        assertThat(commits).hasSize(1);
+        assertThat(commits.get(0).title()).isEqualTo("feat: add things");
+        assertThat(commits.get(0).date()).isEqualTo(Instant.parse("2026-12-21T19:16:35Z"));
     }
 
     @Test

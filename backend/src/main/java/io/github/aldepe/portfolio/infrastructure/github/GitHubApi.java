@@ -3,6 +3,7 @@ package io.github.aldepe.portfolio.infrastructure.github;
 import java.util.List;
 import java.util.Map;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.annotation.HttpExchange;
 
@@ -17,4 +18,7 @@ public interface GitHubApi {
 
     @GetExchange("/repos/{owner}/{repository}/languages")
     Map<String, Long> languages(@PathVariable String owner, @PathVariable String repository);
+
+    @GetExchange("/search/commits?sort=author-date&order=desc")
+    GitHubCommitSearchJson searchCommits(@RequestParam("q") String query, @RequestParam("per_page") int perPage);
 }

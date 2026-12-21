@@ -2,13 +2,16 @@ package io.github.aldepe.portfolio.infrastructure.code;
 
 import io.github.aldepe.portfolio.application.code.port.CodeHostingSource;
 import io.github.aldepe.portfolio.application.code.port.CodeHostingUnavailableException;
+import io.github.aldepe.portfolio.domain.code.CodeCommit;
 import io.github.aldepe.portfolio.domain.code.CodeRepository;
+import io.github.aldepe.portfolio.domain.code.ContributionCalendar;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.retry.Retry;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
@@ -36,6 +39,16 @@ public class ResilientCodeHostingSource implements CodeHostingSource {
     @Override
     public Map<String, Long> languagesOf(String repositoryName) {
         return call(() -> delegate.languagesOf(repositoryName), "languages of " + repositoryName);
+    }
+
+    @Override
+    public List<CodeCommit> recentCommits(int limit) {
+        return call(() -> delegate.recentCommits(limit), "recent commits");
+    }
+
+    @Override
+    public Optional<ContributionCalendar> contributionCalendar() {
+        return call(delegate::contributionCalendar, "contribution calendar");
     }
 
     private <T> T call(Supplier<T> action, String what) {

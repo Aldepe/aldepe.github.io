@@ -2,11 +2,15 @@ package io.github.aldepe.portfolio.infrastructure.code;
 
 import io.github.aldepe.portfolio.application.code.port.CodeHostingSource;
 import io.github.aldepe.portfolio.application.code.port.CodeHostingUnavailableException;
+import io.github.aldepe.portfolio.domain.code.CodeCommit;
 import io.github.aldepe.portfolio.domain.code.CodeRepository;
+import io.github.aldepe.portfolio.domain.code.ContributionCalendar;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,11 +41,7 @@ public class LastGoodCopyCodeHostingSource implements CodeHostingSource {
             update(snapshot.withRepositories(fresh, clock.instant()));
             return fresh;
         } catch (CodeHostingUnavailableException e) {
-            if (snapshot.updatedAt() == null) {
-                throw e;
-            }
-            log.warn("Using saved repositories from {} because: {}", snapshot.updatedAt(), e.getMessage());
-            return snapshot.repositories();
+            return saved("repositories", e, () -> snapshot.hasData() ? snapshot.repositories() : null);
         }
     }
 
@@ -52,13 +52,41 @@ public class LastGoodCopyCodeHostingSource implements CodeHostingSource {
             update(snapshot.withLanguages(repositoryName, fresh, clock.instant()));
             return fresh;
         } catch (CodeHostingUnavailableException e) {
-            Map<String, Long> saved = snapshot.languages().get(repositoryName);
-            if (saved == null) {
-                throw e;
-            }
-            log.warn("Using saved languages of {} because: {}", repositoryName, e.getMessage());
-            return saved;
+            return saved("languages of " + repositoryName, e, () -> snapshot.languages().get(repositoryName));
         }
+    }
+
+    @Override
+    public List<CodeCommit> recentCommits(int limit) {
+        try {
+            List<CodeCommit> fresh = delegate.recentCommits(limit);
+            update(snapshot.withCommits(fresh, clock.instant()));
+            return fresh;
+        } catch (CodeHostingUnavailableException e) {
+            return saved("recent commits", e, () -> snapshot.hasData()
+                    ? snapshot.commits().stream().limit(limit).toList() : null);
+        }
+    }
+
+    @Override
+    public Optional<ContributionCalendar> contributionCalendar() {
+        try {
+            Optional<ContributionCalendar> fresh = delegate.contributionCalendar();
+            // An empty answer is valid (no token), so only real data replaces the copy.
+            fresh.ifPresent(calendar -> update(snapshot.withCalendar(calendar, clock.instant())));
+            return fresh;
+        } catch (CodeHostingUnavailableException e) {
+            return Optional.of(saved("contribution calendar", e, snapshot::calendar));
+        }
+    }
+
+    private <T> T saved(String what, CodeHostingUnavailableException error, Supplier<T> copy) {
+        T value = copy.get();
+        if (value == null) {
+            throw error;
+        }
+        log.warn("Using saved {} from {} because: {}", what, snapshot.updatedAt(), error.getMessage());
+        return value;
     }
 
     private synchronized void update(CodeSnapshot updated) {

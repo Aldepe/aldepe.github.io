@@ -3,7 +3,11 @@ package io.github.aldepe.portfolio.infrastructure.config;
 import io.github.aldepe.portfolio.application.code.GetFeaturedRepositoriesService;
 import io.github.aldepe.portfolio.application.code.GetFeaturedRepositoriesUseCase;
 import io.github.aldepe.portfolio.application.code.GetLanguageBreakdownService;
+import io.github.aldepe.portfolio.application.code.GetContributionCalendarService;
+import io.github.aldepe.portfolio.application.code.GetContributionCalendarUseCase;
 import io.github.aldepe.portfolio.application.code.GetLanguageBreakdownUseCase;
+import io.github.aldepe.portfolio.application.code.GetRecentCommitsService;
+import io.github.aldepe.portfolio.application.code.GetRecentCommitsUseCase;
 import io.github.aldepe.portfolio.application.code.port.CodeHostingSource;
 import io.github.aldepe.portfolio.infrastructure.github.GitHubApi;
 import io.github.aldepe.portfolio.infrastructure.code.CachingCodeHostingSource;
@@ -33,6 +37,7 @@ class GitHubConfiguration {
 
     static final String REPOSITORIES_CACHE = "github-repositories";
     static final String LANGUAGES_CACHE = "github-languages";
+    static final String ACTIVITY_CACHE = "github-activity";
     static final String RESILIENCE_NAME = "github";
 
     @Bean
@@ -60,7 +65,7 @@ class GitHubConfiguration {
         CodeHostingSource resilient = new ResilientCodeHostingSource(gitHub,
                 circuitBreakers.circuitBreaker(RESILIENCE_NAME), retries.retry(RESILIENCE_NAME));
         CodeHostingSource cached = new CachingCodeHostingSource(resilient,
-                caches.getCache(REPOSITORIES_CACHE), caches.getCache(LANGUAGES_CACHE));
+                caches.getCache(REPOSITORIES_CACHE), caches.getCache(LANGUAGES_CACHE), caches.getCache(ACTIVITY_CACHE));
         return new LastGoodCopyCodeHostingSource(cached,
                 new JsonFileCodeSnapshotStore(properties.snapshotFile(), objectMapper), Clock.systemUTC());
     }
@@ -75,5 +80,15 @@ class GitHubConfiguration {
     GetLanguageBreakdownUseCase getLanguageBreakdownUseCase(CodeHostingSource source,
             GitHubProperties properties) {
         return new GetLanguageBreakdownService(source, properties.languageMinimumPercent());
+    }
+
+    @Bean
+    GetRecentCommitsUseCase getRecentCommitsUseCase(CodeHostingSource source, GitHubProperties properties) {
+        return new GetRecentCommitsService(source, properties.recentCommitsLimit());
+    }
+
+    @Bean
+    GetContributionCalendarUseCase getContributionCalendarUseCase(CodeHostingSource source) {
+        return new GetContributionCalendarService(source);
     }
 }

@@ -2,7 +2,7 @@ spring:
   application:
     name: portfolio
   cache:
-    cache-names: github-repositories, github-languages
+    cache-names: github-repositories, github-languages, github-activity
     caffeine:
       spec: maximumSize=500,expireAfterWrite=30m,recordStats
 

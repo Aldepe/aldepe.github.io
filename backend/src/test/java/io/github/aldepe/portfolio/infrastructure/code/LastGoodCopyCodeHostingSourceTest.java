@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.aldepe.portfolio.application.code.port.CodeHostingSource;
 import io.github.aldepe.portfolio.application.code.port.CodeHostingUnavailableException;
+import io.github.aldepe.portfolio.domain.code.CodeCommit;
 import io.github.aldepe.portfolio.domain.code.CodeRepository;
+import io.github.aldepe.portfolio.domain.code.ContributionCalendar;
 import java.net.URI;
 import java.time.Clock;
 import java.time.Instant;
@@ -77,6 +79,16 @@ class LastGoodCopyCodeHostingSourceTest {
         public Map<String, Long> languagesOf(String repositoryName) {
             failIfDown();
             return Map.of("Java", 10L);
+        }
+
+        @Override
+        public List<CodeCommit> recentCommits(int limit) {
+            return List.of();
+        }
+
+        @Override
+        public Optional<ContributionCalendar> contributionCalendar() {
+            return Optional.empty();
         }
 
         private void failIfDown() {
