@@ -6,6 +6,7 @@ import io.github.aldepe.portfolio.application.code.GetLanguageBreakdownService;
 import io.github.aldepe.portfolio.application.code.GetLanguageBreakdownUseCase;
 import io.github.aldepe.portfolio.application.code.port.CodeHostingSource;
 import io.github.aldepe.portfolio.infrastructure.github.GitHubApi;
+import io.github.aldepe.portfolio.infrastructure.github.ETagCacheInterceptor;
 import io.github.aldepe.portfolio.infrastructure.github.GitHubCodeHostingSource;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -23,7 +24,8 @@ class GitHubConfiguration {
     GitHubApi gitHubApi(RestClient.Builder builder, GitHubProperties properties) {
         RestClient.Builder client = builder.clone()
                 .baseUrl(properties.baseUrl().toString())
-                .defaultHeader("X-GitHub-Api-Version", "2022-11-28");
+                .defaultHeader("X-GitHub-Api-Version", "2022-11-28")
+                .requestInterceptor(new ETagCacheInterceptor());
         if (properties.hasToken()) {
             client.defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + properties.token());
         }
