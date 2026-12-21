@@ -10,6 +10,9 @@ portfolio:
   resume:
     # The file: prefix is needed. Without it Spring looks inside the jar and rejects "..".
     file: file:../data/resume.json
+  posts:
+    published-file: file:../data/linkedin-posts.json
+    export-file: file:../data/private/Shares.csv
   github:
     username: Aldepe
     snapshot-file: file:../site-data/github-snapshot.json
