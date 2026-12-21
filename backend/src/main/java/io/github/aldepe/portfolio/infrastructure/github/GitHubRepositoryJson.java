@@ -1,0 +1,23 @@
+package io.github.aldepe.portfolio.infrastructure.github;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.time.Instant;
+import java.util.List;
+
+/**
+ * The fields of a GitHub repository that the site uses.
+ */
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record GitHubRepositoryJson(
+        String name,
+        String description,
+        @JsonProperty("html_url") String htmlUrl,
+        String language,
+        @JsonProperty("stargazers_count") int stars,
+        @JsonProperty("forks_count") int forks,
+        @JsonProperty("pushed_at") Instant pushedAt,
+        List<String> topics,
+        boolean fork,
+        boolean archived) {
+}

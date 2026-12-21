@@ -5,3 +5,11 @@ spring:
 portfolio:
   resume:
     file: ../data/resume.json
+  github:
+    username: Aldepe
+    token: ${GITHUB_TOKEN:}
+    featured:
+      - aldepe.github.io
+      - workout-api
+      - workout-lab
+      - workout-web

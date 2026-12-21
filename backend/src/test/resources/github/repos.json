@@ -1,0 +1,28 @@
+[
+  {
+    "id": 1,
+    "name": "workout-api",
+    "full_name": "Aldepe/workout-api",
+    "description": "Workout API",
+    "html_url": "https://github.com/Aldepe/workout-api",
+    "language": "Python",
+    "stargazers_count": 3,
+    "forks_count": 1,
+    "pushed_at": "2026-12-18T17:09:14Z",
+    "topics": ["django", "redis"],
+    "fork": false,
+    "archived": false,
+    "owner": { "login": "Aldepe" }
+  },
+  {
+    "id": 2,
+    "name": "some-fork",
+    "html_url": "https://github.com/Aldepe/some-fork",
+    "language": null,
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "pushed_at": "2024-03-07T15:32:16Z",
+    "fork": true,
+    "archived": false
+  }
+]
