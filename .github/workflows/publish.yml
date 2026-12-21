@@ -1,0 +1,69 @@
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Every 6 hours, to keep GitHub data fresh.
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one publish at a time. A newer run waits instead of cancelling a deploy halfway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # Last good copy of the GitHub data (ADR-0009). Each run saves a new one.
+      - name: Restore last good copy
+        uses: actions/cache@v6
+        with:
+          path: site-data
+          key: github-snapshot-${{ github.run_id }}
+          restore-keys: github-snapshot-
+
+      - name: Package backend
+        working-directory: backend
+        # Tests already run in the CI workflow.
+        run: ./mvnw -B -DskipTests package
+
+      - name: Export API to static files
+        working-directory: backend
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: java -jar target/portfolio-*.jar --spring.profiles.active=export
+
+      - name: Add frontend
+        run: cp -r frontend/. build/site/
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
