@@ -10,3 +10,7 @@ export function escape(value) {
 export function period({ start, end, current }) {
   return `${start} - ${current ? 'now' : end}`;
 }
+
+export function shortDate(isoDate) {
+  return isoDate.slice(0, 10);
+}

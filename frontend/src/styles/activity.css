@@ -1,0 +1,76 @@
+.heatmap {
+  display: grid;
+  grid-template-rows: repeat(7, 11px);
+  grid-auto-flow: column;
+  grid-auto-columns: 11px;
+  gap: 3px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.day {
+  background: #161616;
+}
+
+.day[class*='heat-'] {
+  opacity: 0;
+  animation: light-up-cell 0.1s forwards;
+}
+
+.heat-1 { background: #1f5f5f; }
+.heat-2 { background: #33aaaa; }
+.heat-3 { background: var(--cyan); }
+.heat-4 { background: var(--magenta); }
+
+.scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.scores p {
+  border: 2px solid var(--grey);
+  padding: 8px 10px;
+  color: var(--grey);
+}
+
+.scores b {
+  display: block;
+  margin-top: 6px;
+  font: 14px var(--font-title);
+  color: var(--cyan);
+}
+
+.repos {
+  list-style: none;
+  display: grid;
+  gap: 16px;
+}
+
+.repo {
+  border-left: 3px solid var(--magenta);
+  padding: 2px 0 2px 14px;
+  opacity: 0;
+  animation: grow-in 0.3s forwards;
+}
+
+.repo h2 {
+  font: 12px var(--font-title);
+  margin-bottom: 6px;
+}
+
+.tag {
+  color: var(--black);
+  background: var(--cyan);
+  padding: 0 6px;
+  margin-right: 6px;
+}
+
+.blink {
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes light-up-cell {
+  to { opacity: 1; }
+}
