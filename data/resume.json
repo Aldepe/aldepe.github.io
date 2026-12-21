@@ -1,0 +1,154 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Álvaro Delgado Pérez",
+    "label": "Software Engineer | Java Backend & BPM Developer",
+    "email": "alvarodeps10@gmail.com",
+    "url": "https://aldepe.github.io",
+    "summary": "Software engineer with experience in banking environments, enterprise application architecture and full-cycle development with Java, Spring Boot, IBM BPM and modern JavaScript. Used to incident analysis, monitoring, batch processing and support for critical banking systems. I like owning features end to end and working directly with clients to understand what they need.",
+    "location": {
+      "city": "Barcelona",
+      "countryCode": "ES"
+    },
+    "profiles": [
+      {
+        "network": "GitHub",
+        "username": "Aldepe",
+        "url": "https://github.com/Aldepe"
+      },
+      {
+        "network": "LinkedIn",
+        "username": "álvaro-delgado-pérez",
+        "url": "https://www.linkedin.com/in/%C3%A1lvaro-delgado-p%C3%A9rez"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "Babel",
+      "position": "Software Developer (BPM & JavaScript)",
+      "description": "Unicaja Bank project",
+      "startDate": "2026-06",
+      "endDate": "2026-12",
+      "highlights": [
+        "Led the end-to-end development of critical business features in BPM environments with a high level of autonomy.",
+        "Main technical contact for Unicaja stakeholders: gathered requirements, defined the architecture and kept it aligned with business goals.",
+        "Built and optimized complex BPM workflows and custom JavaScript solutions for banking operations.",
+        "Designed relational schemas and tuned SQL queries in PostgreSQL for backend integrations."
+      ]
+    },
+    {
+      "name": "NTT DATA",
+      "position": "Software Engineer, Java & BPM Developer",
+      "description": "CaixaBank project",
+      "startDate": "2023",
+      "endDate": "2026-02",
+      "highlights": [
+        "Developed and maintained backend systems and microservices with Java 8+ and Spring Boot, including batch processes and REST APIs integrated with banking host systems.",
+        "Improved core processes in IBM BPM with JavaScript and maintained frontend features in Angular and TypeScript.",
+        "Tier-2 and Tier-3 production support for critical banking systems, including incident analysis and on-call rotations.",
+        "Set up monitoring with Grafana and Kibana and used PostgreSQL data analysis to detect issues early.",
+        "Worked with CI/CD pipelines (GitLab, Jenkins, Docker, Kubernetes) in Scrum and Kanban teams."
+      ]
+    },
+    {
+      "name": "La Salle BCN",
+      "position": "Teaching Assistant",
+      "startDate": "2021",
+      "endDate": "2023",
+      "highlights": [
+        "Prepared practical exercises and helped students with computer hardware and systems fundamentals.",
+        "Reviewed assignments and technical projects together with the academic staff."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "La Salle BCN",
+      "area": "Software Development and Architecture",
+      "studyType": "Master's degree",
+      "startDate": "2023",
+      "endDate": "2024"
+    },
+    {
+      "institution": "La Salle BCN",
+      "area": "Computer Engineering",
+      "studyType": "Bachelor's degree",
+      "startDate": "2019",
+      "endDate": "2023"
+    },
+    {
+      "institution": "La Salle TGN",
+      "area": "Technical Baccalaureate",
+      "studyType": "Baccalaureate",
+      "startDate": "2017",
+      "endDate": "2019"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Programming languages",
+      "keywords": ["Java", "JavaScript", "TypeScript", "Python", "SQL"]
+    },
+    {
+      "name": "Backend and architecture",
+      "keywords": ["Spring Boot", "REST APIs", "Microservices", "Hexagonal Architecture", "Clean Code", "SOLID", "Batch Processing"]
+    },
+    {
+      "name": "Frontend and testing",
+      "keywords": ["Angular", "JUnit", "Unit Testing", "Integration Testing"]
+    },
+    {
+      "name": "BPM and enterprise tools",
+      "keywords": ["IBM BPM", "Maximo", "Jaspersoft", "Workflow Automation"]
+    },
+    {
+      "name": "Databases",
+      "keywords": ["PostgreSQL", "MongoDB", "Neo4j"]
+    },
+    {
+      "name": "DevOps, cloud and observability",
+      "keywords": ["Jenkins", "GitLab CI", "Docker", "Kubernetes", "AWS", "Linux", "Grafana", "Kibana"]
+    },
+    {
+      "name": "Ways of working",
+      "keywords": ["Scrum", "Kanban", "ITIL", "Incident Management", "Technical Leadership"]
+    }
+  ],
+  "languages": [
+    {
+      "language": "Spanish",
+      "fluency": "Native speaker"
+    },
+    {
+      "language": "English",
+      "fluency": "Advanced (C1)"
+    }
+  ],
+  "projects": [
+    {
+      "name": "aldepe.github.io",
+      "description": "This site. A Spring Boot backend with hexagonal architecture that builds my CV site from several data sources.",
+      "url": "https://github.com/Aldepe/aldepe.github.io",
+      "keywords": ["Java", "Spring Boot", "GitHub Actions"]
+    },
+    {
+      "name": "workout-api",
+      "description": "Workout tracking API with idempotent writes, rate limiting and caching.",
+      "url": "https://github.com/Aldepe/workout-api",
+      "keywords": ["Python", "Django", "PostgreSQL", "Redis", "Celery"]
+    },
+    {
+      "name": "workout-web",
+      "description": "Flutter Web client for workout-api.",
+      "url": "https://github.com/Aldepe/workout-web",
+      "keywords": ["Flutter", "Dart"]
+    },
+    {
+      "name": "workout-lab",
+      "description": "Visual lab that measures rate limiting, idempotency, caching and retries against the real API.",
+      "url": "https://github.com/Aldepe/workout-lab",
+      "keywords": ["Flutter", "Load testing"]
+    }
+  ]
+}
