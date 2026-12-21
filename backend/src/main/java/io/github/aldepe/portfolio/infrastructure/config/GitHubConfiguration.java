@@ -61,7 +61,7 @@ class GitHubConfiguration {
     @Bean
     CodeHostingSource codeHostingSource(GitHubApi api, GitHubProperties properties, CacheManager caches,
             CircuitBreakerRegistry circuitBreakers, RetryRegistry retries, ObjectMapper objectMapper) {
-        CodeHostingSource gitHub = new GitHubCodeHostingSource(api, properties.username());
+        CodeHostingSource gitHub = new GitHubCodeHostingSource(api, properties.username(), properties.hasToken());
         CodeHostingSource resilient = new ResilientCodeHostingSource(gitHub,
                 circuitBreakers.circuitBreaker(RESILIENCE_NAME), retries.retry(RESILIENCE_NAME));
         CodeHostingSource cached = new CachingCodeHostingSource(resilient,

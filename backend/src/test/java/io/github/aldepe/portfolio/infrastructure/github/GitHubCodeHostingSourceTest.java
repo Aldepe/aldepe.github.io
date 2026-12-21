@@ -1,17 +1,22 @@
 package io.github.aldepe.portfolio.infrastructure.github;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import io.github.aldepe.portfolio.domain.code.CodeCommit;
 import io.github.aldepe.portfolio.domain.code.CodeRepository;
+import io.github.aldepe.portfolio.domain.code.ContributionCalendar;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
@@ -22,6 +27,7 @@ class GitHubCodeHostingSourceTest {
 
     private MockRestServiceServer server;
     private GitHubCodeHostingSource source;
+    private GitHubCodeHostingSource sourceWithoutToken;
 
     @BeforeEach
     void setUp() {
@@ -30,7 +36,8 @@ class GitHubCodeHostingSourceTest {
         GitHubApi api = HttpServiceProxyFactory.builderFor(RestClientAdapter.create(builder.build()))
                 .build()
                 .createClient(GitHubApi.class);
-        source = new GitHubCodeHostingSource(api, "Aldepe");
+        source = new GitHubCodeHostingSource(api, "Aldepe", true);
+        sourceWithoutToken = new GitHubCodeHostingSource(api, "Aldepe", false);
     }
 
     @Test
@@ -61,6 +68,33 @@ class GitHubCodeHostingSourceTest {
         assertThat(commits).hasSize(1);
         assertThat(commits.get(0).title()).isEqualTo("feat: add things");
         assertThat(commits.get(0).date()).isEqualTo(Instant.parse("2026-12-21T19:16:35Z"));
+    }
+
+    @Test
+    void readsTheContributionCalendarWithGraphQl() {
+        server.expect(requestTo("https://api.github.com/graphql"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(jsonPath("$.variables.login").value("Aldepe"))
+                .andRespond(withSuccess(new ClassPathResource("github/calendar.json"), MediaType.APPLICATION_JSON));
+
+        ContributionCalendar calendar = source.contributionCalendar().orElseThrow();
+
+        assertThat(calendar.days()).hasSize(4);
+        assertThat(calendar.total()).isEqualTo(33);
+    }
+
+    @Test
+    void hasNoCalendarWithoutAToken() {
+        assertThat(sourceWithoutToken.contributionCalendar()).isEmpty();
+        server.verify();
+    }
+
+    @Test
+    void treatsGraphQlErrorsAsFailures() {
+        server.expect(requestTo("https://api.github.com/graphql"))
+                .andRespond(withSuccess("{\"errors\":[{\"message\":\"Bad credentials\"}]}", MediaType.APPLICATION_JSON));
+
+        assertThatThrownBy(source::contributionCalendar).hasMessageContaining("Bad credentials");
     }
 
     @Test
