@@ -7,6 +7,7 @@ import io.github.aldepe.portfolio.domain.resume.Project;
 import io.github.aldepe.portfolio.domain.resume.Resume;
 import io.github.aldepe.portfolio.domain.resume.ResumeDate;
 import io.github.aldepe.portfolio.domain.resume.SkillGroup;
+import io.github.aldepe.portfolio.domain.resume.SkillLevel;
 import io.github.aldepe.portfolio.domain.resume.SocialProfile;
 import io.github.aldepe.portfolio.domain.resume.SpokenLanguage;
 import io.github.aldepe.portfolio.domain.resume.WorkExperience;
@@ -32,9 +33,15 @@ class JsonResumeMapper {
                 toBasics(document.basics()),
                 mapAll(document.work(), this::toWork),
                 mapAll(document.education(), this::toEducation),
-                mapAll(document.skills(), skill -> new SkillGroup(skill.name(), skill.keywords())),
+                mapAll(document.skills(), this::toSkillGroup),
                 mapAll(document.languages(), lang -> new SpokenLanguage(lang.language(), lang.fluency())),
                 mapAll(document.projects(), this::toProject));
+    }
+
+    private SkillGroup toSkillGroup(JsonResumeDocument.Skill skill) {
+        // The level is optional in JSON Resume.
+        SkillLevel level = skill.level() == null || skill.level().isBlank() ? null : SkillLevel.fromName(skill.level());
+        return new SkillGroup(skill.name(), level, skill.keywords());
     }
 
     private Basics toBasics(JsonResumeDocument.Basics basics) {

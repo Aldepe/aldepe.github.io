@@ -13,5 +13,9 @@
   ],
   "education": [
     { "institution": "Uni", "area": "CS", "studyType": "Degree", "startDate": "2015", "endDate": "2019" }
+  ],
+  "skills": [
+    { "name": "Backend", "level": "Expert", "keywords": ["Java"] },
+    { "name": "Hobbies", "keywords": ["Chess"] }
   ]
 }

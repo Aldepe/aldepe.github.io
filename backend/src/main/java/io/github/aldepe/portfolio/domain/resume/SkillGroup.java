@@ -3,7 +3,10 @@ package io.github.aldepe.portfolio.domain.resume;
 import java.util.List;
 import java.util.Objects;
 
-public record SkillGroup(String name, List<String> keywords) {
+/**
+ * A group of related skills. The level is optional and can be null.
+ */
+public record SkillGroup(String name, SkillLevel level, List<String> keywords) {
 
     public SkillGroup {
         Objects.requireNonNull(name, "name is required");

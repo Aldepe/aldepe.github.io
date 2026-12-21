@@ -88,30 +88,37 @@
   "skills": [
     {
       "name": "Programming languages",
+      "level": "Expert",
       "keywords": ["Java", "JavaScript", "TypeScript", "Python", "SQL"]
     },
     {
       "name": "Backend and architecture",
+      "level": "Expert",
       "keywords": ["Spring Boot", "REST APIs", "Microservices", "Hexagonal Architecture", "Clean Code", "SOLID", "Batch Processing"]
     },
     {
       "name": "Frontend and testing",
+      "level": "Intermediate",
       "keywords": ["Angular", "JUnit", "Unit Testing", "Integration Testing"]
     },
     {
       "name": "BPM and enterprise tools",
+      "level": "Advanced",
       "keywords": ["IBM BPM", "Maximo", "Jaspersoft", "Workflow Automation"]
     },
     {
       "name": "Databases",
+      "level": "Advanced",
       "keywords": ["PostgreSQL", "MongoDB", "Neo4j"]
     },
     {
       "name": "DevOps, cloud and observability",
+      "level": "Intermediate",
       "keywords": ["Jenkins", "GitLab CI", "Docker", "Kubernetes", "AWS", "Linux", "Grafana", "Kibana"]
     },
     {
       "name": "Ways of working",
+      "level": "Advanced",
       "keywords": ["Scrum", "Kanban", "ITIL", "Incident Management", "Technical Leadership"]
     }
   ],

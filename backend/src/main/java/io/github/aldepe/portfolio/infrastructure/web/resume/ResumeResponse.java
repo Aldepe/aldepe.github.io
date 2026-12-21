@@ -1,5 +1,6 @@
 package io.github.aldepe.portfolio.infrastructure.web.resume;
 
+import io.github.aldepe.portfolio.domain.resume.SkillLevel;
 import java.util.List;
 
 /**
@@ -45,7 +46,7 @@ public record ResumeResponse(
     public record EducationResponse(String institution, String area, String studyType, PeriodResponse period) {
     }
 
-    public record SkillGroupResponse(String name, List<String> keywords) {
+    public record SkillGroupResponse(String name, SkillLevel level, List<String> keywords) {
     }
 
     public record LanguageResponse(String language, String fluency) {

@@ -26,7 +26,7 @@ class ResumeResponseMapper {
                 toBasics(resume.basics()),
                 resume.work().stream().map(this::toWork).toList(),
                 resume.education().stream().map(this::toEducation).toList(),
-                resume.skills().stream().map(s -> new SkillGroupResponse(s.name(), s.keywords())).toList(),
+                resume.skills().stream().map(s -> new SkillGroupResponse(s.name(), s.level(), s.keywords())).toList(),
                 resume.languages().stream().map(l -> new LanguageResponse(l.language(), l.fluency())).toList(),
                 resume.projects().stream().map(this::toProject).toList());
     }

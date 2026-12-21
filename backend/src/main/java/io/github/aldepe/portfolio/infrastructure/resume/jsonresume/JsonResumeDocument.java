@@ -50,7 +50,7 @@ record JsonResumeDocument(
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Skill(String name, List<String> keywords) {
+    record Skill(String name, String level, List<String> keywords) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

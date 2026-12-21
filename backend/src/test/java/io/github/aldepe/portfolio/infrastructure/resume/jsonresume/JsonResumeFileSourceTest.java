@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.github.aldepe.portfolio.application.resume.port.ResumeUnavailableException;
 import io.github.aldepe.portfolio.domain.resume.Resume;
 import io.github.aldepe.portfolio.domain.resume.ResumeDate;
+import io.github.aldepe.portfolio.domain.resume.SkillGroup;
+import io.github.aldepe.portfolio.domain.resume.SkillLevel;
 import io.github.aldepe.portfolio.domain.resume.WorkExperience;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -38,6 +40,21 @@ class JsonResumeFileSourceTest {
         assertThat(current.period().isOngoing()).isTrue();
         assertThat(first.period().start()).isEqualTo(ResumeDate.ofYear(2019));
         assertThat(first.period().end()).isEqualTo(ResumeDate.of(2021, 6));
+    }
+
+    @Test
+    void readsTheSkillLevelWhenThereIsOne() {
+        Resume resume = sourceFor(FIXTURES.resolve("sample-resume.json")).load();
+
+        assertThat(resume.skills()).extracting(SkillGroup::level)
+                .containsExactly(SkillLevel.EXPERT, null);
+    }
+
+    @Test
+    void failsClearlyWhenASkillLevelIsNotKnown() {
+        assertThatThrownBy(() -> sourceFor(FIXTURES.resolve("bad-level-resume.json")).load())
+                .isInstanceOf(ResumeUnavailableException.class)
+                .hasRootCauseMessage("Unknown skill level: Wizard");
     }
 
     @Test
