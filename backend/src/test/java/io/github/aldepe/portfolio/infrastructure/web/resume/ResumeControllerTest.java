@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
 import io.github.aldepe.portfolio.application.resume.GetResumeUseCase;
+import io.github.aldepe.portfolio.application.resume.port.ResumeUnavailableException;
 import io.github.aldepe.portfolio.domain.resume.Basics;
 import io.github.aldepe.portfolio.domain.resume.DateRange;
 import io.github.aldepe.portfolio.domain.resume.Resume;
@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
@@ -42,10 +44,24 @@ class ResumeControllerTest {
     }
 
     @Test
-    void rejectsAnUnknownVersion() {
+    void rejectsAnUnknownVersionWithAProblem() {
         var response = mvc.get().uri("/api/v9/resume").exchange();
 
         assertThat(response).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(response).hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
+    }
+
+    @Test
+    void returnsServiceUnavailableWhenTheCvCannotBeLoaded() {
+        given(getResume.getResume())
+                .willThrow(new ResumeUnavailableException("C:/secret/path/resume.json missing", null));
+
+        var response = mvc.get().uri("/api/v1/resume").exchange();
+
+        assertThat(response).hasStatus(HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(response).hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(response).bodyJson().extractingPath("$.title").isEqualTo("CV not available");
+        assertThat(response).bodyText().doesNotContain("secret");
     }
 
     private static Resume sampleResume() {
