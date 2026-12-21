@@ -40,23 +40,11 @@
   animation: floor-move 1s linear infinite;
 }
 
-/* A small pixel robot drawn with box-shadow, one shadow per pixel. */
+/* The robot walking along the floor. */
 .sprite {
   position: absolute;
   bottom: 120px;
   left: -80px;
-  width: 4px;
-  height: 4px;
-  --m: var(--magenta);
-  --c: var(--cyan);
-  --w: var(--white);
-  box-shadow:
-    8px 0 var(--m),
-    0 4px var(--m), 4px 4px var(--m), 8px 4px var(--m), 12px 4px var(--m), 16px 4px var(--m), 20px 4px var(--m),
-    0 8px var(--m), 4px 8px var(--c), 8px 8px var(--m), 12px 8px var(--m), 16px 8px var(--c), 20px 8px var(--m),
-    0 12px var(--m), 4px 12px var(--m), 8px 12px var(--m), 12px 12px var(--m), 16px 12px var(--m), 20px 12px var(--m),
-    4px 16px var(--w), 8px 16px var(--w), 12px 16px var(--w), 16px 16px var(--w),
-    4px 20px var(--m), 16px 20px var(--m);
   transform: scale(2.5);
   animation: walk 14s linear infinite, hop 0.4s steps(1) infinite;
 }

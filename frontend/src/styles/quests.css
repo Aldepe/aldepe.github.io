@@ -1,0 +1,147 @@
+.track {
+  position: relative;
+  padding: 60px 0 10px;
+}
+
+.track-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 74px;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--magenta) 0 8px, transparent 8px 14px);
+  animation: track-run 1s linear infinite;
+}
+
+.stops {
+  list-style: none;
+  display: flex;
+  justify-content: space-around;
+  position: relative;
+}
+
+.stop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--white);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The square on the line. */
+.stop::before {
+  content: '';
+  order: 1;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--cyan);
+  background: var(--black);
+}
+
+.stop-year {
+  order: 3;
+  color: var(--grey);
+  margin-top: -8px;
+}
+
+.stop-name {
+  order: 2;
+}
+
+.stop[aria-pressed='true']::before {
+  background: var(--cyan);
+  box-shadow: 3px 3px 0 var(--magenta);
+}
+
+.stop[aria-pressed='true'] .stop-name {
+  color: var(--cyan);
+}
+
+/* The robot walks to the chosen stop in small steps, like an old game. */
+.walker.robot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(calc(var(--x, 0px) - 19px), calc(var(--y, 0px) - 42px)) scale(1.6);
+  transition: transform 0.8s steps(12);
+  animation: hop 0.4s steps(1) infinite;
+}
+
+.quest {
+  margin-top: 28px;
+  border-top: 2px dashed var(--magenta);
+  padding-top: 20px;
+}
+
+.quest-title {
+  font: 14px var(--font-title);
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+
+.badge {
+  font-size: 8px;
+  vertical-align: 3px;
+  color: var(--black);
+  background: var(--cyan);
+  padding: 3px 5px;
+  margin-left: 6px;
+}
+
+.quest-role {
+  color: var(--magenta);
+  margin-top: 10px;
+}
+
+.quest .list {
+  margin-top: 14px;
+}
+
+.quest .list li {
+  opacity: 0;
+  animation: grow-in 0.3s forwards;
+}
+
+/* On narrow screens the track goes down instead of across. */
+@media (max-width: 640px) {
+  .track {
+    padding: 0 0 0 60px;
+  }
+
+  .track-line {
+    left: 74px;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    height: auto;
+    background: repeating-linear-gradient(var(--magenta) 0 8px, transparent 8px 14px);
+  }
+
+  .stops {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .stop {
+    flex-direction: row;
+  }
+
+  .stop::before {
+    order: 0;
+  }
+
+  .stop-year {
+    order: 1;
+    margin: 0;
+  }
+}
+
+@keyframes track-run {
+  to { background-position: 14px 0; }
+}
