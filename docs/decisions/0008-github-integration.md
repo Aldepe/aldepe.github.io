@@ -29,7 +29,7 @@ or refuse calls once the rate limit is reached (60 requests per hour without a t
 
 ## Decision
 
-The `application` layer defines a `GitHubSource` port. The use cases (featured repositories,
+The `application` layer defines a `CodeHostingSource` port. The use cases (featured repositories,
 language breakdown...) only know that port. The `infrastructure` layer implements it with a
 `GitHubApi` HTTP interface. Caching, retries and the circuit breaker wrap that adapter, so none
 of it leaks into the use cases.
