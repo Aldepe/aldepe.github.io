@@ -1,0 +1,28 @@
+# Java / Maven
+target/
+*.class
+*.log
+hs_err_pid*
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# Frontend
+node_modules/
+dist/
+
+# Generated site data
+site-data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local config
+.env
+application-local.yml
