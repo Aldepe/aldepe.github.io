@@ -12,4 +12,8 @@ export default defineConfig({
       },
     },
   },
+  // The preview serves the built site, which already has the exported files in dist/api.
+  preview: {
+    proxy: {},
+  },
 });

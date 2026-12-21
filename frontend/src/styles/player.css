@@ -1,0 +1,57 @@
+.player {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: center;
+}
+
+.avatar {
+  width: 120px;
+  height: 120px;
+  border: 3px solid var(--magenta);
+  display: grid;
+  place-items: center;
+}
+
+/* Same robot as the backdrop, bigger and standing still. */
+.avatar .robot {
+  width: 4px;
+  height: 4px;
+  margin: -12px 0 0 -12px;
+  --m: var(--magenta);
+  --c: var(--cyan);
+  --w: var(--white);
+  box-shadow:
+    8px 0 var(--m),
+    0 4px var(--m), 4px 4px var(--m), 8px 4px var(--m), 12px 4px var(--m), 16px 4px var(--m), 20px 4px var(--m),
+    0 8px var(--m), 4px 8px var(--c), 8px 8px var(--m), 12px 8px var(--m), 16px 8px var(--c), 20px 8px var(--m),
+    0 12px var(--m), 4px 12px var(--m), 8px 12px var(--m), 12px 12px var(--m), 16px 12px var(--m), 20px 12px var(--m),
+    4px 16px var(--w), 8px 16px var(--w), 12px 16px var(--w), 16px 16px var(--w),
+    4px 20px var(--m), 16px 20px var(--m);
+  transform: scale(3.5);
+  animation: blink-eyes 4s steps(1) infinite;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.card dt {
+  color: var(--magenta);
+  text-transform: uppercase;
+}
+
+.summary {
+  margin-top: 24px;
+  min-height: 5em;
+}
+
+@keyframes blink-eyes {
+  96% {
+    --c: var(--magenta);
+  }
+}
