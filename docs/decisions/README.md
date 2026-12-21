@@ -16,3 +16,4 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0010](0010-github-activity-and-contributions.md) | GitHub activity from commit search and contribution calendar from GraphQL |
 | [0011](0011-linkedin-posts-from-the-official-export.md) | LinkedIn posts imported from the official data export |
 | [0012](0012-static-export-and-publish-workflow.md) | Static export from OpenAPI and publish workflow to GitHub Pages |
+| [0013](0013-arcade-frontend.md) | Arcade look, title menu and hash routes for the frontend |

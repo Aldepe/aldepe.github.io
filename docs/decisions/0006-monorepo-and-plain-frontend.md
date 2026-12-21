@@ -35,6 +35,6 @@ The frontend is plain HTML, CSS and JavaScript, with Vite only to bundle and ser
 
 - The frontend only reads JSON files. It does not care whether they come from the exporter or from
   the backend running locally, which is controlled by one config value.
-- The visual style is done with CSS and my own pixel art. No images, fonts or sounds taken from
+- The visual style (see ADR-0013) is done with CSS and my own pixel art. No images, fonts or sounds taken from
   commercial games.
 - If the frontend grows a lot, it can move to its own folder with a framework without touching the backend.
