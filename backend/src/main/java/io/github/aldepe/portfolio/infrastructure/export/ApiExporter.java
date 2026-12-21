@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -28,6 +29,7 @@ import tools.jackson.databind.node.ObjectNode;
 public class ApiExporter {
 
     private static final Logger log = LoggerFactory.getLogger(ApiExporter.class);
+    private static final String LANGUAGE_PARAMETER = "lang";
 
     private final RestClient client;
     private final ObjectMapper objectMapper;
@@ -44,14 +46,14 @@ public class ApiExporter {
         List<String> exported = new ArrayList<>();
         List<String> skipped = new ArrayList<>();
 
-        for (String path : exportablePaths(openApi)) {
+        for (Request request : requests(openApi)) {
             try {
-                JsonNode body = client.get().uri(path).retrieve().body(JsonNode.class);
-                write(outputDir, path + ".json", body);
-                exported.add(path);
+                JsonNode body = client.get().uri(request.uri()).retrieve().body(JsonNode.class);
+                write(outputDir, request.file(), body);
+                exported.add(request.uri());
             } catch (HttpClientErrorException.NotFound | HttpServerErrorException.ServiceUnavailable e) {
-                log.warn("Skipping {}: {}", path, e.getStatusCode());
-                skipped.add(path);
+                log.warn("Skipping {}: {}", request.uri(), e.getStatusCode());
+                skipped.add(request.uri());
             }
         }
 
@@ -66,17 +68,37 @@ public class ApiExporter {
     }
 
     /**
-     * GET paths with no placeholders left, like /api/v1/resume.
+     * One request for every GET path with no placeholders left, like /api/v1/resume.
+     * A path with a {@code lang} parameter also gets one request per language:
+     * /api/v1/resume?lang=ca is saved as /api/v1/resume.ca.json.
      */
-    private static List<String> exportablePaths(JsonNode openApi) {
-        List<String> paths = new ArrayList<>();
+    private static List<Request> requests(JsonNode openApi) {
+        List<Request> requests = new ArrayList<>();
         for (Map.Entry<String, JsonNode> entry : openApi.path("paths").properties()) {
-            if (entry.getValue().has("get") && !entry.getKey().contains("{")) {
-                paths.add(entry.getKey());
+            String path = entry.getKey();
+            JsonNode get = entry.getValue().path("get");
+            if (get.isMissingNode() || path.contains("{")) {
+                continue;
+            }
+            requests.add(new Request(path, path + ".json"));
+            for (String language : languagesOf(get)) {
+                requests.add(new Request(path + "?" + LANGUAGE_PARAMETER + "=" + language, path + "." + language + ".json"));
             }
         }
-        paths.sort(String::compareTo);
-        return paths;
+        requests.sort(Comparator.comparing(Request::uri));
+        return requests;
+    }
+
+    private static List<String> languagesOf(JsonNode operation) {
+        for (JsonNode parameter : operation.path("parameters")) {
+            if (LANGUAGE_PARAMETER.equals(parameter.path("name").asString())) {
+                return parameter.path("schema").path("enum").valueStream().map(JsonNode::asString).toList();
+            }
+        }
+        return List.of();
+    }
+
+    private record Request(String uri, String file) {
     }
 
     private void write(Path outputDir, String path, JsonNode content) {

@@ -26,9 +26,11 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Runs the exporter against the real app on a random port. Only GitHub is replaced.
+ * Runs the exporter against the real app on a random port. Only GitHub and the translated CVs are replaced.
  */
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = {
+        "portfolio.resume.files.ca=file:src/test/resources/jsonresume/sample-resume.es.json",
+        "portfolio.resume.files.es=file:src/test/resources/jsonresume/sample-resume.es.json"})
 class ApiExporterTest {
 
     @LocalServerPort
@@ -59,6 +61,10 @@ class ApiExporterTest {
         assertThat(report.skipped()).containsExactly("/api/v1/code/contributions");
         assertThat(Files.readString(output.resolve("api/v1/resume.json"))).contains("Delgado");
         assertThat(Files.readString(output.resolve("api/v1/code/languages.json"))).contains("Python");
+        assertThat(report.exported()).contains("/api/v1/resume?lang=ca", "/api/v1/code/repositories?lang=es");
+        assertThat(Files.readString(output.resolve("api/v1/resume.es.json"))).contains("Ana Prueba");
+        assertThat(output.resolve("api/v1/code/repositories.ca.json")).exists();
+        assertThat(output.resolve("api/v1/code/languages.ca.json")).doesNotExist();
         assertThat(Files.readString(output.resolve("api/openapi.json"))).doesNotContain("\"servers\"");
         assertThat(output.resolve("api/meta.json")).exists();
     }
