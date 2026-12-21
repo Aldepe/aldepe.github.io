@@ -12,3 +12,4 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0006](0006-monorepo-and-plain-frontend.md) | Monorepo with a plain HTML, CSS and JavaScript frontend |
 | [0007](0007-rest-api-design.md) | REST API design: path versioning, DTOs, OpenAPI and problem details |
 | [0008](0008-github-integration.md) | GitHub integration: HTTP interface, Resilience4j, ETag cache and last good copy |
+| [0009](0009-decorator-chain-for-external-data.md) | Decorator chain for external data: last good copy, cache, resilience |
