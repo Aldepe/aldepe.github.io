@@ -1,0 +1,7 @@
+# Profile for the publish workflow: start on a free port, export the API to files and stop.
+server:
+  port: 0
+
+portfolio:
+  export:
+    output-dir: file:../build/site
