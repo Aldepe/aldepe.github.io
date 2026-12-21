@@ -1,0 +1,161 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Álvaro Delgado Pérez",
+    "label": "Ingeniero de software | Desarrollador backend Java y BPM",
+    "email": "alvarodeps10@gmail.com",
+    "url": "https://aldepe.github.io",
+    "summary": "Ingeniero de software con experiencia en entornos bancarios, arquitectura de aplicaciones empresariales y desarrollo de ciclo completo con Java, Spring Boot, IBM BPM y JavaScript moderno. Acostumbrado al análisis de incidencias, la monitorización, los procesos batch y el soporte a sistemas bancarios críticos. Me gusta hacerme cargo de las funcionalidades de principio a fin y trabajar directamente con los clientes para entender qué necesitan.",
+    "location": {
+      "city": "Barcelona",
+      "countryCode": "ES"
+    },
+    "profiles": [
+      {
+        "network": "GitHub",
+        "username": "Aldepe",
+        "url": "https://github.com/Aldepe"
+      },
+      {
+        "network": "LinkedIn",
+        "username": "álvaro-delgado-pérez",
+        "url": "https://www.linkedin.com/in/%C3%A1lvaro-delgado-p%C3%A9rez"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "Babel",
+      "position": "Desarrollador de software (BPM y JavaScript)",
+      "description": "Proyecto para Unicaja Banco",
+      "startDate": "2026-06",
+      "endDate": "2026-12",
+      "highlights": [
+        "Lideré el desarrollo de principio a fin de funcionalidades de negocio críticas en entornos BPM, con un alto grado de autonomía.",
+        "Contacto técnico principal con Unicaja: recogida de requisitos, definición de la arquitectura y alineación con los objetivos de negocio.",
+        "Construí y optimicé flujos BPM complejos y soluciones JavaScript a medida para operaciones bancarias.",
+        "Diseñé esquemas relacionales y optimicé consultas SQL en PostgreSQL para integraciones de backend."
+      ]
+    },
+    {
+      "name": "NTT DATA",
+      "position": "Ingeniero de software, desarrollador Java y BPM",
+      "description": "Proyecto para CaixaBank",
+      "startDate": "2023",
+      "endDate": "2026-02",
+      "highlights": [
+        "Desarrollo y mantenimiento de sistemas backend y microservicios con Java 8+ y Spring Boot, incluyendo procesos batch y APIs REST integradas con el host bancario.",
+        "Mejora de procesos clave en IBM BPM con JavaScript y mantenimiento de funcionalidades de frontend con Angular y TypeScript.",
+        "Soporte de producción de nivel 2 y 3 para sistemas bancarios críticos, con análisis de incidencias y guardias.",
+        "Monitorización con Grafana y Kibana y análisis de datos en PostgreSQL para detectar problemas pronto.",
+        "Trabajo con pipelines CI/CD (GitLab, Jenkins, Docker, Kubernetes) en equipos Scrum y Kanban."
+      ]
+    },
+    {
+      "name": "La Salle BCN",
+      "position": "Asistente de docencia",
+      "startDate": "2021",
+      "endDate": "2023",
+      "highlights": [
+        "Preparación de ejercicios prácticos y apoyo a los estudiantes en fundamentos de hardware y sistemas.",
+        "Revisión de prácticas y proyectos técnicos junto con el profesorado."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "La Salle BCN",
+      "area": "Desarrollo y Arquitectura de Software",
+      "studyType": "Máster",
+      "startDate": "2023",
+      "endDate": "2024"
+    },
+    {
+      "institution": "La Salle BCN",
+      "area": "Ingeniería Informática",
+      "studyType": "Grado",
+      "startDate": "2019",
+      "endDate": "2023"
+    },
+    {
+      "institution": "La Salle TGN",
+      "area": "Bachillerato Tecnológico",
+      "studyType": "Bachillerato",
+      "startDate": "2017",
+      "endDate": "2019"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Lenguajes de programación",
+      "level": "Expert",
+      "keywords": ["Java", "JavaScript", "TypeScript", "Python", "SQL"]
+    },
+    {
+      "name": "Backend y arquitectura",
+      "level": "Expert",
+      "keywords": ["Spring Boot", "APIs REST", "Microservicios", "Arquitectura hexagonal", "Código limpio", "SOLID", "Procesos batch"]
+    },
+    {
+      "name": "Frontend y tests",
+      "level": "Intermediate",
+      "keywords": ["Angular", "JUnit", "Tests unitarios", "Tests de integración"]
+    },
+    {
+      "name": "BPM y herramientas empresariales",
+      "level": "Advanced",
+      "keywords": ["IBM BPM", "Maximo", "Jaspersoft", "Automatización de flujos"]
+    },
+    {
+      "name": "Bases de datos",
+      "level": "Advanced",
+      "keywords": ["PostgreSQL", "MongoDB", "Neo4j"]
+    },
+    {
+      "name": "DevOps, nube y observabilidad",
+      "level": "Intermediate",
+      "keywords": ["Jenkins", "GitLab CI", "Docker", "Kubernetes", "AWS", "Linux", "Grafana", "Kibana"]
+    },
+    {
+      "name": "Forma de trabajar",
+      "level": "Advanced",
+      "keywords": ["Scrum", "Kanban", "ITIL", "Gestión de incidencias", "Liderazgo técnico"]
+    }
+  ],
+  "languages": [
+    {
+      "language": "Castellano",
+      "fluency": "Lengua materna"
+    },
+    {
+      "language": "Inglés",
+      "fluency": "Avanzado (C1)"
+    }
+  ],
+  "projects": [
+    {
+      "name": "aldepe.github.io",
+      "description": "Esta web. Un backend Spring Boot con arquitectura hexagonal que construye mi web de CV a partir de varias fuentes de datos.",
+      "url": "https://github.com/Aldepe/aldepe.github.io",
+      "keywords": ["Java", "Spring Boot", "GitHub Actions"]
+    },
+    {
+      "name": "workout-api",
+      "description": "API para registrar entrenamientos con escrituras idempotentes, limitación de peticiones y caché.",
+      "url": "https://github.com/Aldepe/workout-api",
+      "keywords": ["Python", "Django", "PostgreSQL", "Redis", "Celery"]
+    },
+    {
+      "name": "workout-web",
+      "description": "Cliente Flutter Web de workout-api.",
+      "url": "https://github.com/Aldepe/workout-web",
+      "keywords": ["Flutter", "Dart"]
+    },
+    {
+      "name": "workout-lab",
+      "description": "Laboratorio visual que mide la limitación de peticiones, la idempotencia, la caché y los reintentos contra la API real.",
+      "url": "https://github.com/Aldepe/workout-lab",
+      "keywords": ["Flutter", "Pruebas de carga"]
+    }
+  ]
+}

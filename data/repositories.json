@@ -1,0 +1,22 @@
+{
+  "aldepe.github.io": {
+    "en": "My CV site: a Spring Boot backend with hexagonal architecture that builds an 80s arcade style portfolio",
+    "ca": "La meva web de CV: un backend Spring Boot amb arquitectura hexagonal que construeix un portfoli amb estil de recreativa dels 80",
+    "es": "Mi web de CV: un backend Spring Boot con arquitectura hexagonal que construye un portfolio con estilo de recreativa de los 80"
+  },
+  "workout-api": {
+    "en": "Workout API with Django/DRF, PostgreSQL, Redis and Celery: idempotency, rate limiting and caching",
+    "ca": "API d'entrenaments amb Django/DRF, PostgreSQL, Redis i Celery: idempotència, limitació de peticions i memòria cau",
+    "es": "API de entrenamientos con Django/DRF, PostgreSQL, Redis y Celery: idempotencia, rate limiting y caché"
+  },
+  "workout-lab": {
+    "en": "Visual lab for workout-api: rate limiting, idempotency, caching and retries measured against the real API",
+    "ca": "Laboratori visual de workout-api: limitació de peticions, idempotència, memòria cau i reintents mesurats contra l'API real",
+    "es": "Laboratorio visual de workout-api: rate limiting, idempotencia, caché y reintentos medidos contra la API real"
+  },
+  "workout-web": {
+    "en": "Flutter Web client for workout-api: history, idempotent workout logging and statistics",
+    "ca": "Client Flutter Web de workout-api: historial, registre idempotent d'entrenaments i estadístiques",
+    "es": "Cliente Flutter Web de workout-api: historial, registro idempotente de entrenos y estadísticas"
+  }
+}

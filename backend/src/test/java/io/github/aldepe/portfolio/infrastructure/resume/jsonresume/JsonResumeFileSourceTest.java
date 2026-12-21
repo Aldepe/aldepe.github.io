@@ -11,6 +11,7 @@ import io.github.aldepe.portfolio.domain.resume.SkillGroup;
 import io.github.aldepe.portfolio.domain.resume.SkillLevel;
 import io.github.aldepe.portfolio.domain.resume.WorkExperience;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
@@ -79,6 +80,23 @@ class JsonResumeFileSourceTest {
 
         assertThat(resume.basics().name()).isNotBlank();
         assertThat(resume.work()).isNotEmpty();
+    }
+
+    @Test
+    void theTranslatedResumesInTheRepoMatchTheEnglishOne() {
+        JsonResumeFileSource source = new JsonResumeFileSource(Map.of(
+                ContentLanguage.EN, Path.of("../data/resume.json"),
+                ContentLanguage.CA, Path.of("../data/resume.ca.json"),
+                ContentLanguage.ES, Path.of("../data/resume.es.json")), jsonMapper);
+        Resume english = source.load(ContentLanguage.EN);
+
+        for (ContentLanguage language : List.of(ContentLanguage.CA, ContentLanguage.ES)) {
+            Resume translated = source.load(language);
+            assertThat(translated.work()).extracting(WorkExperience::company)
+                    .containsExactlyElementsOf(english.work().stream().map(WorkExperience::company).toList());
+            assertThat(translated.skills()).extracting(SkillGroup::level)
+                    .containsExactlyElementsOf(english.skills().stream().map(SkillGroup::level).toList());
+        }
     }
 
     @Test
