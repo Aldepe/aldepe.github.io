@@ -1,6 +1,7 @@
 package io.github.aldepe.portfolio.infrastructure.web.resume;
 
 import io.github.aldepe.portfolio.application.resume.GetResumeUseCase;
+import io.github.aldepe.portfolio.domain.content.ContentLanguage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -33,6 +34,6 @@ class ResumeController {
                     schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping(version = "v1", produces = MediaType.APPLICATION_JSON_VALUE)
     ResumeResponse getResume() {
-        return mapper.toResponse(getResume.getResume());
+        return mapper.toResponse(getResume.getResume(ContentLanguage.DEFAULT));
     }
 }

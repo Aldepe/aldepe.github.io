@@ -19,7 +19,7 @@ class ResumeConfiguration {
 
     @Bean
     ResumeSource resumeSource(ResumeProperties properties, ObjectMapper objectMapper) {
-        return new JsonResumeFileSource(properties.file(), objectMapper);
+        return new JsonResumeFileSource(properties.files(), objectMapper);
     }
 
     @Bean

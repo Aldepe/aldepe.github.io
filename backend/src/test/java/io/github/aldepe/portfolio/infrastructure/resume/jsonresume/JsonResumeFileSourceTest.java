@@ -4,12 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.aldepe.portfolio.application.resume.port.ResumeUnavailableException;
+import io.github.aldepe.portfolio.domain.content.ContentLanguage;
 import io.github.aldepe.portfolio.domain.resume.Resume;
 import io.github.aldepe.portfolio.domain.resume.ResumeDate;
 import io.github.aldepe.portfolio.domain.resume.SkillGroup;
 import io.github.aldepe.portfolio.domain.resume.SkillLevel;
 import io.github.aldepe.portfolio.domain.resume.WorkExperience;
 import java.nio.file.Path;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -21,7 +23,7 @@ class JsonResumeFileSourceTest {
 
     @Test
     void readsASampleResume() {
-        Resume resume = sourceFor(FIXTURES.resolve("sample-resume.json")).load();
+        Resume resume = sourceFor(FIXTURES.resolve("sample-resume.json")).load(ContentLanguage.EN);
 
         assertThat(resume.basics().name()).isEqualTo("Ana Test");
         assertThat(resume.basics().city()).isEqualTo("Madrid");
@@ -31,7 +33,7 @@ class JsonResumeFileSourceTest {
 
     @Test
     void readsYearOnlyAndFullDatesAndSortsJobs() {
-        Resume resume = sourceFor(FIXTURES.resolve("sample-resume.json")).load();
+        Resume resume = sourceFor(FIXTURES.resolve("sample-resume.json")).load(ContentLanguage.EN);
 
         WorkExperience current = resume.work().get(0);
         WorkExperience first = resume.work().get(1);
@@ -44,7 +46,7 @@ class JsonResumeFileSourceTest {
 
     @Test
     void readsTheSkillLevelWhenThereIsOne() {
-        Resume resume = sourceFor(FIXTURES.resolve("sample-resume.json")).load();
+        Resume resume = sourceFor(FIXTURES.resolve("sample-resume.json")).load(ContentLanguage.EN);
 
         assertThat(resume.skills()).extracting(SkillGroup::level)
                 .containsExactly(SkillLevel.EXPERT, null);
@@ -52,34 +54,58 @@ class JsonResumeFileSourceTest {
 
     @Test
     void failsClearlyWhenASkillLevelIsNotKnown() {
-        assertThatThrownBy(() -> sourceFor(FIXTURES.resolve("bad-level-resume.json")).load())
+        assertThatThrownBy(() -> sourceFor(FIXTURES.resolve("bad-level-resume.json")).load(ContentLanguage.EN))
                 .isInstanceOf(ResumeUnavailableException.class)
                 .hasRootCauseMessage("Unknown skill level: Wizard");
     }
 
     @Test
     void failsClearlyWhenTheFileDoesNotExist() {
-        assertThatThrownBy(() -> sourceFor(FIXTURES.resolve("missing.json")).load())
+        assertThatThrownBy(() -> sourceFor(FIXTURES.resolve("missing.json")).load(ContentLanguage.EN))
                 .isInstanceOf(ResumeUnavailableException.class)
                 .hasMessageContaining("missing.json");
     }
 
     @Test
     void failsClearlyWhenADateIsNotValid() {
-        assertThatThrownBy(() -> sourceFor(FIXTURES.resolve("bad-date-resume.json")).load())
+        assertThatThrownBy(() -> sourceFor(FIXTURES.resolve("bad-date-resume.json")).load(ContentLanguage.EN))
                 .isInstanceOf(ResumeUnavailableException.class)
                 .hasRootCauseMessage("Invalid date: June 2020");
     }
 
     @Test
     void theRealResumeInTheRepoIsValid() {
-        Resume resume = sourceFor(Path.of("../data/resume.json")).load();
+        Resume resume = sourceFor(Path.of("../data/resume.json")).load(ContentLanguage.EN);
 
         assertThat(resume.basics().name()).isNotBlank();
         assertThat(resume.work()).isNotEmpty();
     }
 
+    @Test
+    void readsTheFileOfTheAskedLanguage() {
+        JsonResumeFileSource source = new JsonResumeFileSource(Map.of(
+                ContentLanguage.EN, FIXTURES.resolve("sample-resume.json"),
+                ContentLanguage.ES, FIXTURES.resolve("sample-resume.es.json")), jsonMapper);
+
+        assertThat(source.load(ContentLanguage.ES).basics().name()).isEqualTo("Ana Prueba");
+    }
+
+    @Test
+    void usesTheEnglishFileWhenALanguageHasNone() {
+        Resume resume = sourceFor(FIXTURES.resolve("sample-resume.json")).load(ContentLanguage.CA);
+
+        assertThat(resume.basics().name()).isEqualTo("Ana Test");
+    }
+
+    @Test
+    void needsTheEnglishFile() {
+        Map<ContentLanguage, Path> onlySpanish = Map.of(ContentLanguage.ES, FIXTURES.resolve("sample-resume.es.json"));
+
+        assertThatThrownBy(() -> new JsonResumeFileSource(onlySpanish, jsonMapper))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private JsonResumeFileSource sourceFor(Path file) {
-        return new JsonResumeFileSource(file, jsonMapper);
+        return new JsonResumeFileSource(Map.of(ContentLanguage.EN, file), jsonMapper);
     }
 }

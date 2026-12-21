@@ -1,5 +1,6 @@
 package io.github.aldepe.portfolio.application.resume.port;
 
+import io.github.aldepe.portfolio.domain.content.ContentLanguage;
 import io.github.aldepe.portfolio.domain.resume.Resume;
 
 /**
@@ -9,7 +10,9 @@ import io.github.aldepe.portfolio.domain.resume.Resume;
 public interface ResumeSource {
 
     /**
+     * The CV written in the given language.
+     *
      * @throws ResumeUnavailableException if the CV cannot be read
      */
-    Resume load();
+    Resume load(ContentLanguage language);
 }

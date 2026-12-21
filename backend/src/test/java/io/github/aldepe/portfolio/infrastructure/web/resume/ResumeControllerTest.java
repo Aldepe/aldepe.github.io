@@ -5,6 +5,7 @@ import static org.mockito.BDDMockito.given;
 
 import io.github.aldepe.portfolio.application.resume.GetResumeUseCase;
 import io.github.aldepe.portfolio.application.resume.port.ResumeUnavailableException;
+import io.github.aldepe.portfolio.domain.content.ContentLanguage;
 import io.github.aldepe.portfolio.domain.resume.Basics;
 import io.github.aldepe.portfolio.domain.resume.DateRange;
 import io.github.aldepe.portfolio.domain.resume.Resume;
@@ -32,7 +33,7 @@ class ResumeControllerTest {
 
     @Test
     void returnsTheResumeAsJson() {
-        given(getResume.getResume()).willReturn(sampleResume());
+        given(getResume.getResume(ContentLanguage.EN)).willReturn(sampleResume());
 
         var response = mvc.get().uri("/api/v1/resume").exchange();
 
@@ -53,7 +54,7 @@ class ResumeControllerTest {
 
     @Test
     void returnsServiceUnavailableWhenTheCvCannotBeLoaded() {
-        given(getResume.getResume())
+        given(getResume.getResume(ContentLanguage.EN))
                 .willThrow(new ResumeUnavailableException("C:/secret/path/resume.json missing", null));
 
         var response = mvc.get().uri("/api/v1/resume").exchange();
