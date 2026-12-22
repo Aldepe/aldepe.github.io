@@ -1,6 +1,6 @@
 # ADR-0018: LinkedIn posts through the official API, what I'm looking for, and the first recommendation
 
-- **Status:** Accepted. Replaces the "where the posts come from" part of ADR-0017.
+- **Status:** Replaced in part by ADR-0021 (the LinkedIn posts). The rest still stands.
 - **Date:** 2026-12-22
 
 ## LinkedIn posts
@@ -46,4 +46,4 @@ The photo is the one on a mountain path, not the CV photo.
   Without a token the import still reads Shares.csv.
 - The warning before expiry needs the expiry day in a repository variable, because the token
   itself does not say it. After expiry a separate job fails, which makes GitHub send an email.
-- Renewing the token: [docs/linkedin-token.md](../linkedin-token.md).
+- Renewing the token: a guide that was removed with ADR-0021.

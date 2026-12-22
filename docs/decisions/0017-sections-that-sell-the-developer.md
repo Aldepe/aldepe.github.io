@@ -1,6 +1,6 @@
 # ADR-0017: New set of sections, named plainly
 
-- **Status:** Accepted
+- **Status:** Accepted, without the LinkedIn section (ADR-0021)
 - **Date:** 2026-12-22
 
 ## Context

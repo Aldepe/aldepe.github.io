@@ -57,7 +57,7 @@ class ApiExporterTest {
         ExportReport report = new ApiExporter(client, objectMapper, Clock.systemUTC()).export(output);
 
         assertThat(report.exported()).contains("/api/v1/resume", "/api/v1/code/repositories",
-                "/api/v1/code/languages", "/api/v1/code/commits", "/api/v1/posts");
+                "/api/v1/code/languages", "/api/v1/code/commits");
         assertThat(report.skipped()).containsExactly("/api/v1/code/contributions");
         assertThat(Files.readString(output.resolve("api/v1/resume.json"))).contains("Delgado");
         assertThat(Files.readString(output.resolve("api/v1/code/languages.json"))).contains("Python");

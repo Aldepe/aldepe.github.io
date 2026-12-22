@@ -7,18 +7,8 @@ on the next build.
 
 My CV in [JSON Resume](https://jsonresume.org/schema) format. See ADR-0002.
 
-## linkedin-posts.json
+`resume.ca.json` and `resume.es.json` are the same CV in Catalan and Spanish.
 
-My public LinkedIn posts. This file is generated, do not edit it by hand. See ADR-0011.
+## repositories.json
 
-To update it:
-
-1. On LinkedIn go to *Settings > Data privacy > Get a copy of your data*, pick *Posts* and request the archive.
-2. Unzip it and copy `Shares.csv` to `data/private/` (git ignores that folder).
-3. From `backend/` run:
-
-   ```
-   ./mvnw spring-boot:run -Dspring-boot.run.profiles=import
-   ```
-
-4. Check the summary it prints and commit `data/linkedin-posts.json`.
+The description of each project shown on the site, in the three languages. See ADR-0019.

@@ -1,6 +1,6 @@
 # ADR-0011: LinkedIn posts from the official data export
 
-- **Status:** Accepted
+- **Status:** Withdrawn by ADR-0021
 - **Date:** 2026-12-21
 - **Replaces:** ADR-0003
 

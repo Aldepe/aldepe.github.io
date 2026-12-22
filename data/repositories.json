@@ -1,8 +1,8 @@
 {
   "aldepe.github.io": {
-    "en": "This website. A Spring Boot backend with hexagonal architecture gathers my CV, my GitHub projects and my LinkedIn posts and exports them; the front end opens with a hand-made 3D intro and turns into a 2000s-style desktop.",
-    "ca": "Aquesta web. Un backend Spring Boot amb arquitectura hexagonal reuneix el meu CV, els meus projectes de GitHub i els meus posts de LinkedIn i els exporta; el frontend comença amb una intro 3D feta a mà i acaba en un escriptori d'estil anys 2000.",
-    "es": "Esta web. Un backend Spring Boot con arquitectura hexagonal reúne mi CV, mis proyectos de GitHub y mis posts de LinkedIn y los exporta; el frontend empieza con una intro 3D hecha a mano y acaba en un escritorio estilo años 2000."
+    "en": "This website. A Spring Boot backend with hexagonal architecture gathers my CV and my GitHub projects and exports them; the front end opens with a hand-made 3D intro and turns into a 2000s-style desktop.",
+    "ca": "Aquesta web. Un backend Spring Boot amb arquitectura hexagonal reuneix el meu CV i els meus projectes de GitHub i els exporta; el frontend comença amb una intro 3D feta a mà i acaba en un escriptori d'estil anys 2000.",
+    "es": "Esta web. Un backend Spring Boot con arquitectura hexagonal reúne mi CV y mis proyectos de GitHub y los exporta; el frontend empieza con una intro 3D hecha a mano y acaba en un escritorio estilo años 2000."
   },
   "workout-api": {
     "en": "An API to log workouts, built with Django REST Framework, PostgreSQL, Redis and Celery. It is ready for real traffic: repeated requests never save a workout twice, there are request limits and the slow answers are cached.",

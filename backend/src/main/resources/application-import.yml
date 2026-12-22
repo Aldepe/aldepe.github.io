@@ -1,4 +1,0 @@
-# Profile for the LinkedIn post import: no web server, run once and exit.
-spring:
-  main:
-    web-application-type: none

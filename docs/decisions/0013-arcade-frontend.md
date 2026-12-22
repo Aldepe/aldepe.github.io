@@ -1,6 +1,6 @@
 # ADR-0013: Arcade look and title menu for the frontend
 
-- **Status:** Accepted
+- **Status:** Replaced by ADR-0014, ADR-0015 and ADR-0020. The hash routes stay.
 - **Date:** 2026-12-21
 
 ## Context

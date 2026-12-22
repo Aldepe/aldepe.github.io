@@ -29,8 +29,5 @@ Thumbs.db
 .env
 application-local.yml
 
-# LinkedIn data export, may contain private posts
-data/private/
-
 # Static site built by the export
 build/

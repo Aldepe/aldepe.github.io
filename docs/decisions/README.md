@@ -14,13 +14,14 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0008](0008-github-integration.md) | GitHub integration: HTTP interface, Resilience4j, ETag cache and last good copy |
 | [0009](0009-decorator-chain-for-external-data.md) | Decorator chain for external data: last good copy, cache, resilience |
 | [0010](0010-github-activity-and-contributions.md) | GitHub activity from commit search and contribution calendar from GraphQL |
-| [0011](0011-linkedin-posts-from-the-official-export.md) | LinkedIn posts imported from the official data export |
+| [0011](0011-linkedin-posts-from-the-official-export.md) | ~~LinkedIn posts imported from the official data export~~ (withdrawn by 0021) |
 | [0012](0012-static-export-and-publish-workflow.md) | Static export from OpenAPI and publish workflow to GitHub Pages |
-| [0013](0013-arcade-frontend.md) | Arcade look, title menu and hash routes for the frontend |
+| [0013](0013-arcade-frontend.md) | ~~Arcade look, title menu~~ and hash routes for the frontend (look replaced by 0014 and 0015) |
 | [0014](0014-3d-intro-and-desktop-site.md) | 3D intro as the home page and a desktop look for the sections |
 | [0015](0015-frutiger-aero-visual-style.md) | One visual style for the whole site, in the Frutiger Aero manner |
 | [0016](0016-sections-as-floating-windows.md) | The sections open as floating windows on the desktop (window behaviour replaced by 0020) |
 | [0017](0017-sections-that-sell-the-developer.md) | New set of sections, named plainly |
-| [0018](0018-linkedin-api-job-and-recommendation.md) | LinkedIn posts through the official API, what I am looking for, first recommendation |
+| [0018](0018-linkedin-api-job-and-recommendation.md) | ~~LinkedIn posts through the official API~~ (withdrawn by 0021), what I am looking for, first recommendation |
 | [0019](0019-which-projects-and-how.md) | Which projects are shown, and with what picture |
 | [0020](0020-one-centered-window.md) | One window, always in the middle, and a button back to the intro |
+| [0021](0021-no-linkedin-section.md) | No LinkedIn section |
