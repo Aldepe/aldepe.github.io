@@ -59,9 +59,10 @@ async function renderRecs(body) {
       <footer>
         <span class="contact-orb">${glyph('person')}</span>
         <span class="contact-text"><b>${escape(r.name)}</b><span>${escape(r.role[lang])} · ${escape(r.company)}</span></span>
-        <a class="aero" href="${escape(r.letter)}" target="_blank" rel="noopener">${escape(content.recs.letter)}</a>
+        ${r.letter ? `<a class="aero" href="${escape(r.letter)}" target="_blank" rel="noopener">${escape(content.recs.letter)}</a>` : ''}
+        ${r.linkedin ? `<a class="aero" href="${escape(r.linkedin)}" target="_blank" rel="noopener">${escape(content.recs.linkedin)}</a>` : ''}
       </footer>
-      ${content.recs.note ? `<p class="muted">${escape(content.recs.note)}</p>` : ''}
+      ${content.recs.from[r.original] ? `<p class="muted">${escape(content.recs.from[r.original])}</p>` : ''}
     </article>`).join('');
 }
 

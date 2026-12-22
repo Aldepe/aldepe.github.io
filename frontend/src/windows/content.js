@@ -18,8 +18,9 @@ const CONTENT = {
       places: ['Barcelona', 'Anywhere in Spain', 'Abroad', 'Happy to relocate'],
     },
     recs: {
-      note: 'Translated from Spanish.',
+      from: { es: 'Translated from Spanish.' },
       letter: 'Read the full letter (PDF, in Spanish)',
+      linkedin: 'See it on LinkedIn',
     },
   },
   ca: {
@@ -37,8 +38,9 @@ const CONTENT = {
       places: ['Barcelona', 'Tot Espanya', "A l'estranger", 'Disposat a canviar de ciutat'],
     },
     recs: {
-      note: 'Traduït del castellà.',
+      from: { es: 'Traduït del castellà.', en: 'Traduït de l\'anglès.' },
       letter: 'Llegeix la carta completa (PDF, en castellà)',
+      linkedin: 'Veure-ho a LinkedIn',
     },
   },
   es: {
@@ -56,14 +58,15 @@ const CONTENT = {
       places: ['Barcelona', 'Toda España', 'Extranjero', 'Dispuesto a cambiar de ciudad'],
     },
     recs: {
-      note: '',
+      from: { en: 'Traducido del inglés.' },
       letter: 'Leer la carta completa (PDF)',
+      linkedin: 'Verlo en LinkedIn',
     },
   },
 };
 
-// The quotes keep the words of the letter; the English and Catalan ones are my translation.
-const QUOTES = {
+// The quotes keep the original words; the other languages are my translation.
+const SALVADOR = {
   en: [
     'A technical ability, speed of learning and professional maturity above what you would expect for his level of experience.',
     'I would especially highlight his ability to understand functional and client needs, turn them into workable technical solutions and adapt quickly to the project\'s priorities.',
@@ -81,14 +84,34 @@ const QUOTES = {
   ],
 };
 
+const ALAN = {
+  en: ['Alvaro has been my student and, also, he has done the final degree thesis about Internet of Things. He is brilliant and he is willing to learn new concepts and technologies'],
+  ca: ['L\'Álvaro ha estat alumne meu i, a més, ha fet el treball de fi de grau sobre Internet de les Coses. És brillant i té ganes d\'aprendre conceptes i tecnologies noves.'],
+  es: ['Álvaro ha sido alumno mío y, además, ha hecho el trabajo de fin de grado sobre Internet de las Cosas. Es brillante y tiene ganas de aprender conceptos y tecnologías nuevas.'],
+};
+
 export const RECOMMENDATIONS = [
   {
     name: 'Salvador Cobrero Jiménez',
     role: { en: 'Delivery Manager Spain', ca: 'Delivery Manager Spain', es: 'Delivery Manager Spain' },
     company: 'BABEL',
     date: '2026-12',
-    quotes: QUOTES,
+    original: 'es',
+    quotes: SALVADOR,
     letter: 'docs/recomendacion-salvador-cobrero.pdf',
+  },
+  {
+    name: 'Alan Briones Delgado',
+    role: {
+      en: 'My lecturer, and my supervisor when I was a teaching assistant',
+      ca: 'El meu professor, i el meu supervisor quan vaig ser assistent de docència',
+      es: 'Mi profesor, y mi supervisor cuando fui asistente de docencia',
+    },
+    company: 'La Salle BCN',
+    date: '2023-05',
+    original: 'en',
+    quotes: ALAN,
+    linkedin: 'https://www.linkedin.com/in/%C3%A1lvaro-delgado-p%C3%A9rez/details/recommendations/',
   },
 ];
 
