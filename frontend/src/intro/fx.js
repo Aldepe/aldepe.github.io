@@ -1,5 +1,7 @@
-// Comic effects drawn on top of the 3D scene: speech bubbles, the big
-// critical hit text and confetti.
+// Effects drawn on top of the 3D scene: speech bubbles, the big words for a
+// critical hit, and a shower of bubbles.
+
+import { PALETTE } from './theme.js';
 
 let bubble = null;
 
@@ -51,14 +53,13 @@ export function shout(text, kind) {
 
 /** Confetti raining from the top. */
 export function confetti(count = 140) {
-  const colors = ['#ff4fd8', '#ffe14f', '#4fffe0', '#7f8cff', '#ff7a45', '#7dff6a'];
+  const colors = [PALETTE.sun, PALETTE.aqua, PALETTE.sky, PALETTE.leaf, PALETTE.green, PALETTE.glass];
   for (let i = 0; i < count; i++) {
     const c = document.createElement('i');
     c.className = 'confetti';
     c.style.left = `${Math.random() * 100}vw`;
     c.style.background = colors[i % colors.length];
-    c.style.width = `${6 + Math.random() * 6}px`;
-    c.style.height = `${10 + Math.random() * 8}px`;
+    c.style.width = c.style.height = `${8 + Math.random() * 10}px`;
     document.body.append(c);
     const drift = (Math.random() - 0.5) * 200;
     const spin = (Math.random() - 0.5) * 1440;

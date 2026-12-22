@@ -12,6 +12,7 @@ import { poseArm, restTargets } from './rig.js';
 import { style, addOutlines } from './ink.js';
 import { drawDesktop, createDesktopState, layout, CODE_LENGTH, ICONS } from './desktop.js';
 import { t as tr, lang } from './i18n.js';
+import { PALETTE } from './theme.js';
 import './intro.css';
 
 // Painted comic style.
@@ -26,17 +27,17 @@ root.id = 'intro';
 root.innerHTML = `
   <div id="stage" aria-hidden="true"></div>
   <div id="start">
-    <span class="stars"><span class="press" role="button" tabindex="0">PRESS START</span></span>
+    <span class="stars"><span class="press aero" role="button" tabindex="0">PRESS START</span></span>
     <p class="hint">${tr('start.hint')}</p>
     <p class="tip">${tr('start.tip')}</p>
   </div>
-  <button id="cv" type="button">${tr('cv')}</button>
-  <button id="sound" type="button">${tr('sound.off')}</button>
+  <button id="cv" class="aero" type="button">${tr('cv')}</button>
+  <button id="sound" class="aero" type="button">${tr('sound.off')}</button>
   <nav id="menu" aria-label="AldepeOS">
     <canvas id="desktop" aria-hidden="true"></canvas>
     ${ROUTES.map((route, i) => `<a href="#/${route}">${ICONS[i]}</a>`).join('')}
   </nav>
-  <div id="boot"><div class="lines"><p class="logo">AldepeOS</p><p>${tr('loading')} ....... _</p></div></div>`;
+  <div id="boot"><p class="logo">AldepeOS</p><div class="bar"><i></i></div><p>${tr('loading')}</p></div>`;
 document.body.append(root);
 document.body.classList.add('intro-on');
 document.documentElement.lang = lang;
@@ -206,7 +207,7 @@ function showPage(skip = false) {
 /** Sparks that fly out of the PRESS START text. */
 function burst() {
   const rect = start.querySelector('.press').getBoundingClientRect();
-  const colors = ['#ff4fd8', '#ffe14f', '#4fffe0', '#7f8cff', '#ffffff'];
+  const colors = [PALETTE.aqua, PALETTE.sky, PALETTE.leaf, PALETTE.sun, PALETTE.glass];
   for (let i = 0; i < 46; i++) {
     const spark = document.createElement('i');
     spark.className = 'spark';
@@ -372,7 +373,7 @@ const soundButton = document.getElementById('sound');
 soundButton.addEventListener('click', () => {
   const on = toggleSound();
   soundButton.textContent = tr(on ? 'sound.on' : 'sound.off');
-  soundButton.classList.toggle('on', on);
+  soundButton.classList.toggle('green', on);
 });
 page.addEventListener('pointerdown', skipSequence);
 links.forEach((link, i) => {
