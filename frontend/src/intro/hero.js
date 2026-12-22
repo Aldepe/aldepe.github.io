@@ -22,8 +22,9 @@ export const COLORS = {
   skinShade: C(0xc4917c),
   hair: C(0x171315),
   beard: C(0x241b17),
-  hoodie: C(0x3a3f4b),
-  cuff: C(0x2c3039),
+  // Deep blue from the site palette (ADR-0015).
+  hoodie: C(0x0a6a9a),
+  cuff: C(0x08557c),
 };
 
 // --- Head, in its own units: centre of the head at 0, before scaling. ---

@@ -29,7 +29,8 @@ were not part of what I wanted.
   sky blue as the base, green as the second colour, yellow only for what matters (a critical
   roll, warnings), and dark blue for text.
 - Buttons, PRESS START, speech bubbles and windows use glossy, rounded shapes and white glass.
-- The room takes its colours from the same palette. My skin, hair and hoodie keep their colours.
+- The room takes its colours from the same palette. My skin and hair keep their colours. The hoodie
+  is deep blue from the palette, picked from renders of the real scene.
 - The desktop, the tunnel and the boot screen are redrawn in the same style.
 
 ## Consequences
