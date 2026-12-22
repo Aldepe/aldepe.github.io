@@ -144,7 +144,8 @@ export function useBaked(list) {
 export function meshSdf(sdf, min, max, cell, colorFn, scene) {
   if (ready?.length) return ready.shift();
   const g = sculpt(sdf, min, max, cell * detail, colorFn, scene);
-  saved?.push(g);
+  // A copy, because some callers move the mesh afterwards.
+  saved?.push(g.clone());
   return g;
 }
 

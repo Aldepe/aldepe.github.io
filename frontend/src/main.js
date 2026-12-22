@@ -13,8 +13,24 @@ import { addBackdrop } from './effects/backdrop.js';
 import { addCrt } from './effects/crt.js';
 import { boot } from './effects/boot.js';
 import { startApp } from './app.js';
+import { sections } from './sections.js';
+import { currentRoute, onRouteChange } from './router.js';
 
 addBackdrop();
 addCrt();
 startApp(document.getElementById('app'));
-boot();
+
+// The home page is the 3D intro, loaded only when needed. It ends on a desktop
+// whose icons open the sections; coming back from a section shows the desktop again.
+const isSection = (route) => sections.some((s) => s.id === route);
+if (isSection(currentRoute())) boot();
+let intro = null;
+onRouteChange(async (route) => {
+  if (isSection(route)) {
+    intro?.hideIntro();
+  } else if (intro) {
+    intro.showDesktop();
+  } else {
+    intro = await import('./intro/scene.js');
+  }
+});
