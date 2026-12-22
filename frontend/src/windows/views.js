@@ -86,8 +86,47 @@ async function renderCv(body) {
     ${section(6, 'win.languages', `<p>${cv.languages.map((l) => `<span class="chip">${escape(l.language)} · ${escape(l.fluency)}</span>`).join(' ')}</p>`)}`;
 }
 
+const LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT'];
+
+/** What I work with: each group with its level, and the jobs where the CV mentions it. */
+async function renderTech(body) {
+  const [cv, code] = await Promise.all([load(`resume.${lang}`), load('code/languages').catch(() => [])]);
+  const usedAt = (group) => {
+    const words = group.keywords.map((k) => k.toLowerCase());
+    return [...new Set(cv.work
+      .filter((job) => words.some((k) => `${job.position} ${job.highlights.join(' ')}`.toLowerCase().includes(k)))
+      .map((job) => job.company))];
+  };
+  body.innerHTML = `
+    <div class="tech-groups">
+      ${cv.skills.map((g, i) => {
+        const rank = LEVELS.indexOf(g.level) + 1;
+        const where = usedAt(g);
+        return `
+        <section class="tech-group" ${rise(i)}>
+          <div class="tech-top">
+            <h4>${escape(g.name)}</h4>
+            ${rank ? `<span class="tech-level" title="${escape(tr('tech.level')[rank - 1])}">
+              ${[1, 2, 3, 4].map((n) => `<i class="${n <= rank ? 'on' : ''}"></i>`).join('')}
+              <span>${escape(tr('tech.level')[rank - 1])}</span></span>` : ''}
+          </div>
+          <p>${g.keywords.map((k) => `<span class="chip">${escape(k)}</span>`).join('')}</p>
+          ${where.length ? `<p class="muted">${escape(tr('tech.used'))}: ${where.map(escape).join(', ')}</p>` : ''}
+        </section>`;
+      }).join('')}
+    </div>
+    ${code.length ? `
+    <h4 ${rise(cv.skills.length)}>${escape(tr('tech.code'))}</h4>
+    <p class="muted" ${rise(cv.skills.length)}>${escape(tr('tech.codeNote'))}</p>
+    <ul class="tech-code" ${rise(cv.skills.length + 1)}>
+      ${code.map((l, i) => `
+        <li><span>${escape(l.language)}</span><span class="tech-bar"><i style="--w:${Math.max(2, l.percent)}%;--d:${i * 0.1}s"></i></span><span class="muted">${l.percent}%</span></li>`).join('')}
+    </ul>` : ''}`;
+}
+
 export const VIEWS = {
   about: { render: renderAbout },
   cv: { render: renderCv, width: 780 },
+  tech: { render: renderTech, width: 700 },
   contact: { render: renderContact, width: 560, height: 480 },
 };

@@ -94,6 +94,10 @@ const TEXTS = {
     'cv.skills': 'Technologies',
     'cv.projects': 'Projects',
     'cv.summary': 'Profile',
+    'tech.level': ['Beginner', 'Intermediate', 'Advanced', 'Expert'],
+    'tech.used': 'Used at',
+    'tech.code': 'My public code on GitHub',
+    'tech.codeNote': 'Share of each language in my public repositories. Most of the code I write at work is private.',
   },
   ca: {
     'start.hint': 'Prem Enter o toca la pantalla',
@@ -169,6 +173,10 @@ const TEXTS = {
     'cv.skills': 'Tecnologies',
     'cv.projects': 'Projectes',
     'cv.summary': 'Perfil',
+    'tech.level': ['Inicial', 'Intermedi', 'Avançat', 'Expert'],
+    'tech.used': 'Fet servir a',
+    'tech.code': 'El meu codi públic a GitHub',
+    'tech.codeNote': 'Pes de cada llenguatge als meus repositoris públics. La major part del codi que escric a la feina és privat.',
   },
   es: {
     'start.hint': 'Pulsa Enter o toca la pantalla',
@@ -244,6 +252,10 @@ const TEXTS = {
     'cv.skills': 'Tecnologías',
     'cv.projects': 'Proyectos',
     'cv.summary': 'Perfil',
+    'tech.level': ['Inicial', 'Intermedio', 'Avanzado', 'Experto'],
+    'tech.used': 'Usado en',
+    'tech.code': 'Mi código público en GitHub',
+    'tech.codeNote': 'Peso de cada lenguaje en mis repositorios públicos. La mayor parte del código que escribo en el trabajo es privado.',
   },
 };
 

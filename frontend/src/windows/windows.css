@@ -94,6 +94,22 @@ body:not(.intro-on) #windows, body:not(.intro-on) #tasks { display: none; }
 .cv-skills dd { margin: 0; }
 @media (max-width: 600px) { .cv-skills { grid-template-columns: 1fr; } .cv-job-top { flex-direction: column; gap: 4px; } }
 
+/* Technologies */
+.tech-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; align-items: start; }
+.tech-group { padding: 12px 14px; border-radius: 12px; border: 1px solid #cdeefa; background: linear-gradient(#f4fcff, #e2f6fd); }
+.tech-group h4 { margin: 0; }
+.tech-group p { margin: 8px 0 0; }
+.tech-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tech-level { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--deep); }
+.tech-level span { margin-left: 4px; }
+.tech-level i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #fff; background: #d7eef7; }
+.tech-level i.on { background: radial-gradient(circle at 35% 30%, #fff, var(--leaf) 45%, var(--green)); }
+.tech-code { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tech-code li { display: grid; grid-template-columns: 110px 1fr 44px; align-items: center; gap: 10px; }
+.tech-bar { height: 12px; border-radius: 6px; background: #e4f6fd; overflow: hidden; }
+.tech-bar i { display: block; height: 100%; width: var(--w); border-radius: 6px; background: linear-gradient(var(--aqua), var(--sky) 50%, var(--blue) 51%); animation: grow .9s var(--d) cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes grow { from { width: 0; } }
+
 /* Contact */
 .contact-lead { font-size: 17px; margin-bottom: 14px; }
 .contact-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -123,5 +139,5 @@ body:not(.intro-on) #windows, body:not(.intro-on) #tasks { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise, .task, .about-photo { animation: none; }
+  .rise, .task, .about-photo, .tech-bar i { animation: none; }
 }
