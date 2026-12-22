@@ -62,6 +62,7 @@ screenTexture.colorSpace = THREE.SRGBColorSpace;
 screenTexture.anisotropy = 8;
 const desktop = createDesktopState();
 desktop.typed = 40;
+let nextScreen = 10;
 
 const scene = new THREE.Scene();
 // Day, sunset or night, from the visitor's clock (or ?hora=13 to try).
@@ -740,6 +741,13 @@ function frame() {
   }
 
   if (state === 'idle') {
+    // While waiting, the screen moves between the console, a chat and some music.
+    if (time > nextScreen) {
+      const modes = ['console', 'chat', 'music'];
+      desktop.mode = modes[(modes.indexOf(desktop.mode) + 1) % modes.length];
+      desktop.sceneAt = now();
+      nextScreen = time + (desktop.mode === 'chat' ? 9 : 8);
+    }
     camera.position.copy(startPos).add(new V(Math.sin(time * 0.5) * 0.008, Math.sin(time * 0.8) * 0.005, 0));
     camera.lookAt(startLook);
     camera.fov = baseFov;

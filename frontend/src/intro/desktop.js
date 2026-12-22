@@ -34,7 +34,7 @@ export function layout(w, h) {
 }
 
 export function createDesktopState() {
-  return { mode: 'console', typed: 0, windowAt: 0, selected: -1 };
+  return { mode: 'console', typed: 0, windowAt: 0, selected: -1, sceneAt: 0 };
 }
 
 function rounded(ctx, x, y, w, h, r) {
@@ -268,6 +268,120 @@ function taskbar(ctx, w, h, label, time) {
   ctx.fillText(`${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, w - 60, cy);
 }
 
+/** A chat window: Bug writes to him, he answers, and Bug ends with a nudge. */
+function chatWindow(ctx, x, y, w, h, time, age) {
+  const lines = tr('chat.lines');
+  const nudgeAt = 1 + lines.length * 1.1;
+  // The nudge shakes the whole window for half a second.
+  const shaking = age > nudgeAt && age < nudgeAt + 0.5;
+  const dx = shaking ? Math.sin(age * 90) * 6 : 0;
+  const dy = shaking ? Math.cos(age * 70) * 3 : 0;
+  x += dx;
+  y += dy;
+  glossyWindow(ctx, x, y, w, h, tr('chat.title'), time);
+  rounded(ctx, x + 8, y + 38, w - 16, h - 46, 8);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  // Avatars: a green dragon and a blue one for him.
+  const avatar = (ax, ay, color) => gloss(ctx, ax, ay, 28, 28, 14, '#ffffff', color);
+  avatar(x + 18, y + 48, P.leaf);
+  ctx.font = `600 13px ${FONT}`;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = P.ink;
+  ctx.fillText('Bug', x + 54, y + 62);
+  ctx.font = `13px ${FONT}`;
+  let ly = y + 96;
+  lines.forEach(([who, text], i) => {
+    if (age < 0.6 + i * 1.1) return;
+    const mine = who === 1;
+    const tw = ctx.measureText(text).width + 22;
+    const bx = mine ? x + w - 22 - tw : x + 22;
+    rounded(ctx, bx, ly - 12, tw, 24, 12);
+    ctx.fillStyle = mine ? P.aqua : '#eef9e6';
+    ctx.fill();
+    ctx.strokeStyle = mine ? P.sky : P.leaf;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = P.ink;
+    ctx.fillText(text, bx + 11, ly);
+    ly += 32;
+  });
+  ctx.font = `12px ${FONT}`;
+  if (age > nudgeAt) {
+    ctx.fillStyle = P.coral;
+    ctx.font = `600 13px ${FONT}`;
+    ctx.fillText(tr('chat.nudge'), x + 22, y + h - 24);
+  } else if (Math.floor(age * 2) % 2 === 0) {
+    ctx.fillStyle = P.deep;
+    ctx.fillText(tr('chat.typing'), x + 22, y + h - 24);
+  }
+}
+
+/** A music player with a moving equalizer and a spinning disc. */
+function musicWindow(ctx, x, y, w, h, time, age) {
+  glossyWindow(ctx, x, y, w, h, tr('music.title'), time);
+  const body = ctx.createLinearGradient(0, y + 38, 0, y + h);
+  body.addColorStop(0, P.ink);
+  body.addColorStop(1, P.deep);
+  rounded(ctx, x + 8, y + 38, w - 16, h - 46, 8);
+  ctx.fillStyle = body;
+  ctx.fill();
+  // The disc.
+  const cx = x + 64;
+  const cy = y + 100;
+  const disc = ctx.createRadialGradient(cx - 10, cy - 12, 4, cx, cy, 40);
+  disc.addColorStop(0, '#ffffff');
+  disc.addColorStop(0.3, P.aqua);
+  disc.addColorStop(1, P.blue);
+  ctx.fillStyle = disc;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(time * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 26, 0, 1.2);
+  ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = P.ink;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+  ctx.fill();
+  // Title and artist.
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff';
+  ctx.font = `600 16px ${FONT}`;
+  ctx.fillText(tr('music.track'), x + 118, y + 86);
+  ctx.fillStyle = P.aqua;
+  ctx.font = `13px ${FONT}`;
+  ctx.fillText(tr('music.artist'), x + 118, y + 110);
+  // Equalizer bars that bounce to the beat.
+  const bars = 22;
+  const bw = (w - 52) / bars;
+  const base = y + h - 46;
+  for (let i = 0; i < bars; i++) {
+    const beat = Math.abs(Math.sin(time * (3 + (i % 5)) + i * 0.7)) * (0.5 + 0.5 * Math.abs(Math.sin(time * 1.7 + i)));
+    const bh = 8 + beat * (h - 210);
+    const g = ctx.createLinearGradient(0, base - bh, 0, base);
+    g.addColorStop(0, i % 6 === 0 ? P.sun : P.aqua);
+    g.addColorStop(1, P.leaf);
+    ctx.fillStyle = g;
+    rounded(ctx, x + 26 + i * bw, base - bh, bw - 3, bh, 3);
+    ctx.fill();
+  }
+  // Progress bar.
+  const p = (age / 30) % 1;
+  rounded(ctx, x + 26, base + 14, w - 52, 8, 4);
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fill();
+  rounded(ctx, x + 26, base + 14, (w - 52) * p, 8, 4);
+  ctx.fillStyle = P.leaf;
+  ctx.fill();
+}
+
 function sparkles(ctx, cx, cy, age) {
   if (age < 0 || age > 0.9) return;
   for (let i = 0; i < 18; i++) {
@@ -319,7 +433,11 @@ export function drawDesktop(ctx, w, h, scale, time, state) {
   }
 
   const win = L.window;
-  if (state.mode === 'console') {
+  if (state.mode === 'chat' || state.mode === 'music') {
+    const draw = state.mode === 'chat' ? chatWindow : musicWindow;
+    draw(ctx, win.x - 40, win.y - 30, win.w + 80, win.h + 60, time, time - state.sceneAt);
+    taskbar(ctx, w, h, tr(`${state.mode}.title`), time);
+  } else if (state.mode === 'console') {
     glossyWindow(ctx, win.x - 40, win.y - 30, win.w + 80, win.h + 60, tr('desk.console'), time);
     rounded(ctx, win.x - 34, win.y + 5, win.w + 68, win.h + 19, 6);
     ctx.fillStyle = P.ink;
