@@ -1,5 +1,5 @@
-// What the desktop's taskbar does (ADR-0017): the Start menu, a yellow Contact button
-// and the three languages. About me opens by itself the first time the desktop shows.
+// What the desktop's taskbar does (ADR-0017): the Start menu, a button back to the intro,
+// a yellow Contact button and the three languages. About me opens by itself the first time the desktop shows.
 import photoUrl from '../intro/assets/photo.webp';
 import { LANGS, lang, setLang, t as tr } from '../intro/i18n.js';
 import { escape } from '../ui/html.js';
@@ -14,6 +14,8 @@ bar.id = 'bar';
 bar.innerHTML = `
   <button type="button" class="start-button" aria-haspopup="true" aria-expanded="false" aria-controls="start-menu">${escape(tr('bar.start'))}</button>
   <div class="tray">
+    <button type="button" class="bar-intro" title="${escape(tr('bar.introTitle'))}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>${escape(tr('bar.intro'))}</button>
     <a class="aero sun bar-contact" href="#/contact">${escape(tr('bar.contact'))}</a>
     <span class="langs" role="group" aria-label="${escape(tr('bar.lang'))}">${langButtons()}</span>
   </div>
@@ -43,6 +45,11 @@ window.addEventListener('keydown', (event) => {
     startButton.focus();
   }
 }, true);
+// Back to the intro: the page loads again with no section, so it starts from the beginning.
+bar.querySelector('.bar-intro').addEventListener('click', () => {
+  history.replaceState(null, '', location.pathname + location.search);
+  location.reload();
+});
 bar.querySelectorAll('[data-lang]').forEach((button) => button.addEventListener('click', () => setLang(button.dataset.lang)));
 
 // The intro tells when its desktop appears. With no section asked for, About me opens.

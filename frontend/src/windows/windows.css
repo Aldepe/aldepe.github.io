@@ -162,6 +162,13 @@ body:not(.desk-on) #bar, body:not(.intro-on) #bar { display: none; }
 .tray { position: fixed; right: 96px; bottom: 5px; z-index: 16; display: flex; align-items: center; gap: 8px; }
 .bar-contact { padding: 4px 14px; font: 600 13px var(--font); text-decoration: none; animation: nudge 6s ease-in-out infinite; }
 @keyframes nudge { 0%, 90%, 100% { transform: none; } 93% { transform: translateY(-3px); } 96% { transform: translateY(0); } }
+.bar-intro {
+  display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px 0 7px; cursor: pointer; color: #fff;
+  font: 600 12px var(--font); border-radius: 12px; border: 1px solid rgb(255 255 255 / 45%); background: rgb(255 255 255 / 12%);
+}
+.bar-intro:hover { background: rgb(255 255 255 / 25%); }
+.bar-intro svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s; }
+.bar-intro:hover svg { transform: rotate(-200deg); }
 .langs { display: inline-flex; gap: 3px; }
 .lang { width: 34px; height: 24px; cursor: pointer; font: 600 11px var(--font); color: #fff; border-radius: 12px; border: 1px solid rgb(255 255 255 / 45%); background: rgb(255 255 255 / 12%); }
 .lang:hover { background: rgb(255 255 255 / 25%); }

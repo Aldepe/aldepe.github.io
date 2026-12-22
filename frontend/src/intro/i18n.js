@@ -127,6 +127,8 @@ const TEXTS = {
     'projects.code': 'Code',
     'projects.uni': 'From university',
     'projects.updated': 'Last change',
+    'bar.intro': 'Intro',
+    'bar.introTitle': 'Watch the opening animation again',
   },
   ca: {
     'start.hint': 'Prem Enter o toca la pantalla',
@@ -220,6 +222,8 @@ const TEXTS = {
     'projects.code': 'Codi',
     'projects.uni': 'De la universitat',
     'projects.updated': 'Últim canvi',
+    'bar.intro': 'Intro',
+    'bar.introTitle': 'Torna a veure l\'animació del principi',
   },
   es: {
     'start.hint': 'Pulsa Enter o toca la pantalla',
@@ -313,6 +317,8 @@ const TEXTS = {
     'projects.code': 'Código',
     'projects.uni': 'De la universidad',
     'projects.updated': 'Último cambio',
+    'bar.intro': 'Intro',
+    'bar.introTitle': 'Vuelve a ver la animación del principio',
   },
 };
 
