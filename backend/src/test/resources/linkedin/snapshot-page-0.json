@@ -1,0 +1,24 @@
+{
+  "paging": {
+    "start": 0,
+    "count": 10,
+    "links": [
+      { "type": "application/json", "rel": "next", "href": "/rest/memberSnapshotData?count=10&domain=MEMBER_SHARE_INFO&q=criteria&start=1" }
+    ]
+  },
+  "elements": [
+    {
+      "snapshotDomain": "MEMBER_SHARE_INFO",
+      "snapshotData": [
+        {
+          "Date": "2026-11-02 09:15:00",
+          "ShareLink": "https://www.linkedin.com/feed/update/urn%3Ali%3Ashare%3A7390000000000000001",
+          "ShareCommentary": "Happy to share my new project.",
+          "SharedUrl": "",
+          "MediaUrl": "",
+          "Visibility": "PUBLIC"
+        }
+      ]
+    }
+  ]
+}

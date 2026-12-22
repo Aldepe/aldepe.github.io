@@ -16,6 +16,8 @@ portfolio:
   posts:
     published-file: file:../data/linkedin-posts.json
     export-file: file:../data/private/Shares.csv
+    # Only in a GitHub secret, never in the repo (ADR-0018).
+    linkedin-token: ${LINKEDIN_TOKEN:}
   github:
     username: Aldepe
     snapshot-file: file:../site-data/github-snapshot.json
