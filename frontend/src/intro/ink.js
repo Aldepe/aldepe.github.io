@@ -45,6 +45,7 @@ const vertexShader = /* glsl */ `
 const fragmentShader = /* glsl */ `
   uniform float uStyle;
   uniform float uKind;
+  uniform float uOpacity;
   uniform sampler2D uMap;
   uniform float uUseMap;
   uniform vec3 uColor;
@@ -153,12 +154,14 @@ const fragmentShader = /* glsl */ `
     // Paper grain over everything.
     c *= 0.96 + 0.08 * hash(vec3(floor(px), 1.0));
 
-    gl_FragColor = vec4(c, 1.0);
+    // See-through plastic is brighter on its edges, like a real shell.
+    if (uOpacity < 1.0) c += rim * 0.35;
+    gl_FragColor = vec4(c, mix(uOpacity, 1.0, rim * 0.6));
     #include <colorspace_fragment>
   }
 `;
 
-export function ink(kind, { color = 0xffffff, map = null, side = THREE.FrontSide, geometry, photo } = {}) {
+export function ink(kind, { color = 0xffffff, map = null, side = THREE.FrontSide, geometry, photo, opacity = 1 } = {}) {
   const defines = {};
   if (photo) defines.HAS_PHOTO = 1;
   if (geometry?.attributes.color) defines.HAS_COLOR = 1;
@@ -166,9 +169,12 @@ export function ink(kind, { color = 0xffffff, map = null, side = THREE.FrontSide
   return new THREE.ShaderMaterial({
     defines,
     side,
+    transparent: opacity < 1,
+    depthWrite: opacity >= 1,
     uniforms: {
       uStyle: style,
       uKind: { value: kind },
+      uOpacity: { value: opacity },
       uColor: { value: new THREE.Color(color) },
       uMap: { value: map },
       uUseMap: { value: map ? 1 : 0 },

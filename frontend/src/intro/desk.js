@@ -77,9 +77,14 @@ function d20() {
 
 function keyboard() {
   const group = new THREE.Group();
-  const base = inkMesh(new RoundedBoxGeometry(0.44, 0.022, 0.16, 3, 0.006), KIND.plain, { color: ROOM.keyboard });
-  base.position.y = 0.011;
-  group.add(base);
+  // The same see-through aqua plastic as the monitor.
+  const core = inkMesh(new RoundedBoxGeometry(0.4, 0.012, 0.13, 2, 0.004), KIND.plain, { color: ROOM.plastic.core });
+  core.position.y = 0.009;
+  const shell = inkMesh(new RoundedBoxGeometry(0.44, 0.022, 0.16, 3, 0.006), KIND.shiny, { color: ROOM.plastic.shell, opacity: 0.45 });
+  shell.userData.noOutline = true;
+  shell.renderOrder = 1;
+  shell.position.y = 0.011;
+  group.add(core, shell);
   const keys = [];
   for (let row = 0; row < 4; row++) {
     for (let col = 0; col < 13; col++) {

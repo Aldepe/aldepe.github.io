@@ -28,10 +28,9 @@ export const ROOM = {
   books: [n(PALETTE.blue), n(PALETTE.green), n(PALETTE.sky), n(PALETTE.sun), 0xffffff, n(PALETTE.deep)],
   strip: n(PALETTE.sky),
   frame: 0xffffff,
-  monitor: 0xf2f6f8,
-  monitorBack: 0xdbe5ec,
+  // See-through aqua plastic, with the parts inside in deep blue.
+  plastic: { shell: n(PALETTE.sky), core: n(PALETTE.deep) },
   power: n(PALETTE.leaf),
-  keyboard: 0xdbe5ec,
   keys: 0xffffff,
   mug: 0xffffff,
   pages: 0xf7f4ea,

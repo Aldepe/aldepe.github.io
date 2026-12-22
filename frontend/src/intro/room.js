@@ -25,6 +25,18 @@ const box = (w, h, d, color, x, y, z, r = 0.006) => {
   return m;
 };
 
+/** A box of see-through plastic: a solid core inside a glossy aqua shell. */
+export function plasticBox(w, h, d, x, y, z, r = 0.01) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  const core = inkMesh(new RoundedBoxGeometry(w * 0.82, h * 0.82, d * 0.7, 2, r), KIND.plain, { color: ROOM.plastic.core });
+  const shell = inkMesh(new RoundedBoxGeometry(w, h, d, 3, r), KIND.shiny, { color: ROOM.plastic.shell, opacity: 0.45 });
+  shell.userData.noOutline = true;
+  shell.renderOrder = 1;
+  g.add(core, shell);
+  return g;
+}
+
 // What the window shows depends on the visitor's clock.
 export function periodOf(hour) {
   if (hour >= 8 && hour < 18) return 'day';
@@ -177,13 +189,12 @@ export function createRoom(screenTexture, period = 'night') {
   glow.userData.noOutline = true;
   room.add(glow);
 
-  // Old monitor: white glossy frame, deep back, live screen.
-  const beige = ROOM.monitor;
-  room.add(box(0.5, 0.4, 0.06, beige, 0, SCREEN.center.y, SCREEN.center.z + 0.036, 0.02));
-  room.add(box(0.4, 0.32, 0.3, ROOM.monitorBack, 0, SCREEN.center.y - 0.01, SCREEN.center.z + 0.2, 0.03));
-  room.add(box(0.18, 0.05, 0.18, beige, 0, DESK_TOP + 0.025, SCREEN.center.z + 0.12, 0.01));
-  room.add(box(0.06, 0.1, 0.06, beige, 0, DESK_TOP + 0.08, SCREEN.center.z + 0.12, 0.01));
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.width + 0.02, SCREEN.height + 0.02), new THREE.MeshBasicMaterial({ color: 0x0b0d12 }));
+  // Old monitor in see-through aqua plastic, with the live screen.
+  room.add(plasticBox(0.5, 0.4, 0.06, 0, SCREEN.center.y, SCREEN.center.z + 0.036, 0.02));
+  room.add(plasticBox(0.4, 0.32, 0.3, 0, SCREEN.center.y - 0.01, SCREEN.center.z + 0.2, 0.03));
+  room.add(plasticBox(0.18, 0.05, 0.18, 0, DESK_TOP + 0.025, SCREEN.center.z + 0.12, 0.01));
+  room.add(plasticBox(0.06, 0.1, 0.06, 0, DESK_TOP + 0.08, SCREEN.center.z + 0.12, 0.01));
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.width + 0.02, SCREEN.height + 0.02), new THREE.MeshBasicMaterial({ color: ROOM.plastic.core }));
   glass.position.copy(SCREEN.center).add(new THREE.Vector3(0, 0, 0.0005));
   glass.rotation.y = Math.PI;
   glass.userData.noOutline = true;
