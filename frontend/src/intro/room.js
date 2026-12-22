@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { inkMesh, KIND } from './ink.js';
 import { DESK_TOP } from './desk.js';
+import { t as tr } from './i18n.js';
 
 // The room around the desk: walls, a rainy window, a poster, a shelf with a
 // coloured light strip, the chair and the old monitor with the live screen.
@@ -93,9 +94,9 @@ function poster() {
     ctx.fillStyle = '#fff3d6';
     ctx.font = 'bold 26px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText('DRAGONES', w / 2, 40);
+    ctx.fillText(tr('poster')[0], w / 2, 40);
     ctx.font = 'bold 18px Georgia, serif';
-    ctx.fillText('Y DEPLOYS', w / 2, 64);
+    ctx.fillText(tr('poster')[1], w / 2, 64);
   });
 }
 

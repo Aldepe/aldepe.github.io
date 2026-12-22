@@ -4,6 +4,8 @@
 // Everything depends only on t (seconds), so the monitor in 3D and the page
 // draw exactly the same picture and can swap without a cut.
 
+import { t as tr } from './i18n.js';
+
 export const GLITCH_END = 0.45;
 export const TUNNEL_END = 2.6;
 export const BOOT_END = 5.0;
@@ -148,14 +150,7 @@ function tunnel(ctx, w, h, t) {
   }
 }
 
-const BOOT_LINES = [
-  ['Cargando perfil: Álvaro Delgado', 'OK'],
-  ['Montando /experiencia', 'OK'],
-  ['Montando /proyectos', 'OK'],
-  ['Conectando con GitHub', 'OK'],
-  ['Calentando la JVM', 'OK'],
-  ['Arrancando el escritorio', '...'],
-];
+const BOOT_LINES = tr('boot.lines').map((text, i, all) => [text, i === all.length - 1 ? '...' : 'OK']);
 
 /** The AldepeOS boot screen. */
 function boot(ctx, w, h, t) {
@@ -191,7 +186,7 @@ function boot(ctx, w, h, t) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#7fd4ff';
   ctx.globalAlpha = clamp01((local - 0.3) / 0.3);
-  ctx.fillText('v2.0 · edición currículum', cx, top + logoSize * 2 + 14);
+  ctx.fillText(tr('boot.edition'), cx, top + logoSize * 2 + 14);
   ctx.globalAlpha = 1;
 
   // Lines that appear one by one.

@@ -2,6 +2,8 @@
 // the page, so when the camera reaches the screen the page that replaces it
 // is exactly the same picture.
 
+import { t as tr } from './i18n.js';
+
 export const ICONS = ['Player', 'Skills', 'Quests', 'Repos', 'Activity', 'Posts'];
 
 const CODE = [
@@ -192,9 +194,9 @@ function taskbar(ctx, w, h, label, time) {
   ctx.font = `italic bold 17px ${FONT}`;
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#145214';
-  ctx.fillText('Inicio', 21, h - t / 2 + 1);
+  ctx.fillText(tr('desk.start'), 21, h - t / 2 + 1);
   ctx.fillStyle = '#fff';
-  ctx.fillText('Inicio', 20, h - t / 2);
+  ctx.fillText(tr('desk.start'), 20, h - t / 2);
   // Open window button.
   rounded(ctx, 118, h - t + 5, 180, t - 10, 3);
   ctx.fillStyle = '#3c81f3';
@@ -263,7 +265,7 @@ export function drawDesktop(ctx, w, h, scale, time, state) {
 
   const win = L.window;
   if (state.mode === 'console') {
-    glossyWindow(ctx, win.x - 40, win.y - 30, win.w + 80, win.h + 60, 'Consola', time);
+    glossyWindow(ctx, win.x - 40, win.y - 30, win.w + 80, win.h + 60, tr('desk.console'), time);
     ctx.fillStyle = '#000';
     ctx.fillRect(win.x - 34, win.y + 3, win.w + 68, win.h + 21);
     ctx.font = `14px "Courier New", monospace`;
@@ -279,7 +281,7 @@ export function drawDesktop(ctx, w, h, scale, time, state) {
         ctx.fillRect(win.x - 24 + ctx.measureText(part).width + 2, win.y + 12 + n * 20 + 12, 9, 3);
       }
     });
-    taskbar(ctx, w, h, 'Consola', time);
+    taskbar(ctx, w, h, tr('desk.console'), time);
   } else {
     // The window pops open from the middle with a small bounce.
     const age = time - state.windowAt;
@@ -299,9 +301,9 @@ export function drawDesktop(ctx, w, h, scale, time, state) {
         ctx.font = `bold 30px ${FONT}`;
         ctx.fillText('Álvaro Delgado', win.x + 28, win.y + 88);
         ctx.font = `17px ${FONT}`;
-        ctx.fillText('Backend engineer · Barcelona', win.x + 28, win.y + 120);
+        ctx.fillText(tr('desk.role'), win.x + 28, win.y + 120);
         ctx.fillStyle = '#0a3fd0';
-        const hint = 'Abre un icono para empezar';
+        const hint = tr('desk.hint');
         ctx.fillText(hint, win.x + 28, win.y + 170);
         if (Math.floor(time * 2) % 2 === 0) ctx.fillText('_', win.x + 30 + ctx.measureText(hint).width, win.y + 170);
       }
@@ -325,9 +327,9 @@ export function drawDesktop(ctx, w, h, scale, time, state) {
       ctx.fillStyle = '#000';
       ctx.font = `bold 12px ${FONT}`;
       ctx.textBaseline = 'top';
-      ctx.fillText('Nuevo commit', bx + 12, by + 10);
+      ctx.fillText(tr('desk.commit'), bx + 12, by + 10);
       ctx.font = `12px ${FONT}`;
-      ctx.fillText('en aldepe.github.io', bx + 12, by + 28);
+      ctx.fillText('aldepe.github.io', bx + 12, by + 28);
       ctx.globalAlpha = 1;
     }
   }
