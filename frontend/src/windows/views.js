@@ -1,6 +1,7 @@
 // What each window shows. The key is also the route (#/about) and names the title in i18n.js.
 import aboutPhoto from './assets/about.webp';
 import { content, RECOMMENDATIONS } from './content.js';
+import { FEATURED, UNIVERSITY, picture, titleOf } from './projects.js';
 import { load } from '../api.js';
 import { lang, t as tr } from '../intro/i18n.js';
 import { escape } from '../ui/html.js';
@@ -117,6 +118,45 @@ async function renderCv(body) {
     ${section(6, 'win.languages', `<p>${cv.languages.map((l) => `<span class="chip">${escape(l.language)} · ${escape(l.fluency)}</span>`).join(' ')}</p>`)}`;
 }
 
+/** My repositories: the main ones as cards with a picture, the university ones as a short list. */
+async function renderProjects(body) {
+  const repos = await load(`code/repositories.${lang}`);
+  const byName = new Map(repos.map((r) => [r.name, r]));
+  const month = (iso) => new Date(iso).toLocaleDateString(lang, { month: 'short', year: 'numeric' });
+  const featured = Object.keys(FEATURED).filter((name) => byName.has(name)).map((name) => byName.get(name));
+  const university = UNIVERSITY.filter((name) => byName.has(name)).map((name) => byName.get(name));
+  body.innerHTML = `
+    <p class="contact-lead" ${rise(0)}>${escape(tr('projects.lead'))}</p>
+    ${featured.map((r, i) => {
+      const live = FEATURED[r.name].live;
+      const img = picture(r.name);
+      return `
+      <article class="project" ${rise(i + 1)}>
+        ${img ? `<a class="project-shot" href="${escape(live ?? r.url)}" target="_blank" rel="noopener"><img src="${img}" alt="" loading="lazy"></a>` : ''}
+        <div class="project-text">
+          <h4>${escape(titleOf(r.name, lang))}</h4>
+          <p>${escape(r.description ?? '')}</p>
+          <p class="project-foot">
+            ${r.language ? `<span class="chip">${escape(r.language)}</span>` : ''}
+            <span class="muted">${escape(tr('projects.updated'))}: ${escape(month(r.lastPush))}</span>
+          </p>
+          <p class="project-links">
+            ${live ? `<a class="aero sun" href="${escape(live)}" target="_blank" rel="noopener">${escape(tr('projects.live'))}</a>` : ''}
+            <a class="aero" href="${escape(r.url)}" target="_blank" rel="noopener">${escape(tr('projects.code'))}</a>
+          </p>
+        </div>
+      </article>`;
+    }).join('')}
+    ${university.length ? `
+    <section class="project-uni" ${rise(featured.length + 1)}>
+      <h4>${escape(tr('projects.uni'))}</h4>
+      <ul>${university.map((r) => `
+        <li><a href="${escape(r.url)}" target="_blank" rel="noopener">${escape(r.name.replace(/_/g, ' '))}</a>
+          ${r.language ? `<span class="chip">${escape(r.language)}</span>` : ''}
+          <span>${escape(r.description ?? '')}</span></li>`).join('')}</ul>
+    </section>` : ''}`;
+}
+
 const LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT'];
 
 /** What I work with: each group with its level, and the jobs where the CV mentions it. */
@@ -160,6 +200,7 @@ export const VIEWS = {
   looking: { render: renderLooking, width: 560, height: 470 },
   recs: { render: renderRecs, width: 620, height: 520 },
   cv: { render: renderCv, width: 780 },
+  projects: { render: renderProjects, width: 760 },
   tech: { render: renderTech, width: 700 },
   contact: { render: renderContact, width: 560, height: 480 },
 };

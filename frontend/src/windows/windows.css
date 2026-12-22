@@ -110,6 +110,27 @@ a.aero.looking-go { display: inline-block; margin-top: 16px; padding: 8px 22px; 
 .cv-skills dd { margin: 0; }
 @media (max-width: 600px) { .cv-skills { grid-template-columns: 1fr; } .cv-job-top { flex-direction: column; gap: 4px; } }
 
+/* Projects */
+.project {
+  display: grid; grid-template-columns: 280px 1fr; gap: 16px; margin: 0 0 16px; padding: 12px; border-radius: 14px;
+  border: 1px solid #cdeefa; background: linear-gradient(#ffffff, #eaf8fe);
+  box-shadow: 0 2px 8px rgb(0 70 120 / 8%); transition: transform .25s, box-shadow .25s;
+}
+.project:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(0 70 120 / 16%); }
+.project-shot { display: block; overflow: hidden; border-radius: 10px; border: 1px solid #b9e3f5; align-self: start; aspect-ratio: 16 / 10; background: #0b1320; }
+.project-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform .6s ease; }
+.project:hover .project-shot img { transform: scale(1.06); }
+.win-body .project h4 { margin: 0 0 6px; font-size: 16px; letter-spacing: .02em; text-transform: none; }
+.project p { margin: 0 0 8px; }
+.project-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.win-body .project-foot .muted { display: inline; }
+.project-links a.aero { display: inline-block; margin: 2px 8px 0 0; padding: 6px 16px; font-size: 14px; font-weight: 600; text-decoration: none; color: #fff; }
+.project-uni ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.project-uni li { padding: 8px 0; border-top: 1px solid #d6eef8; }
+.project-uni li a { font-weight: 600; margin-right: 6px; }
+.project-uni li > span:last-child { display: block; margin-top: 2px; font-size: 14px; }
+@media (max-width: 640px) { .project { grid-template-columns: 1fr; } }
+
 /* Technologies */
 .tech-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; align-items: start; }
 .tech-group { padding: 12px 14px; border-radius: 12px; border: 1px solid #cdeefa; background: linear-gradient(#f4fcff, #e2f6fd); }
@@ -188,5 +209,6 @@ body:not(.desk-on) #bar, body:not(.intro-on) #bar { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .project, .project-shot img { transition: none; transform: none !important; }
   .rise, .task, .about-photo img, .looking-dot, .tech-bar i, .bar-contact, #start-menu, #start-menu li { animation: none; }
 }

@@ -123,6 +123,11 @@ const TEXTS = {
     'looking.modes': 'How',
     'looking.places': 'Where',
     'about.more': 'See my CV',
+    'projects.lead': 'What I build when nobody asks me to: things for my friends, tests I was given and practice from the master\'s degree. Everything is on my GitHub.',
+    'projects.live': 'See it live',
+    'projects.code': 'Code',
+    'projects.uni': 'From university',
+    'projects.updated': 'Last change',
   },
   ca: {
     'start.hint': 'Prem Enter o toca la pantalla',
@@ -212,6 +217,11 @@ const TEXTS = {
     'looking.modes': 'Modalitat',
     'looking.places': 'On',
     'about.more': 'Veure el meu CV',
+    'projects.lead': 'El que faig quan ningú m\'ho demana: coses per als meus amics, proves que m\'han posat i pràctiques del màster. Tot és al meu GitHub.',
+    'projects.live': 'Veure-ho en directe',
+    'projects.code': 'Codi',
+    'projects.uni': 'De la universitat',
+    'projects.updated': 'Últim canvi',
   },
   es: {
     'start.hint': 'Pulsa Enter o toca la pantalla',
@@ -301,6 +311,11 @@ const TEXTS = {
     'looking.modes': 'Modalidad',
     'looking.places': 'Dónde',
     'about.more': 'Ver mi CV',
+    'projects.lead': 'Lo que hago cuando nadie me lo pide: cosas para mis amigos, pruebas que me han puesto y prácticas del máster. Todo está en mi GitHub.',
+    'projects.live': 'Verlo en vivo',
+    'projects.code': 'Código',
+    'projects.uni': 'De la universidad',
+    'projects.updated': 'Último cambio',
   },
 };
 
