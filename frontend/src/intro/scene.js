@@ -9,14 +9,11 @@ import { toggleSound, play, armSound, sound } from './audio.js';
 import { say, placeBubble, hideBubble, shout, confetti } from './fx.js';
 import { createRoom, SCREEN, periodOf, lookOf } from './room.js';
 import { poseArm, restTargets } from './rig.js';
-import { style, addOutlines } from './ink.js';
+import { addOutlines } from './ink.js';
 import { drawDesktop, createDesktopState, layout, CODE_LENGTH, ICONS } from './desktop.js';
 import { t as tr, lang, GREETINGS } from './i18n.js';
 import { PALETTE } from './theme.js';
 import './intro.css';
-
-// Painted comic style.
-style.value = 1;
 
 const params = new URLSearchParams(location.search);
 
@@ -37,7 +34,6 @@ root.innerHTML = `
   </nav>
   <div id="boot"><p class="logo">AldepeOS</p><div class="bar"><i></i></div><p>${tr('loading')}</p></div>`;
 document.body.append(root);
-document.body.classList.add('intro-on');
 document.documentElement.lang = lang;
 
 const stage = document.getElementById('stage');
@@ -49,9 +45,15 @@ const boot = document.getElementById('boot');
 // Phones and small machines get the light version: less detail and fewer pixels.
 const light = params.has('light') || matchMedia('(max-width: 820px), (pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4;
 const dpr = Math.min(window.devicePixelRatio || 1, light ? 1.25 : 2);
-const renderer = new THREE.WebGLRenderer({ antialias: !light, preserveDrawingBuffer: import.meta.env.DEV && params.has('debug') });
-renderer.setPixelRatio(dpr);
-stage.append(renderer.domElement);
+// Without WebGL there is no scene, and the site starts on the desktop.
+let renderer = null;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: !light, preserveDrawingBuffer: import.meta.env.DEV && params.has('debug') });
+  renderer.setPixelRatio(dpr);
+  stage.append(renderer.domElement);
+} catch (error) {
+  console.warn('No WebGL, the intro is skipped.', error);
+}
 
 // The monitor shows the same picture as the page that replaces it at the end.
 const screenCanvas = document.createElement('canvas');
@@ -128,7 +130,7 @@ let height = 1;
 function resize() {
   width = window.innerWidth;
   height = window.innerHeight;
-  renderer.setSize(width, height);
+  renderer?.setSize(width, height);
   camera.aspect = width / height;
   fitShot();
   camera.updateProjectionMatrix();
@@ -154,14 +156,13 @@ const smooth01 = (t, a, b) => THREE.MathUtils.smoothstep(t, a, b);
 // "idle": typing, with a hello now and then. "zoom": into the screen. "done": the page.
 let state = 'idle';
 let zoomStart = 0;
-const clock = new THREE.Clock();
+const clock = new THREE.Timer();
 
 // After PRESS START: glitch, tunnel of code, boot screen, monitor switching on.
 let seqStart = Infinity;
-function openDesktop(at) {
+function openDesktop() {
   if (desktop.mode === 'desktop') return;
   desktop.mode = 'desktop';
-  desktop.windowAt = at;
   desktop.selected = 0;
 }
 const SEQ_SOUNDS = [[0, 'pop'], [GLITCH_END, 'whoosh'], ...[0, 1, 2, 3, 4, 5].map((i) => [TUNNEL_END + 0.45 + i * 0.27, 'beep']), [BOOT_END, 'crt']];
@@ -172,10 +173,14 @@ function drawScreen(ctx) {
   lastSeq = t;
   if (t >= 0 && t < POWER_END) {
     drawSequence(ctx, width, height, dpr, t, (c) => drawDesktop(c, width, height, dpr, now(), desktop), (c) => {
-      openDesktop(now() + 0.3);
+      openDesktop();
       drawDesktop(c, width, height, dpr, now(), desktop);
     });
-  } else drawDesktop(ctx, width, height, dpr, now(), desktop);
+  } else {
+    // If the tab was in the background, the sequence may have ended without being drawn.
+    if (t >= POWER_END) openDesktop();
+    drawDesktop(ctx, width, height, dpr, now(), desktop);
+  }
 }
 /** Jumps to the monitor switching on, for anyone who does not want to wait. */
 function skipSequence() {
@@ -198,9 +203,8 @@ function showPage(skip = false) {
   boot.classList.add('gone');
   if (skip) {
     seqStart = -Infinity;
-    openDesktop(now() - 10);
+    openDesktop();
   }
-  desktop.live = true;
   drawScreen(pageCtx);
   page.classList.add('on');
   root.classList.add('done');
@@ -208,9 +212,9 @@ function showPage(skip = false) {
   stage.style.display = 'none';
   start.classList.add('gone');
   links[0].focus({ preventScroll: true });
-  renderer.setAnimationLoop(null);
+  renderer?.setAnimationLoop(null);
   const loop = () => {
-    if (!root.hidden) drawScreen(pageCtx);
+    drawScreen(pageCtx);
     announceDesktop();
     requestAnimationFrame(loop);
   };
@@ -248,7 +252,7 @@ function beginZoom() {
   state = 'zoom';
   seqStart = now() + 1.1;
   resetProps();
-  zoomStart = clock.elapsedTime;
+  zoomStart = clock.getElapsed();
 }
 
 // Enter or space start. Other keys are typed, and some words do things.
@@ -264,7 +268,6 @@ const WORDS = [
   [['hola', 'hello'], () => tryAct('hello')],
 ];
 window.addEventListener('keydown', (e) => {
-  if (root.hidden) return;
   if (state === 'done') return skipSequence();
   if (e.key === 'Escape') {
     return showPage(true);
@@ -297,7 +300,7 @@ function tryAct(name) {
   if (state !== 'idle' || !hero) return;
   if (act && act.name !== 'hello') return;
   resetProps();
-  startAct(name, clock.elapsedTime, true);
+  startAct(name, clock.getElapsed());
 }
 
 function konami() {
@@ -310,7 +313,7 @@ function konami() {
 
 let stormAt = -10;
 function storm() {
-  stormAt = clock.elapsedTime;
+  stormAt = clock.getElapsed();
   play('thunder');
   const flash = document.createElement('div');
   flash.className = 'flash';
@@ -656,9 +659,8 @@ let nextQuote = 9;
 
 // Each hello is in a different language.
 let greeting = Math.floor(Math.random() * GREETINGS.length);
-const seenAlone = new Set();
-function startAct(name, time, byVisitor = false) {
-  act = { name, at: time, byVisitor };
+function startAct(name, time) {
+  act = { name, at: time };
   coffee.sipped = false;
   dice.rolled = false;
   dragonWalk.said = false;
@@ -691,8 +693,7 @@ function runScenes(time, delta) {
     const { duration, run, arm } = ACTS[act.name];
     const t = (time - act.at) / duration;
     if (t >= 1) {
-      if (!act.byVisitor) seenAlone.add(act.name);
-        resetProps();
+      resetProps();
       nextAct = time + 4 + Math.random() * 3;
       nextQuote = Math.max(nextQuote, time + 2);
     } else {
@@ -723,8 +724,9 @@ function placeCamera(t) {
 
 const bubbleAt = new V();
 function frame() {
+  clock.update();
   const delta = Math.min(clock.getDelta(), 0.05);
-  const time = clock.elapsedTime;
+  const time = clock.getElapsed();
 
   const freeze = window.intro?.freeze;
   if (freeze) {
@@ -786,27 +788,27 @@ function frame() {
 console.log('%cAldepeOS', 'font: 20px monospace; color: #4fffe0; background: #0b1230; padding: 4px 10px');
 console.log('Curious? This is hand-made with Three.js, no templates. Code at https://github.com/Aldepe. Try typing "sudo", "coffee" or "bug", or the usual code: ↑↑↓↓←→←→BA.');
 
-// Load the photo and the character made at build time, then start.
-// If WebGL or the files fail, the desktop is shown without the scene.
-loadFacePhoto()
-  .catch(() => null)
-  .then((photo) => loadHero(photo, light))
-  .then((built) => {
-  build(built);
-  resize();
-  boot.classList.add('gone');
-  // A link straight to a window may have shown the desktop already.
-  if (state === 'done') return;
-  start.classList.add('on');
-  clock.start();
-  renderer.setAnimationLoop(frame);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) showPage(true);
-  })
-  .catch(() => {
-    boot.classList.add('gone');
+/** Loads the photo and the character made at build time, then starts the scene. */
+async function loadScene() {
+  try {
+    const photo = await loadFacePhoto().catch(() => null);
+    // A link straight to a section is already on the desktop: the character is not needed.
+    if (state === 'done') return;
+    const built = await loadHero(photo, light);
+    if (state === 'done') return;
+    build(built);
     resize();
+    boot.classList.add('gone');
+    start.classList.add('on');
+    clock.reset();
+    renderer.setAnimationLoop(frame);
+  } catch (error) {
+    console.error(error);
     showPage(true);
-  });
+  }
+}
+if (!renderer || matchMedia('(prefers-reduced-motion: reduce)').matches) showPage(true);
+else loadScene();
 
 // Test hooks, only while developing.
 if (import.meta.env.DEV && params.has('debug')) {
@@ -818,21 +820,12 @@ if (import.meta.env.DEV && params.has('debug')) {
       this.hold = () => { camera.position.set(...p); camera.lookAt(...t); camera.fov = fov; camera.updateProjectionMatrix(); };
     },
     at(t) { this.hold = () => placeCamera(t); },
-    play(name, forced) { forcedRoll = forced ?? 0; resetProps(); startAct(name, clock.elapsedTime); },
+    play(name, forced) { forcedRoll = forced ?? 0; resetProps(); startAct(name, clock.getElapsed()); },
     get dragon() { return dragon; },
   };
 }
 
-/** Hides the intro while a section is open. */
-export function hideIntro() {
-  root.hidden = true;
-  document.body.classList.remove('intro-on');
-  hideBubble();
-}
-
-/** Comes back from a section straight to the desktop. */
+/** Goes straight to the desktop, without the intro. */
 export function showDesktop() {
-  root.hidden = false;
-  document.body.classList.add('intro-on');
   showPage(true);
 }

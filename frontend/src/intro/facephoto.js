@@ -13,7 +13,7 @@ const SCALE = { x: 3632, y: 3950 };
 const EYES = [[345, 800], [592, 805]];
 
 /** Turns head positions (x, y) into photo coordinates: uv = offset + position * scale. */
-export const PHOTO_XFORM = new THREE.Vector4(CENTRE.x / PHOTO.w, 1 - CENTRE.y / PHOTO.h, SCALE.x / PHOTO.w, SCALE.y / PHOTO.h);
+const PHOTO_XFORM = new THREE.Vector4(CENTRE.x / PHOTO.w, 1 - CENTRE.y / PHOTO.h, SCALE.x / PHOTO.w, SCALE.y / PHOTO.h);
 
 function isSkin(r, g, b) {
   const lum = (r + g + b) / 3;

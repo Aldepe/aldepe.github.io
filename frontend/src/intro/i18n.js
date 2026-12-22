@@ -1,20 +1,22 @@
 // Texts of the intro in English, Catalan and Spanish. The language is the one
 // asked for in the link, else the one saved by the visitor, else the browser's, else English.
 
+import { readSaved, save } from '../saved.js';
+
 export const LANGS = ['en', 'ca', 'es'];
 
 // Hello in several languages: he greets each visitor with one of them.
 export const GREETINGS = ['¡Hola!', 'Hello!', 'Bonjour!', 'Bon dia!', 'Ciao!', 'Olá!', 'Hallo!', 'Kaixo!', 'Hej!', 'Konnichiwa!'];
-const SAVED = 'aldepe.lang';
+const LANG_KEY = 'aldepe.lang';
 
 function pick() {
   // A link can ask for a language: ?lang=es
   const asked = new URLSearchParams(location.search).get('lang');
   if (LANGS.includes(asked)) {
-    localStorage.setItem(SAVED, asked);
+    save(LANG_KEY, asked);
     return asked;
   }
-  const saved = localStorage.getItem(SAVED);
+  const saved = readSaved(LANG_KEY);
   if (LANGS.includes(saved)) return saved;
   for (const tag of navigator.languages ?? [navigator.language]) {
     const code = tag.slice(0, 2).toLowerCase();
@@ -27,7 +29,7 @@ export const lang = pick();
 
 /** Saves the language and loads the page again in it, keeping the open section. */
 export function setLang(code) {
-  localStorage.setItem(SAVED, code);
+  save(LANG_KEY, code);
   const url = new URL(location.href);
   url.searchParams.delete('lang');
   history.replaceState(null, '', url);
@@ -68,9 +70,6 @@ const TEXTS = {
     'boot.edition': 'v2.0 · CV edition',
     'boot.lines': ['Loading profile: Álvaro Delgado', 'Mounting /experience', 'Mounting /projects', 'Connecting to GitHub', 'Warming up the JVM', 'Starting the desktop'],
     'desk.console': 'Console',
-    'desk.role': 'Backend engineer · Barcelona',
-    'desk.hint': 'Open an icon to start',
-    'desk.commit': 'New commit',
     'desk.start': 'Start',
     'poster': ['DRAGONS', '& DEPLOYS'],
     'chat.title': 'Team chat',
@@ -90,13 +89,10 @@ const TEXTS = {
     'win.error': 'This is not available right now. Try again later.',
     'win.now': 'now',
     'win.languages': 'Languages',
-    'win.training': 'Training',
-    'win.contact': 'Contact',
     'sec.about': 'About me',
     'sec.cv': 'CV',
     'sec.projects': 'Projects',
     'sec.tech': 'Technologies',
-    'sec.posts': 'LinkedIn',
     'sec.contact': 'Contact',
     'contact.lead': 'Shall we talk? Email is the quickest way to reach me.',
     'contact.email': 'Write an email',
@@ -131,10 +127,6 @@ const TEXTS = {
     'bar.introTitle': 'Watch the opening animation again',
     'contact.copy': 'Copy',
     'contact.copied': 'Copied!',
-    'posts.lead': 'What I share on LinkedIn: projects, what I learn and my day to day as a developer.',
-    'posts.empty': 'My latest posts will show up here soon. In the meantime you can follow me on LinkedIn.',
-    'posts.read': 'Read on LinkedIn',
-    'posts.profile': 'Follow me',
   },
   ca: {
     'start.hint': 'Prem Enter o toca la pantalla',
@@ -169,9 +161,6 @@ const TEXTS = {
     'boot.edition': 'v2.0 · edició currículum',
     'boot.lines': ['Carregant perfil: Álvaro Delgado', 'Muntant /experiencia', 'Muntant /projectes', 'Connectant amb GitHub', 'Escalfant la JVM', 'Arrencant l\'escriptori'],
     'desk.console': 'Consola',
-    'desk.role': 'Enginyer backend · Barcelona',
-    'desk.hint': 'Obre una icona per començar',
-    'desk.commit': 'Nou commit',
     'desk.start': 'Inici',
     'poster': ['DRACS', 'I DEPLOYS'],
     'chat.title': 'Xat de l\'equip',
@@ -191,13 +180,10 @@ const TEXTS = {
     'win.error': 'Ara mateix no està disponible. Torna-ho a provar més tard.',
     'win.now': 'actualitat',
     'win.languages': 'Idiomes',
-    'win.training': 'Formació',
-    'win.contact': 'Contacte',
     'sec.about': 'Sobre mi',
     'sec.cv': 'Currículum',
     'sec.projects': 'Projectes',
     'sec.tech': 'Tecnologies',
-    'sec.posts': 'LinkedIn',
     'sec.contact': 'Contacte',
     'contact.lead': 'En parlem? El correu és la manera més ràpida d\'arribar a mi.',
     'contact.email': 'Escriure un correu',
@@ -232,10 +218,6 @@ const TEXTS = {
     'bar.introTitle': 'Torna a veure l\'animació del principi',
     'contact.copy': 'Copia',
     'contact.copied': 'Copiat!',
-    'posts.lead': 'El que comparteixo a LinkedIn: projectes, el que aprenc i el meu dia a dia com a desenvolupador.',
-    'posts.empty': 'Aviat veuràs aquí les meves últimes publicacions. Mentrestant, em pots seguir a LinkedIn.',
-    'posts.read': 'Llegeix-ho a LinkedIn',
-    'posts.profile': 'Segueix-me',
   },
   es: {
     'start.hint': 'Pulsa Enter o toca la pantalla',
@@ -270,9 +252,6 @@ const TEXTS = {
     'boot.edition': 'v2.0 · edición currículum',
     'boot.lines': ['Cargando perfil: Álvaro Delgado', 'Montando /experiencia', 'Montando /proyectos', 'Conectando con GitHub', 'Calentando la JVM', 'Arrancando el escritorio'],
     'desk.console': 'Consola',
-    'desk.role': 'Ingeniero backend · Barcelona',
-    'desk.hint': 'Abre un icono para empezar',
-    'desk.commit': 'Nuevo commit',
     'desk.start': 'Inicio',
     'poster': ['DRAGONES', 'Y DEPLOYS'],
     'chat.title': 'Chat del equipo',
@@ -292,13 +271,10 @@ const TEXTS = {
     'win.error': 'Ahora mismo no está disponible. Prueba más tarde.',
     'win.now': 'actualidad',
     'win.languages': 'Idiomas',
-    'win.training': 'Formación',
-    'win.contact': 'Contacto',
     'sec.about': 'Sobre mí',
     'sec.cv': 'Currículum',
     'sec.projects': 'Proyectos',
     'sec.tech': 'Tecnologías',
-    'sec.posts': 'LinkedIn',
     'sec.contact': 'Contacto',
     'contact.lead': '¿Hablamos? El correo es la forma más rápida de llegar a mí.',
     'contact.email': 'Escribir un correo',
@@ -333,10 +309,6 @@ const TEXTS = {
     'bar.introTitle': 'Vuelve a ver la animación del principio',
     'contact.copy': 'Copiar',
     'contact.copied': '¡Copiado!',
-    'posts.lead': 'Lo que comparto en LinkedIn: proyectos, lo que aprendo y mi día a día como desarrollador.',
-    'posts.empty': 'Pronto verás aquí mis últimas publicaciones. Mientras tanto, puedes seguirme en LinkedIn.',
-    'posts.read': 'Leer en LinkedIn',
-    'posts.profile': 'Sígueme',
   },
 };
 

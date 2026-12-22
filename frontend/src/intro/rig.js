@@ -5,9 +5,9 @@ import { inkMesh, KIND } from './ink.js';
 // Arms and hands that move: upper arm, forearm, hand, and every finger in two
 // pieces. Each piece is sculpted on its own and turned at its joint.
 
-export const UPPER = 0.225;
-export const LOWER = 0.2;
-export const SHOULDERS = [-1, 1].map((s) => new THREE.Vector3(s * 0.185, 0.36, 0.0));
+const UPPER = 0.225;
+const LOWER = 0.2;
+const SHOULDERS = [-1, 1].map((s) => new THREE.Vector3(s * 0.185, 0.36, 0.0));
 
 // Fingers from the thumb side: offset across the palm and length.
 const FINGERS = [[0.024, 0.039], [0.008, 0.043], [-0.008, 0.04], [-0.024, 0.032]];

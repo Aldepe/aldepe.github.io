@@ -1,9 +1,6 @@
 import * as THREE from 'three';
 
-// Comic look with volume. Every material shares "style", so the same scene can
-// be drawn with each filter:
-// 0 halftone dots in the shadows, 1 painted with brush strokes, 2 ink hatching.
-export const style = { value: 0 };
+// Comic look with volume, painted with brush strokes.
 export const KIND = { skin: 0, hair: 1, beard: 2, cloth: 3, plain: 4, shiny: 5 };
 
 const vertexShader = /* glsl */ `
@@ -43,7 +40,6 @@ const vertexShader = /* glsl */ `
 `;
 
 const fragmentShader = /* glsl */ `
-  uniform float uStyle;
   uniform float uKind;
   uniform float uOpacity;
   uniform sampler2D uMap;
@@ -103,40 +99,15 @@ const fragmentShader = /* glsl */ `
     else if (uKind < 3.5) grain = (sin(vObject.x * 1400.0) * sin(vObject.y * 1100.0)) * 0.035 + (noise(vObject * 80.0) - 0.5) * 0.14;
     else grain = (noise(vObject * 160.0) - 0.5) * 0.06;
 
-    vec3 shadowTint = vec3(0.62, 0.6, 0.95);
-    vec2 px = gl_FragCoord.xy;
-    vec3 c;
-    float lightBand;
-    if (uStyle < 0.5) {
-      // Flat bands and a halftone dot pattern in the shadows.
-      lightBand = smoothstep(0.6, 0.62, t);
-      float mid = smoothstep(0.38, 0.4, t);
-      c = base * mix(mix(0.55 * shadowTint, vec3(0.8), mid), vec3(1.06), lightBand);
-      vec2 r = mat2(0.707, -0.707, 0.707, 0.707) * px / 6.0;
-      float dots = step(length(fract(r) - 0.5), (1.0 - t / 0.62) * 0.7);
-      c = mix(c, c * 0.45 + vec3(0.02, 0.0, 0.05), dots * (1.0 - lightBand));
-      c *= 1.0 + grain;
-    } else if (uStyle < 1.5) {
-      // Painted: band edges broken by brush strokes, warm lights and cool shadows.
-      float brush = noise(vObject * vec3(60.0, 190.0, 60.0));
-      float stroke = noise(vObject * vec3(25.0, 120.0, 25.0) + brush * 2.0);
-      float tt = t + (brush - 0.5) * 0.32 + (stroke - 0.5) * 0.18 + grain * 0.4;
-      lightBand = smoothstep(0.52, 0.66, tt);
-      float mid = smoothstep(0.3, 0.44, tt);
-      vec3 shadow = base * 0.62 * vec3(0.7, 0.62, 1.05);
-      vec3 midTone = base * 0.86;
-      vec3 light = base * vec3(1.16, 1.06, 0.9);
-      c = mix(mix(shadow, midTone, mid), light, lightBand);
-      c *= 1.0 + grain * 0.7 + (stroke - 0.5) * 0.12;
-    } else {
-      // Ink: crossed lines drawn over the darker areas.
-      lightBand = smoothstep(0.6, 0.62, t);
-      float mid = smoothstep(0.38, 0.4, t);
-      c = base * mix(mix(0.62 * shadowTint, vec3(0.84), mid), vec3(1.06), lightBand) * (1.0 + grain);
-      float l1 = step(0.72, fract((px.x + px.y) / 5.0));
-      float l2 = step(0.72, fract((px.x - px.y) / 5.0));
-      c *= 1.0 - 0.4 * l1 * (1.0 - lightBand) - 0.4 * l2 * (1.0 - mid);
-    }
+    // Painted: band edges broken by brush strokes, warm lights and cool shadows.
+    float brush = noise(vObject * vec3(60.0, 190.0, 60.0));
+    float stroke = noise(vObject * vec3(25.0, 120.0, 25.0) + brush * 2.0);
+    float tt = t + (brush - 0.5) * 0.32 + (stroke - 0.5) * 0.18 + grain * 0.4;
+    float mid = smoothstep(0.3, 0.44, tt);
+    vec3 shadow = base * 0.62 * vec3(0.7, 0.62, 1.05);
+    vec3 light = base * vec3(1.16, 1.06, 0.9);
+    vec3 c = mix(mix(shadow, base * 0.86, mid), light, smoothstep(0.52, 0.66, tt));
+    c *= 1.0 + grain * 0.7 + (stroke - 0.5) * 0.12;
 
     // Shine on hair, glasses and plastic.
     if (uKind > 4.5) {
@@ -152,7 +123,7 @@ const fragmentShader = /* glsl */ `
     float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
     c += rim * (abs(uKind - 1.0) < 0.5 ? 0.07 : 0.22) * vec3(0.45, 0.75, 1.0);
     // Paper grain over everything.
-    c *= 0.96 + 0.08 * hash(vec3(floor(px), 1.0));
+    c *= 0.96 + 0.08 * hash(vec3(floor(gl_FragCoord.xy), 1.0));
 
     // See-through plastic is brighter on its edges, like a real shell.
     if (uOpacity < 1.0) c += rim * 0.35;
@@ -172,7 +143,6 @@ export function ink(kind, { color = 0xffffff, map = null, side = THREE.FrontSide
     transparent: opacity < 1,
     depthWrite: opacity >= 1,
     uniforms: {
-      uStyle: style,
       uKind: { value: kind },
       uOpacity: { value: opacity },
       uColor: { value: new THREE.Color(color) },

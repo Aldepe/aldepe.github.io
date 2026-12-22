@@ -3,7 +3,8 @@
 import photoUrl from '../intro/assets/photo.webp';
 import { LANGS, lang, setLang, t as tr } from '../intro/i18n.js';
 import { escape } from '../ui/html.js';
-import { openWindow } from './windows.js';
+import { currentRoute } from '../router.js';
+import { isWindow, openWindow } from './windows.js';
 import { ICONS as SECTIONS } from '../intro/desktop.js';
 
 const langButtons = () => LANGS.map((code) => `
@@ -57,8 +58,5 @@ let greeted = false;
 window.addEventListener('aldepe:desktop', () => {
   if (greeted) return;
   greeted = true;
-  if (!location.hash.replace(/^#\/?/, '')) {
-    openWindow('about');
-    history.replaceState(null, '', '#/about');
-  }
+  if (!isWindow(currentRoute())) openWindow('about');
 });

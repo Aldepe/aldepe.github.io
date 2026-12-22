@@ -26,7 +26,7 @@ const box = (w, h, d, color, x, y, z, r = 0.006) => {
 };
 
 /** A box of see-through plastic: a solid core inside a glossy aqua shell. */
-export function plasticBox(w, h, d, x, y, z, r = 0.01) {
+function plasticBox(w, h, d, x, y, z, r = 0.01) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   const core = inkMesh(new RoundedBoxGeometry(w * 0.82, h * 0.82, d * 0.7, 2, r), KIND.plain, { color: ROOM.plastic.core });

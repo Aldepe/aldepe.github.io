@@ -9,7 +9,7 @@ import { buildArms, poseArm, restTargets } from './rig.js';
 // to one side, short at the back, short full beard, big black rectangular glasses and a hoodie.
 // Units are metres. The waist is at the origin, he faces +z.
 
-export const HEAD_CENTER = new THREE.Vector3(0, 0.6, 0.04);
+const HEAD_CENTER = new THREE.Vector3(0, 0.6, 0.04);
 // A bit bigger than life, so the face reads from far away.
 const S = 1.12;
 
@@ -411,13 +411,4 @@ function logoTexture() {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
-}
-
-/** Idle life: looks around, blinks and breathes. */
-export function animateHero(hero, time) {
-  hero.head.rotation.set(-0.05 + Math.sin(time * 0.7) * 0.03, Math.sin(time * 0.4) * 0.25, Math.sin(time * 0.33) * 0.03);
-  hero.torso.scale.y = 1 + Math.sin(time * 1.4) * 0.004;
-  const cycle = time % 3.7;
-  const closed = cycle < 0.14;
-  for (const e of hero.eyes) e.blink.visible = closed;
 }

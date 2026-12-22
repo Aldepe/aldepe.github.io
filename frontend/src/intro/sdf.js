@@ -73,14 +73,6 @@ export function smax(a, b, k) {
   return -smin(-a, -b, k);
 }
 
-export function blend(k, ...shapes) {
-  return (x, y, z) => {
-    let d = shapes[0](x, y, z);
-    for (let i = 1; i < shapes.length; i++) d = smin(d, shapes[i](x, y, z), k);
-    return d;
-  };
-}
-
 // --- Noise ------------------------------------------------------------------
 
 function hash(i, j, k) {

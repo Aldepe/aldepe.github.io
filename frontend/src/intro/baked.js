@@ -63,7 +63,7 @@ export function packMeshes(geometries) {
 }
 
 /** Turns the bytes back into geometries. Runs in the browser. */
-export function unpackMeshes(buffer) {
+function unpackMeshes(buffer) {
   const view = new DataView(buffer);
   const length = view.getUint32(0, true);
   const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, length)));

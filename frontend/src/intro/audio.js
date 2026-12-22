@@ -2,12 +2,14 @@
 // soft effects. It is on by default; browsers only let it start after the
 // visitor's first click, touch or key. Turning it off is remembered.
 
+import { readSaved, save } from '../saved.js';
+
 const KEY = 'aldepe.sound';
 let ctx = null;
 let master = null;
 let musicGain = null;
 let musicTimer = 0;
-export const sound = { on: localStorage.getItem(KEY) !== 'off' };
+export const sound = { on: readSaved(KEY) !== 'off' };
 
 function setup() {
   ctx = new AudioContext();
@@ -137,7 +139,7 @@ export function armSound() {
 /** Turns sound on or off. Must be called from a click or a key. */
 export function toggleSound() {
   sound.on = !sound.on;
-  localStorage.setItem(KEY, sound.on ? 'on' : 'off');
+  save(KEY, sound.on ? 'on' : 'off');
   if (sound.on) {
     start();
     play('chime');

@@ -62,7 +62,7 @@ const d20Sheet = () =>
   });
 
 function d20() {
-  const g = new THREE.IcosahedronGeometry(0.031, 0).toNonIndexed();
+  const g = new THREE.IcosahedronGeometry(0.031, 0);
   const uv = [];
   for (let f = 0; f < 20; f++) {
     const cx = ((f % 5) * 64 + 32) / 320;

@@ -25,9 +25,15 @@ let current = null;
 let shown = 0; // Counts each opening, so a slow section that finishes late does not replace a newer one.
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const play = (el, frames, duration) => (calm() ? Promise.resolve() : el.animate(frames, { duration, easing: 'ease-out' }).finished.catch(() => {}));
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// A background tab stops its animations, so nothing waits for them longer than they should last.
+const play = (el, frames, duration) => {
+  if (calm()) return Promise.resolve();
+  const animation = el.animate(frames, { duration, easing: 'ease-out' });
+  return Promise.race([animation.finished.catch(() => {}), wait(duration + 50)]);
+};
 
-export const isWindow = (id) => id in VIEWS;
+export const isWindow = (id) => Object.hasOwn(VIEWS, id);
 
 /** Shows a section in the window, opening the window if it was closed. */
 export async function openWindow(id) {
@@ -74,7 +80,7 @@ win.querySelector('.win-close').addEventListener('click', closeWindow);
 
 // Escape closes the window, before anything else hears the key.
 window.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape' || !document.body.classList.contains('intro-on') || current === null) return;
+  if (event.key !== 'Escape' || current === null) return;
   event.stopImmediatePropagation();
   closeWindow();
 }, true);
