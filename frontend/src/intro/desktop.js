@@ -37,7 +37,7 @@ export function layout(w, h) {
 }
 
 export function createDesktopState() {
-  return { mode: 'console', typed: 0, windowAt: 0, selected: -1, sceneAt: 0 };
+  return { mode: 'console', typed: 0, windowAt: 0, selected: -1, sceneAt: 0, live: false };
 }
 
 function rounded(ctx, x, y, w, h, r) {
@@ -322,10 +322,12 @@ function taskbar(ctx, w, h, label, time) {
   ctx.fillStyle = '#fff';
   ctx.fillText(tr('desk.start'), 50, cy);
   // Open window button.
-  gloss(ctx, 120, h - t + 6, 180, t - 12, 6, 'rgba(191,241,255,0.55)', 'rgba(13,147,212,0.6)');
-  ctx.font = `13px ${FONT}`;
-  ctx.fillStyle = '#fff';
-  ctx.fillText(label, 132, cy);
+  if (label) {
+    gloss(ctx, 120, h - t + 6, 180, t - 12, 6, 'rgba(191,241,255,0.55)', 'rgba(13,147,212,0.6)');
+    ctx.font = `13px ${FONT}`;
+    ctx.fillStyle = '#fff';
+    ctx.fillText(label, 132, cy);
+  }
   // Tray with the clock.
   ctx.fillStyle = Math.floor(time * 1.5) % 2 ? P.leaf : P.green;
   ctx.beginPath();
@@ -604,6 +606,9 @@ export function drawDesktop(ctx, w, h, scale, time, state) {
       }
     });
     taskbar(ctx, w, h, tr('desk.console'), time);
+  } else if (state.live) {
+    // The real desktop (ADR-0020): the section window is a page element, so only the taskbar is drawn.
+    taskbar(ctx, w, h, '', time);
   } else {
     // The window pops open from the middle with a small bounce.
     const age = time - state.windowAt;

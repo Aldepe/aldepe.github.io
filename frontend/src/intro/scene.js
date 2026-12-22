@@ -191,6 +191,7 @@ function showPage(skip = false) {
     seqStart = -Infinity;
     openDesktop(now() - 10);
   }
+  desktop.live = true;
   drawScreen(pageCtx);
   page.classList.add('on');
   root.classList.add('done');

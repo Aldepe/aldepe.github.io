@@ -11,7 +11,7 @@ import { boot } from './effects/boot.js';
 import { startApp } from './app.js';
 import { sections } from './sections.js';
 import { currentRoute, onRouteChange } from './router.js';
-import { isWindow, openWindow, closeTopWindow } from './windows/windows.js';
+import { isWindow, openWindow, closeWindow } from './windows/windows.js';
 import './windows/taskbar.js';
 
 addBackdrop();
@@ -40,5 +40,5 @@ onRouteChange(async (route) => {
   if (!first || isWindow(route)) intro.showDesktop();
   if (isWindow(route)) openWindow(route);
   // The back button from a window closes it.
-  else if (isWindow(from)) closeTopWindow();
+  else if (isWindow(from)) closeWindow();
 });

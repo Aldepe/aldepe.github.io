@@ -196,11 +196,11 @@ async function renderTech(body) {
 }
 
 export const VIEWS = {
-  about: { render: renderAbout, width: 660 },
-  looking: { render: renderLooking, width: 560, height: 470 },
-  recs: { render: renderRecs, width: 620, height: 520 },
-  cv: { render: renderCv, width: 780 },
-  projects: { render: renderProjects, width: 760 },
-  tech: { render: renderTech, width: 700 },
-  contact: { render: renderContact, width: 560, height: 480 },
+  about: { render: renderAbout },
+  looking: { render: renderLooking },
+  recs: { render: renderRecs },
+  cv: { render: renderCv },
+  projects: { render: renderProjects },
+  tech: { render: renderTech },
+  contact: { render: renderContact },
 };
