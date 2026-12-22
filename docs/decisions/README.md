@@ -19,7 +19,8 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0013](0013-arcade-frontend.md) | Arcade look, title menu and hash routes for the frontend |
 | [0014](0014-3d-intro-and-desktop-site.md) | 3D intro as the home page and a desktop look for the sections |
 | [0015](0015-frutiger-aero-visual-style.md) | One visual style for the whole site, in the Frutiger Aero manner |
-| [0016](0016-sections-as-floating-windows.md) | The sections open as floating windows on the desktop |
+| [0016](0016-sections-as-floating-windows.md) | The sections open as floating windows on the desktop (window behaviour replaced by 0020) |
 | [0017](0017-sections-that-sell-the-developer.md) | New set of sections, named plainly |
 | [0018](0018-linkedin-api-job-and-recommendation.md) | LinkedIn posts through the official API, what I am looking for, first recommendation |
 | [0019](0019-which-projects-and-how.md) | Which projects are shown, and with what picture |
+| [0020](0020-one-centered-window.md) | One window, always in the middle, and a button back to the intro |

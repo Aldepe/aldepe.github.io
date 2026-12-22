@@ -1,6 +1,6 @@
 # ADR-0016: The sections open as floating windows on the desktop
 
-- **Status:** Accepted
+- **Status:** Replaced in part by ADR-0020 (how windows behave)
 - **Date:** 2026-12-22
 
 ## Context
