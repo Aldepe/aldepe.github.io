@@ -182,6 +182,15 @@ function skipSequence() {
   if (now() - seqStart < BOOT_END) seqStart = now() - BOOT_END;
 }
 
+// The taskbar and the first window wait until the monitor has switched on and the desktop shows.
+let announced = false;
+function announceDesktop() {
+  if (announced || now() - seqStart < POWER_END + 0.4) return;
+  announced = true;
+  document.body.classList.add('desk-on');
+  window.dispatchEvent(new Event('aldepe:desktop'));
+}
+
 function showPage(skip = false) {
   if (state === 'done') return;
   state = 'done';
@@ -195,14 +204,14 @@ function showPage(skip = false) {
   drawScreen(pageCtx);
   page.classList.add('on');
   root.classList.add('done');
-  document.body.classList.add('desk-on');
-  window.dispatchEvent(new Event('aldepe:desktop'));
+  announceDesktop();
   stage.style.display = 'none';
   start.classList.add('gone');
   links[0].focus({ preventScroll: true });
   renderer.setAnimationLoop(null);
   const loop = () => {
     if (!root.hidden) drawScreen(pageCtx);
+    announceDesktop();
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
