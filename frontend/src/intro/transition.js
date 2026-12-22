@@ -5,21 +5,20 @@
 // draw exactly the same picture and can swap without a cut.
 
 import { t as tr } from './i18n.js';
+import { FONT, PALETTE as P } from './theme.js';
 
 export const GLITCH_END = 0.45;
 export const TUNNEL_END = 2.6;
 export const BOOT_END = 5.0;
 export const POWER_END = 5.9;
 
-const PIXEL = "'Press Start 2P', monospace";
-const MONO = "'Courier New', monospace";
 
 const TOKENS = [
   'public class', '@Service', '@RestController', 'record', 'Optional<>', 'stream()', 'SELECT *', '{ }', '</>', '0101',
   'git push', 'λ ->', 'mvn verify', 'Spring Boot', 'Java 21', '@Test', 'interface', 'BPMN', 'Kafka', '200 OK',
   'docker run', 'final', 'var', '=>', '[ ]', ';', 'new', 'return', 'switch', 'JSON',
 ];
-const COLORS = ['#4fffe0', '#7dff6a', '#7f8cff', '#ff4fd8', '#ffe14f', '#ffffff'];
+const COLORS = [P.aqua, P.sky, P.leaf, P.sun, '#ffffff'];
 
 // Fixed random numbers, so every frame is the same for a given t.
 function seeded(n) {
@@ -61,13 +60,13 @@ function glitch(ctx, w, h, scale, t, drawBelow) {
   }
   ctx.globalCompositeOperation = 'lighter';
   ctx.globalAlpha = 0.35 * k;
-  ctx.fillStyle = '#ff00ff';
+  ctx.fillStyle = P.sky;
   ctx.fillRect(0, Math.floor(R[step % 97] * canvas.height), canvas.width, 6 * scale);
-  ctx.fillStyle = '#00ffff';
+  ctx.fillStyle = P.leaf;
   ctx.fillRect(0, Math.floor(R[(step + 40) % 97] * canvas.height), canvas.width, 4 * scale);
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = smooth(clamp01((k - 0.6) / 0.4));
-  ctx.fillStyle = '#000';
+  ctx.fillStyle = P.ink;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.restore();
 }
@@ -81,9 +80,9 @@ function tunnel(ctx, w, h, t) {
   const size = Math.max(w, h);
 
   const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 0.7);
-  bg.addColorStop(0, '#1b3a8a');
-  bg.addColorStop(0.35, '#0b1440');
-  bg.addColorStop(1, '#02030a');
+  bg.addColorStop(0, P.blue);
+  bg.addColorStop(0.35, P.deep);
+  bg.addColorStop(1, P.ink);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
@@ -92,7 +91,7 @@ function tunnel(ctx, w, h, t) {
   for (let i = 0; i < 14; i++) {
     const z = 1 - ((i / 14 + travel) % 1);
     const r = (size * 0.06) / Math.max(z, 0.02);
-    ctx.strokeStyle = `rgba(80, 160, 255, ${0.35 * (1 - z)})`;
+    ctx.strokeStyle = `rgba(191, 241, 255, ${0.4 * (1 - z)})`;
     ctx.beginPath();
     for (let s = 0; s <= 8; s++) {
       const a = (s / 8) * Math.PI * 2 + travel * 0.6;
@@ -129,7 +128,7 @@ function tunnel(ctx, w, h, t) {
     const y = cy + Math.sin(p.angle + travel * 0.3) * r;
     const fontSize = Math.min(90, 7 / zz);
     ctx.globalAlpha = clamp01((1 - z) * 3) * clamp01(z * 6);
-    ctx.font = `${fontSize}px ${MONO}`;
+    ctx.font = `${fontSize}px ${FONT}`;
     ctx.fillStyle = p.color;
     ctx.shadowColor = p.color;
     ctx.shadowBlur = 8;
@@ -152,81 +151,128 @@ function tunnel(ctx, w, h, t) {
 
 const BOOT_LINES = tr('boot.lines').map((text, i, all) => [text, i === all.length - 1 ? '...' : 'OK']);
 
-/** The AldepeOS boot screen. */
+/** The AldepeOS boot screen: the same sky as the loading screen, a glossy logo and a bar. */
 function boot(ctx, w, h, t) {
   const k = (t - TUNNEL_END) / (BOOT_END - TUNNEL_END);
   const local = t - TUNNEL_END;
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, w, h);
   const cx = w / 2;
+  const sky = ctx.createRadialGradient(w * 0.7, h * 0.2, 0, w * 0.7, h * 0.2, Math.max(w, h));
+  sky.addColorStop(0, '#ffffff');
+  sky.addColorStop(0.25, P.aqua);
+  sky.addColorStop(0.6, P.sky);
+  sky.addColorStop(1, P.blue);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  // Bubbles rising behind everything.
+  for (let i = 0; i < 18; i++) {
+    const x = R[1500 + i] * w;
+    const y = h - ((local * (30 + R[1600 + i] * 50) + R[1700 + i] * h) % (h + 40));
+    const r = 4 + R[1800 + i] * 12;
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
   const small = Math.min(w, h) < 600;
-  const logoSize = small ? 22 : 40;
+  const logoSize = small ? 30 : 52;
   const top = h / 2 - (small ? 130 : 170);
 
-  // Logo, with a rainbow that moves and a small bounce when it appears.
+  // Logo, with a shine that crosses it and a small bounce when it appears.
   const pop = smooth(clamp01(local / 0.35));
   ctx.save();
   ctx.translate(cx, top + logoSize);
   ctx.scale(0.6 + pop * 0.4, 0.6 + pop * 0.4);
   ctx.globalAlpha = pop;
-  ctx.font = `${logoSize}px ${PIXEL}`;
+  ctx.font = `600 ${logoSize}px ${FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const lw = ctx.measureText('AldepeOS').width;
   const g = ctx.createLinearGradient(-lw / 2, 0, lw / 2, 0);
-  const shift = (local * 0.5) % 1;
-  ['#ff4fd8', '#ffe14f', '#4fffe0', '#7f8cff', '#ff4fd8'].forEach((c, i) => g.addColorStop((i / 4 + shift) % 1, c));
-  ctx.shadowColor = '#3fa9ff';
-  ctx.shadowBlur = 24;
+  const shift = clamp01(((local * 0.6) % 1.4) - 0.2);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(Math.max(0, shift - 0.1), '#ffffff');
+  g.addColorStop(shift, P.sunLight);
+  g.addColorStop(Math.min(1, shift + 0.1), '#ffffff');
+  g.addColorStop(1, '#ffffff');
+  ctx.shadowColor = P.deep;
+  ctx.shadowBlur = 14;
   ctx.fillStyle = g;
   ctx.fillText('AldepeOS', 0, 0);
   ctx.restore();
 
-  ctx.font = `${small ? 9 : 12}px ${PIXEL}`;
+  ctx.font = `${small ? 13 : 16}px ${FONT}`;
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#7fd4ff';
+  ctx.fillStyle = P.ink;
   ctx.globalAlpha = clamp01((local - 0.3) / 0.3);
-  ctx.fillText(tr('boot.edition'), cx, top + logoSize * 2 + 14);
+  ctx.fillText(tr('boot.edition'), cx, top + logoSize * 2 + 10);
   ctx.globalAlpha = 1;
 
-  // Lines that appear one by one.
-  const lineH = small ? 18 : 24;
-  ctx.font = `${small ? 12 : 16}px ${MONO}`;
+  // Lines that appear one by one, each with a green tick when it is done.
+  const lineH = small ? 22 : 28;
+  ctx.font = `${small ? 13 : 16}px ${FONT}`;
+  ctx.textBaseline = 'middle';
   const blockW = small ? Math.min(w - 30, 330) : 460;
   const left = cx - blockW / 2;
-  let y = top + logoSize * 2 + 60;
+  let y = top + logoSize * 2 + 56;
   BOOT_LINES.forEach(([text, status], i) => {
     const at = 0.45 + i * 0.27;
     if (local < at) return;
     const chars = Math.floor((local - at) * 60);
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#c8c8c8';
-    const shown = text.slice(0, chars);
-    ctx.fillText(shown, left, y);
+    ctx.fillStyle = P.ink;
+    ctx.fillText(text.slice(0, chars), left, y);
     if (chars > text.length + 3) {
-      ctx.textAlign = 'right';
-      ctx.fillStyle = status === 'OK' ? '#55ff55' : '#ffe14f';
-      ctx.fillText(`[ ${status} ]`, left + blockW, y);
+      const done = status === 'OK';
+      ctx.fillStyle = done ? P.green : P.sun;
+      ctx.beginPath();
+      ctx.roundRect(left + blockW - 44, y - 10, 44, 20, 10);
+      ctx.fill();
+      ctx.fillStyle = done ? '#fff' : P.ink;
+      ctx.textAlign = 'center';
+      ctx.font = `600 ${small ? 11 : 12}px ${FONT}`;
+      ctx.fillText(status, left + blockW - 22, y + 1);
+      ctx.font = `${small ? 13 : 16}px ${FONT}`;
     }
     y += lineH;
   });
 
-  // Progress bar made of blocks.
-  const barY = y + 18;
-  const blocks = 24;
-  const filled = Math.floor(blocks * smooth(clamp01((k - 0.1) / 0.85)));
-  const bw = blockW / blocks;
-  ctx.strokeStyle = '#7fd4ff';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(left - 4, barY - 4, blockW + 8, 22);
-  for (let i = 0; i < filled; i++) {
-    ctx.fillStyle = `hsl(${190 + i * 5}, 100%, ${55 + (i % 2) * 8}%)`;
-    ctx.fillRect(left + i * bw + 1, barY, bw - 2, 14);
+  // A glossy bar that fills with green, with a shine running along it.
+  const barY = y + 14;
+  const fill = smooth(clamp01((k - 0.1) / 0.85));
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(left, barY, blockW, 16, 8);
+  ctx.fill();
+  ctx.stroke();
+  if (fill > 0.02) {
+    const bar = ctx.createLinearGradient(0, barY, 0, barY + 16);
+    bar.addColorStop(0, '#d6f9c2');
+    bar.addColorStop(0.5, P.leaf);
+    bar.addColorStop(0.51, P.green);
+    bar.addColorStop(1, P.leaf);
+    ctx.fillStyle = bar;
+    ctx.beginPath();
+    ctx.roundRect(left + 2, barY + 2, (blockW - 4) * fill, 12, 6);
+    ctx.fill();
+    const sx = left + ((local * 260) % (blockW + 60)) - 30;
+    const shine = ctx.createLinearGradient(sx - 30, 0, sx + 30, 0);
+    shine.addColorStop(0, 'rgba(255,255,255,0)');
+    shine.addColorStop(0.5, 'rgba(255,255,255,0.7)');
+    shine.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(left + 2, barY + 2, (blockW - 4) * fill, 12, 6);
+    ctx.clip();
+    ctx.fillStyle = shine;
+    ctx.fillRect(left, barY, blockW, 16);
+    ctx.restore();
   }
-  if (Math.floor(local * 3) % 2 === 0) {
-    ctx.fillStyle = '#c8c8c8';
-    ctx.fillRect(left, barY + 34, 10, 3);
-  }
+  ctx.textBaseline = 'alphabetic';
 }
 
 /** An old monitor switching on: a dot, a line, and the picture opening up. */
@@ -238,7 +284,7 @@ function powerOn(ctx, w, h, scale, t, drawAfter) {
   const bandW = w * line;
   ctx.save();
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
-  ctx.fillStyle = '#000';
+  ctx.fillStyle = P.ink;
   ctx.fillRect(0, 0, w, h);
   ctx.beginPath();
   ctx.rect((w - bandW) / 2, (h - bandH) / 2, bandW, bandH);
@@ -252,7 +298,7 @@ function powerOn(ctx, w, h, scale, t, drawAfter) {
   ctx.fillRect((w - bandW) / 2, (h - bandH) / 2, bandW, bandH);
   const lines = 1 - smooth(clamp01((k - 0.6) / 0.4));
   if (lines > 0) {
-    ctx.fillStyle = `rgba(0,0,0,${0.25 * lines})`;
+    ctx.fillStyle = `rgba(6,58,85,${0.25 * lines})`;
     for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
     ctx.fillStyle = `rgba(120,200,255,${0.08 * lines * (Math.sin(t * 60) * 0.5 + 0.5)})`;
     ctx.fillRect(0, 0, w, h);
