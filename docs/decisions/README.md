@@ -17,3 +17,4 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0011](0011-linkedin-posts-from-the-official-export.md) | LinkedIn posts imported from the official data export |
 | [0012](0012-static-export-and-publish-workflow.md) | Static export from OpenAPI and publish workflow to GitHub Pages |
 | [0013](0013-arcade-frontend.md) | Arcade look, title menu and hash routes for the frontend |
+| [0014](0014-3d-intro-and-desktop-site.md) | 3D intro as the home page and a desktop look for the sections |
