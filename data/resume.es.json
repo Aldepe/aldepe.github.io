@@ -3,9 +3,9 @@
   "basics": {
     "name": "Álvaro Delgado Pérez",
     "label": "Ingeniero de software | Desarrollador backend Java y BPM",
-    "email": "alvarodeps10@gmail.com",
+    "email": "alvarodepe10@gmail.com",
     "url": "https://aldepe.github.io",
-    "summary": "Ingeniero de software con experiencia en entornos bancarios, arquitectura de aplicaciones empresariales y desarrollo de ciclo completo con Java, Spring Boot, IBM BPM y JavaScript moderno. Acostumbrado al análisis de incidencias, la monitorización, los procesos batch y el soporte a sistemas bancarios críticos. Me gusta hacerme cargo de las funcionalidades de principio a fin y trabajar directamente con los clientes para entender qué necesitan.",
+    "summary": "Ingeniero de software con experiencia en proyectos bancarios, construyendo y manteniendo aplicaciones empresariales con Java, Spring Boot, IBM BPM y JavaScript. Experiencia en análisis de incidencias, monitorización, procesos batch y soporte de producción para sistemas bancarios críticos. Acostumbrado a hacerme cargo de las funcionalidades de principio a fin y a trabajar directamente con el cliente para definir requisitos, en equipos ágiles con CI/CD y entornos de alta disponibilidad.",
     "location": {
       "city": "Barcelona",
       "countryCode": "ES"
@@ -31,24 +31,24 @@
       "startDate": "2026-06",
       "endDate": "2026-12",
       "highlights": [
-        "Lideré el desarrollo de principio a fin de funcionalidades de negocio críticas en entornos BPM, con un alto grado de autonomía.",
-        "Contacto técnico principal con Unicaja: recogida de requisitos, definición de la arquitectura y alineación con los objetivos de negocio.",
-        "Construí y optimicé flujos BPM complejos y soluciones JavaScript a medida para operaciones bancarias.",
-        "Diseñé esquemas relacionales y optimicé consultas SQL en PostgreSQL para integraciones de backend."
+        "Lideré el desarrollo de principio a fin de funcionalidades de negocio clave en BPM, con un alto grado de autonomía.",
+        "Contacto técnico principal con Unicaja: dirigí reuniones con el cliente para recoger requisitos, acordar el diseño técnico y mantener el desarrollo alineado con las necesidades de negocio.",
+        "Construí y mejoré flujos BPM y soluciones JavaScript para simplificar y modernizar procesos bancarios.",
+        "Diseñé esquemas de base de datos en PostgreSQL y escribí y optimicé consultas SQL para integraciones de backend."
       ]
     },
     {
       "name": "NTT DATA",
       "position": "Ingeniero de software, desarrollador Java y BPM",
       "description": "Proyecto para CaixaBank",
-      "startDate": "2023",
+      "startDate": "2023-07",
       "endDate": "2026-02",
       "highlights": [
-        "Desarrollo y mantenimiento de sistemas backend y microservicios con Java 8+ y Spring Boot, incluyendo procesos batch y APIs REST integradas con el host bancario.",
-        "Mejora de procesos clave en IBM BPM con JavaScript y mantenimiento de funcionalidades de frontend con Angular y TypeScript.",
-        "Soporte de producción de nivel 2 y 3 para sistemas bancarios críticos, con análisis de incidencias y guardias.",
-        "Monitorización con Grafana y Kibana y análisis de datos en PostgreSQL para detectar problemas pronto.",
-        "Trabajo con pipelines CI/CD (GitLab, Jenkins, Docker, Kubernetes) en equipos Scrum y Kanban."
+        "Desarrollo y mantenimiento de servicios backend y microservicios con Java y Spring Boot, incluyendo procesos batch y APIs REST integradas con los sistemas host del banco.",
+        "Mejoras funcionales en procesos clave de IBM BPM con JavaScript, y mantenimiento y evolución del frontend con Angular y TypeScript.",
+        "Soporte de producción de nivel 2 y 3 para sistemas bancarios críticos: análisis de incidencias, resolución de problemas y guardias.",
+        "Monitorización de aplicaciones con Grafana y Kibana y análisis de datos en PostgreSQL para detectar problemas antes de que llegaran a los usuarios.",
+        "Trabajo con pipelines CI/CD (GitLab, Jenkins, Docker, Kubernetes), aplicando Clean Code y SOLID en equipos Scrum y Kanban."
       ]
     },
     {
@@ -58,7 +58,7 @@
       "endDate": "2023",
       "highlights": [
         "Preparación de ejercicios prácticos y apoyo a los estudiantes en fundamentos de hardware y sistemas.",
-        "Revisión de prácticas y proyectos técnicos junto con el profesorado."
+        "Apoyo al profesorado en clases de introducción a la informática y en la revisión de proyectos de los estudiantes."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     {
       "name": "Backend y arquitectura",
       "level": "Expert",
-      "keywords": ["Spring Boot", "APIs REST", "Microservicios", "Arquitectura hexagonal", "Código limpio", "SOLID", "Procesos batch"]
+      "keywords": ["Spring Boot", "APIs REST", "Microservicios", "Arquitectura hexagonal", "Código limpio", "SOLID", "Procesos batch", "Maven"]
     },
     {
       "name": "Frontend y tests",
@@ -114,15 +114,19 @@
     {
       "name": "DevOps, nube y observabilidad",
       "level": "Intermediate",
-      "keywords": ["Jenkins", "GitLab CI", "Docker", "Kubernetes", "AWS", "Linux", "Grafana", "Kibana"]
+      "keywords": ["Git", "GitLab", "Jenkins", "CI/CD", "Docker", "Kubernetes", "AWS", "Linux", "Grafana", "Kibana"]
     },
     {
       "name": "Forma de trabajar",
       "level": "Advanced",
-      "keywords": ["Scrum", "Kanban", "ITIL", "Gestión de incidencias", "Liderazgo técnico"]
+      "keywords": ["Scrum", "Kanban", "ITIL", "DevOps", "Incident Management", "Production Support"]
     }
   ],
   "languages": [
+    {
+      "language": "Catalán",
+      "fluency": "Lengua materna"
+    },
     {
       "language": "Castellano",
       "fluency": "Lengua materna"

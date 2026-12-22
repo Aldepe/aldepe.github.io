@@ -3,9 +3,9 @@
   "basics": {
     "name": "Álvaro Delgado Pérez",
     "label": "Enginyer de programari | Desenvolupador backend Java i BPM",
-    "email": "alvarodeps10@gmail.com",
+    "email": "alvarodepe10@gmail.com",
     "url": "https://aldepe.github.io",
-    "summary": "Enginyer de programari amb experiència en entorns bancaris, arquitectura d'aplicacions empresarials i desenvolupament de cicle complet amb Java, Spring Boot, IBM BPM i JavaScript modern. Acostumat a l'anàlisi d'incidències, la monitorització, els processos batch i el suport a sistemes bancaris crítics. M'agrada fer-me càrrec de les funcionalitats de principi a fi i treballar directament amb els clients per entendre què necessiten.",
+    "summary": "Enginyer de programari amb experiència en projectes bancaris, construint i mantenint aplicacions empresarials amb Java, Spring Boot, IBM BPM i JavaScript. Experiència en anàlisi d'incidències, monitorització, processos batch i suport de producció per a sistemes bancaris crítics. Acostumat a fer-me càrrec de les funcionalitats de principi a fi i a treballar directament amb el client per definir requisits, en equips àgils amb CI/CD i entorns d'alta disponibilitat.",
     "location": {
       "city": "Barcelona",
       "countryCode": "ES"
@@ -31,24 +31,24 @@
       "startDate": "2026-06",
       "endDate": "2026-12",
       "highlights": [
-        "Vaig liderar el desenvolupament de principi a fi de funcionalitats de negoci crítiques en entorns BPM, amb un alt grau d'autonomia.",
-        "Contacte tècnic principal amb Unicaja: recollida de requisits, definició de l'arquitectura i alineació amb els objectius de negoci.",
-        "Vaig construir i optimitzar fluxos BPM complexos i solucions JavaScript a mida per a operacions bancàries.",
-        "Vaig dissenyar esquemes relacionals i optimitzar consultes SQL a PostgreSQL per a integracions de backend."
+        "Vaig liderar el desenvolupament de principi a fi de funcionalitats de negoci clau en BPM, amb un alt grau d'autonomia.",
+        "Contacte tècnic principal amb Unicaja: vaig dirigir reunions amb el client per recollir requisits, acordar el disseny tècnic i mantenir el desenvolupament alineat amb les necessitats de negoci.",
+        "Vaig construir i millorar fluxos BPM i solucions JavaScript per simplificar i modernitzar processos bancaris.",
+        "Vaig dissenyar esquemes de base de dades a PostgreSQL i escriure i optimitzar consultes SQL per a integracions de backend."
       ]
     },
     {
       "name": "NTT DATA",
       "position": "Enginyer de programari, desenvolupador Java i BPM",
       "description": "Projecte per a CaixaBank",
-      "startDate": "2023",
+      "startDate": "2023-07",
       "endDate": "2026-02",
       "highlights": [
-        "Desenvolupament i manteniment de sistemes backend i microserveis amb Java 8+ i Spring Boot, incloent-hi processos batch i APIs REST integrades amb el host bancari.",
-        "Millora de processos clau a IBM BPM amb JavaScript i manteniment de funcionalitats de frontend amb Angular i TypeScript.",
-        "Suport de producció de nivell 2 i 3 per a sistemes bancaris crítics, amb anàlisi d'incidències i guàrdies.",
-        "Monitorització amb Grafana i Kibana i anàlisi de dades a PostgreSQL per detectar problemes aviat.",
-        "Treball amb pipelines CI/CD (GitLab, Jenkins, Docker, Kubernetes) en equips Scrum i Kanban."
+        "Desenvolupament i manteniment de serveis backend i microserveis amb Java i Spring Boot, incloent-hi processos batch i APIs REST integrades amb els sistemes host del banc.",
+        "Millores funcionals en processos clau d'IBM BPM amb JavaScript, i manteniment i evolució del frontend amb Angular i TypeScript.",
+        "Suport de producció de nivell 2 i 3 per a sistemes bancaris crítics: anàlisi d'incidències, resolució de problemes i guàrdies.",
+        "Monitorització d'aplicacions amb Grafana i Kibana i anàlisi de dades a PostgreSQL per detectar problemes abans que arribessin als usuaris.",
+        "Treball amb pipelines CI/CD (GitLab, Jenkins, Docker, Kubernetes), aplicant Clean Code i SOLID en equips Scrum i Kanban."
       ]
     },
     {
@@ -58,7 +58,7 @@
       "endDate": "2023",
       "highlights": [
         "Preparació d'exercicis pràctics i suport als estudiants en fonaments de maquinari i sistemes.",
-        "Revisió de pràctiques i projectes tècnics juntament amb el professorat."
+        "Suport al professorat en classes d'introducció a la informàtica i en la revisió de projectes dels estudiants."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     {
       "name": "Backend i arquitectura",
       "level": "Expert",
-      "keywords": ["Spring Boot", "APIs REST", "Microserveis", "Arquitectura hexagonal", "Codi net", "SOLID", "Processos batch"]
+      "keywords": ["Spring Boot", "APIs REST", "Microserveis", "Arquitectura hexagonal", "Codi net", "SOLID", "Processos batch", "Maven"]
     },
     {
       "name": "Frontend i tests",
@@ -114,15 +114,19 @@
     {
       "name": "DevOps, núvol i observabilitat",
       "level": "Intermediate",
-      "keywords": ["Jenkins", "GitLab CI", "Docker", "Kubernetes", "AWS", "Linux", "Grafana", "Kibana"]
+      "keywords": ["Git", "GitLab", "Jenkins", "CI/CD", "Docker", "Kubernetes", "AWS", "Linux", "Grafana", "Kibana"]
     },
     {
       "name": "Manera de treballar",
       "level": "Advanced",
-      "keywords": ["Scrum", "Kanban", "ITIL", "Gestió d'incidències", "Lideratge tècnic"]
+      "keywords": ["Scrum", "Kanban", "ITIL", "DevOps", "Incident Management", "Production Support"]
     }
   ],
   "languages": [
+    {
+      "language": "Català",
+      "fluency": "Llengua materna"
+    },
     {
       "language": "Castellà",
       "fluency": "Llengua materna"

@@ -3,9 +3,9 @@
   "basics": {
     "name": "Álvaro Delgado Pérez",
     "label": "Software Engineer | Java Backend & BPM Developer",
-    "email": "alvarodeps10@gmail.com",
+    "email": "alvarodepe10@gmail.com",
     "url": "https://aldepe.github.io",
-    "summary": "Software engineer with experience in banking environments, enterprise application architecture and full-cycle development with Java, Spring Boot, IBM BPM and modern JavaScript. Used to incident analysis, monitoring, batch processing and support for critical banking systems. I like owning features end to end and working directly with clients to understand what they need.",
+    "summary": "Software Engineer with experience in banking projects, building and maintaining enterprise applications with Java, Spring Boot, IBM BPM and JavaScript. Background in incident analysis, monitoring, batch processing and production support for critical banking systems. Used to owning features from start to finish and working directly with the client to define requirements, in Agile teams with CI/CD and high-availability environments.",
     "location": {
       "city": "Barcelona",
       "countryCode": "ES"
@@ -31,24 +31,24 @@
       "startDate": "2026-06",
       "endDate": "2026-12",
       "highlights": [
-        "Led the end-to-end development of critical business features in BPM environments with a high level of autonomy.",
-        "Main technical contact for Unicaja stakeholders: gathered requirements, defined the architecture and kept it aligned with business goals.",
-        "Built and optimized complex BPM workflows and custom JavaScript solutions for banking operations.",
-        "Designed relational schemas and tuned SQL queries in PostgreSQL for backend integrations."
+        "Led the end-to-end development of key business features in BPM, working with a high degree of autonomy.",
+        "Main technical contact for Unicaja: ran meetings with the client to gather requirements, agree on the technical design and keep development aligned with business needs.",
+        "Built and improved BPM workflows and JavaScript solutions to simplify and modernise banking processes.",
+        "Designed PostgreSQL database schemas and wrote and optimised SQL queries for backend integrations."
       ]
     },
     {
       "name": "NTT DATA",
       "position": "Software Engineer, Java & BPM Developer",
       "description": "CaixaBank project",
-      "startDate": "2023",
+      "startDate": "2023-07",
       "endDate": "2026-02",
       "highlights": [
-        "Developed and maintained backend systems and microservices with Java 8+ and Spring Boot, including batch processes and REST APIs integrated with banking host systems.",
-        "Improved core processes in IBM BPM with JavaScript and maintained frontend features in Angular and TypeScript.",
-        "Tier-2 and Tier-3 production support for critical banking systems, including incident analysis and on-call rotations.",
-        "Set up monitoring with Grafana and Kibana and used PostgreSQL data analysis to detect issues early.",
-        "Worked with CI/CD pipelines (GitLab, Jenkins, Docker, Kubernetes) in Scrum and Kanban teams."
+        "Developed and maintained backend services and microservices with Java and Spring Boot, including batch processes and REST APIs integrated with the bank's host systems.",
+        "Delivered functional improvements to core IBM BPM processes using JavaScript, and maintained and evolved the frontend with Angular and TypeScript.",
+        "Provided level 2 and 3 production support for critical banking systems: incident analysis, troubleshooting and on-call rotations.",
+        "Monitored applications with Grafana and Kibana and analysed data in PostgreSQL to detect issues before they reached users.",
+        "Worked with CI/CD pipelines (GitLab, Jenkins, Docker, Kubernetes), applying Clean Code and SOLID in Scrum and Kanban teams."
       ]
     },
     {
@@ -58,7 +58,7 @@
       "endDate": "2023",
       "highlights": [
         "Prepared practical exercises and helped students with computer hardware and systems fundamentals.",
-        "Reviewed assignments and technical projects together with the academic staff."
+        "Supported lecturers in introductory computer science classes and in reviewing student projects."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     {
       "name": "Backend and architecture",
       "level": "Expert",
-      "keywords": ["Spring Boot", "REST APIs", "Microservices", "Hexagonal Architecture", "Clean Code", "SOLID", "Batch Processing"]
+      "keywords": ["Spring Boot", "REST APIs", "Microservices", "Hexagonal Architecture", "Clean Code", "SOLID", "Batch Processing", "Maven"]
     },
     {
       "name": "Frontend and testing",
@@ -114,15 +114,19 @@
     {
       "name": "DevOps, cloud and observability",
       "level": "Intermediate",
-      "keywords": ["Jenkins", "GitLab CI", "Docker", "Kubernetes", "AWS", "Linux", "Grafana", "Kibana"]
+      "keywords": ["Git", "GitLab", "Jenkins", "CI/CD", "Docker", "Kubernetes", "AWS", "Linux", "Grafana", "Kibana"]
     },
     {
       "name": "Ways of working",
       "level": "Advanced",
-      "keywords": ["Scrum", "Kanban", "ITIL", "Incident Management", "Technical Leadership"]
+      "keywords": ["Scrum", "Kanban", "ITIL", "DevOps", "Incident Management", "Production Support"]
     }
   ],
   "languages": [
+    {
+      "language": "Catalan",
+      "fluency": "Native speaker"
+    },
     {
       "language": "Spanish",
       "fluency": "Native speaker"
