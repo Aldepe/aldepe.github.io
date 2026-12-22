@@ -3,9 +3,10 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { inkMesh, KIND } from './ink.js';
 import { DESK_TOP } from './desk.js';
 import { t as tr } from './i18n.js';
+import { FONT, PALETTE, ROOM, LOOKS } from './theme.js';
 
 // The room around the desk: walls, a rainy window, a poster, a shelf with a
-// coloured light strip, the chair and the old monitor with the live screen.
+// light strip, the chair and the old monitor with the live screen.
 
 export const SCREEN = { center: new THREE.Vector3(0, 0.45, 0.608), width: 0.4, height: 0.3 };
 const FLOOR = DESK_TOP - 0.75;
@@ -31,11 +32,6 @@ export function periodOf(hour) {
   return 'night';
 }
 
-const LOOKS = {
-  day: { sky: ['#5cb8ff', '#bfe6ff'], city: '#6f86a8', lights: 0.1, sun: '#fff6c4', stars: 0, wall: 0x46557f, side: 0x3c4a72, back: 0x5a6b96 },
-  sunset: { sky: ['#4b3b8f', '#ff9a5c'], city: '#3a2d55', lights: 0.4, sun: '#ffcf6b', stars: 10, wall: 0x41395e, side: 0x383254, back: 0x2e2442 },
-  night: { sky: ['#0b1230', '#2a2f5e'], city: '#141833', lights: 0.5, sun: '#f4f0d8', stars: 60, wall: 0x2c3352, side: 0x262c47, back: 0x141a30 },
-};
 export const lookOf = (period) => LOOKS[period];
 
 function skyTexture(period) {
@@ -68,7 +64,7 @@ function skyTexture(period) {
       const bh = 30 + Math.random() * 60;
       ctx.fillStyle = look.city;
       ctx.fillRect(x, h - bh, 13, bh);
-      ctx.fillStyle = '#ffd77a';
+      ctx.fillStyle = PALETTE.sun;
       for (let k = 0; k < 4; k++) if (Math.random() < look.lights) ctx.fillRect(x + 3 + (k % 2) * 5, h - bh + 6 + Math.floor(k / 2) * 10, 3, 4);
     }
   });
@@ -77,41 +73,41 @@ function skyTexture(period) {
 function poster() {
   return canvasTexture(256, 360, (ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#f1a74a');
-    g.addColorStop(1, '#8c2d22');
+    g.addColorStop(0, PALETTE.aqua);
+    g.addColorStop(1, PALETTE.sky);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
     // An original dragon over a mountain.
-    ctx.fillStyle = '#3b1612';
+    ctx.fillStyle = PALETTE.green;
     ctx.beginPath();
     ctx.moveTo(0, 300); ctx.lineTo(80, 200); ctx.lineTo(130, 250); ctx.lineTo(190, 170); ctx.lineTo(256, 300); ctx.lineTo(256, 360); ctx.lineTo(0, 360);
     ctx.fill();
-    ctx.fillStyle = '#1b0907';
+    ctx.fillStyle = PALETTE.deep;
     ctx.beginPath();
     ctx.moveTo(60, 150); ctx.lineTo(120, 120); ctx.lineTo(135, 80); ctx.lineTo(150, 115); ctx.lineTo(220, 70);
     ctx.lineTo(180, 140); ctx.lineTo(200, 160); ctx.lineTo(140, 150); ctx.lineTo(110, 175);
     ctx.fill();
-    ctx.fillStyle = '#fff3d6';
-    ctx.font = 'bold 26px Georgia, serif';
+    ctx.fillStyle = PALETTE.ink;
+    ctx.font = `bold 26px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.fillText(tr('poster')[0], w / 2, 40);
-    ctx.font = 'bold 18px Georgia, serif';
+    ctx.font = `600 18px ${FONT}`;
     ctx.fillText(tr('poster')[1], w / 2, 64);
   });
 }
 
 function chair() {
   const g = new THREE.Group();
-  const fabric = 0x30263a;
+  const fabric = ROOM.chair;
   g.add(box(0.48, 0.07, 0.46, fabric, 0, -0.09, -0.02, 0.025));
   const back = box(0.44, 0.56, 0.07, fabric, 0, 0.22, -0.24, 0.03);
   back.rotation.x = -0.12;
   g.add(back);
-  const pole = inkMesh(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 12), KIND.shiny, { color: 0x2a2a2e });
+  const pole = inkMesh(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 12), KIND.shiny, { color: ROOM.chairLegs });
   pole.position.y = -0.32;
   g.add(pole);
   for (let i = 0; i < 5; i++) {
-    const leg = box(0.3, 0.025, 0.04, 0x222226, 0, FLOOR + 0.06, 0, 0.01);
+    const leg = box(0.3, 0.025, 0.04, ROOM.chairLegs, 0, FLOOR + 0.06, 0, 0.01);
     leg.rotation.y = (i / 5) * Math.PI * 2;
     leg.translateX(0.15);
     g.add(leg);
@@ -124,7 +120,7 @@ export function createRoom(screenTexture, period = 'night') {
   const room = new THREE.Group();
 
   // Floor and walls.
-  const floor = inkMesh(new THREE.PlaneGeometry(4, 4), KIND.plain, { color: 0x3a2a20 });
+  const floor = inkMesh(new THREE.PlaneGeometry(4, 4), KIND.plain, { color: ROOM.floor });
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = FLOOR;
   floor.userData.noOutline = true;
@@ -147,7 +143,7 @@ export function createRoom(screenTexture, period = 'night') {
   sky.userData.noOutline = true;
   room.add(sky);
   for (const [w, h, x, y] of [[0.76, 0.04, -0.75, 1.13], [0.76, 0.04, -0.75, 0.57], [0.04, 0.6, -1.12, 0.85], [0.04, 0.6, -0.38, 0.85], [0.03, 0.55, -0.75, 0.85], [0.7, 0.03, -0.75, 0.85]]) {
-    room.add(box(w, h, 0.03, 0xd9d2c0, x, y, 1.23, 0.008));
+    room.add(box(w, h, 0.03, ROOM.frame, x, y, 1.23, 0.008));
   }
   const rain = [];
   const drop = new THREE.MeshBasicMaterial({ color: 0xbfd6ff, transparent: true, opacity: 0.55 });
@@ -166,25 +162,25 @@ export function createRoom(screenTexture, period = 'night') {
   art.position.set(0.72, 0.85, 1.24);
   art.rotation.y = Math.PI;
   room.add(art);
-  room.add(box(0.9, 0.025, 0.2, 0x5a3b26, 0, 1.18, 1.14));
-  const bookColors = [0x8c2a2a, 0x2d5a3a, 0x24467a, 0xc9a04a, 0x5b2c8f, 0x8c2a2a];
+  room.add(box(0.9, 0.025, 0.2, ROOM.shelf, 0, 1.18, 1.14));
+  const bookColors = ROOM.books;
   bookColors.forEach((c, i) => room.add(box(0.04, 0.17 + (i % 3) * 0.02, 0.14, c, -0.3 + i * 0.05, 1.28 + (i % 3) * 0.01, 1.14, 0.004)));
-  const led = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.008, 0.01), new THREE.MeshBasicMaterial({ color: 0xff00aa }));
+  const led = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.008, 0.01), new THREE.MeshBasicMaterial({ color: ROOM.strip }));
   led.position.set(0, 1.163, 1.05);
   room.add(led);
   const glow = new THREE.Mesh(
     new THREE.PlaneGeometry(1.4, 0.6),
-    new THREE.MeshBasicMaterial({ color: 0xff00aa, transparent: true, opacity: 0.09, depthWrite: false, blending: THREE.AdditiveBlending }),
+    new THREE.MeshBasicMaterial({ color: ROOM.strip, transparent: true, opacity: 0.09, depthWrite: false, blending: THREE.AdditiveBlending }),
   );
   glow.position.set(0, 1.0, 1.24);
   glow.rotation.y = Math.PI;
   glow.userData.noOutline = true;
   room.add(glow);
 
-  // Old monitor: beige frame, deep back, live screen.
-  const beige = 0xc9c0aa;
+  // Old monitor: white glossy frame, deep back, live screen.
+  const beige = ROOM.monitor;
   room.add(box(0.5, 0.4, 0.06, beige, 0, SCREEN.center.y, SCREEN.center.z + 0.036, 0.02));
-  room.add(box(0.4, 0.32, 0.3, 0xb8ae98, 0, SCREEN.center.y - 0.01, SCREEN.center.z + 0.2, 0.03));
+  room.add(box(0.4, 0.32, 0.3, ROOM.monitorBack, 0, SCREEN.center.y - 0.01, SCREEN.center.z + 0.2, 0.03));
   room.add(box(0.18, 0.05, 0.18, beige, 0, DESK_TOP + 0.025, SCREEN.center.z + 0.12, 0.01));
   room.add(box(0.06, 0.1, 0.06, beige, 0, DESK_TOP + 0.08, SCREEN.center.z + 0.12, 0.01));
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.width + 0.02, SCREEN.height + 0.02), new THREE.MeshBasicMaterial({ color: 0x0b0d12 }));
@@ -200,7 +196,7 @@ export function createRoom(screenTexture, period = 'night') {
   screen.rotation.y = Math.PI;
   screen.userData.noOutline = true;
   room.add(screen);
-  const power = new THREE.Mesh(new THREE.CircleGeometry(0.006, 12), new THREE.MeshBasicMaterial({ color: 0x33ff66 }));
+  const power = new THREE.Mesh(new THREE.CircleGeometry(0.006, 12), new THREE.MeshBasicMaterial({ color: ROOM.power }));
   power.position.set(0.2, SCREEN.center.y - 0.17, SCREEN.center.z - 0.0005);
   power.rotation.y = Math.PI;
   room.add(power);
@@ -209,7 +205,7 @@ export function createRoom(screenTexture, period = 'night') {
   if (period !== 'night') {
     const beam = new THREE.Mesh(
       new THREE.PlaneGeometry(0.75, 1.6),
-      new THREE.MeshBasicMaterial({ color: period === 'day' ? 0xfff1c2 : 0xffa24f, transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
+      new THREE.MeshBasicMaterial({ color: ROOM.beam[period], transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
     );
     beam.position.set(-0.6, 0.55, 0.65);
     beam.rotation.set(-0.9, 0.35, 0);

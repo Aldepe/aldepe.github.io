@@ -45,6 +45,7 @@ body.intro-on #app, body.intro-on .backdrop, body.intro-on .crt, body.intro-on .
 /* PRESS START: a big glossy pill that breathes, with bubbles rising from it. */
 #start { position: fixed; left: 0; right: 0; bottom: 4vh; text-align: center; z-index: 5; opacity: 0; transition: opacity .6s, transform .4s; pointer-events: none; }
 #start.on { opacity: 1; pointer-events: auto; }
+#start:not(.gone) { display: flex; flex-direction: column; align-items: center; }
 #start.pressed { opacity: 0; transform: scale(1.4); pointer-events: none; }
 #start.gone { display: none; }
 #start .press {
@@ -52,9 +53,10 @@ body.intro-on #app, body.intro-on .backdrop, body.intro-on .crt, body.intro-on .
   animation: breathe 1.6s ease-in-out infinite;
 }
 #start .press:hover { animation: none; transform: scale(1.06); }
-#start .hint { margin-top: 12px; font-family: var(--font); font-size: 15px; text-transform: none; color: #fff; text-shadow: 0 1px 3px rgb(6 58 85 / 90%); }
+#start .hint { font-family: var(--font); font-size: 15px; text-transform: none; color: #fff; text-shadow: 0 1px 3px rgb(6 58 85 / 90%); }
 #start .tip { margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--sun); text-shadow: 0 1px 3px rgb(6 58 85 / 90%); }
 #start .stars { position: relative; display: inline-block; }
+#start .note { display: inline-block; margin-top: 12px; padding: 6px 18px 8px; border-radius: 16px; background: rgb(6 58 85 / 55%); border: 1px solid rgb(255 255 255 / 35%); backdrop-filter: blur(6px); }
 #start .stars::before, #start .stars::after {
   content: ''; position: absolute; bottom: 30%; width: 14px; height: 14px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle at 35% 30%, #fff, rgb(191 241 255 / 50%) 45%, rgb(95 208 242 / 20%));

@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inkMesh, KIND } from './ink.js';
+import { FONT, PALETTE, ROOM } from './theme.js';
 
-// The desk in front of him, with more detail: wood planks, a keyboard with
-// real keys, a mug with steam, a purple D20 and a pile of role-playing books.
+// The desk in front of him: a glossy white top, a keyboard with real keys,
+// a mug with steam, a yellow D20 and a pile of role-playing books.
 
 export const DESK_TOP = 0.12;
 
@@ -20,12 +21,12 @@ function canvasTexture(w, h, draw) {
 const wood = () =>
   canvasTexture(512, 256, (ctx, w, h) => {
     for (let y = 0; y < h; y += 42) {
-      ctx.fillStyle = ['#6b4429', '#5e3b23', '#744a2d'][(y / 42) % 3];
+      ctx.fillStyle = ['#f7fbfc', '#eef6f9', '#f3f9fb'][(y / 42) % 3];
       ctx.fillRect(0, y, w, 41);
-      ctx.fillStyle = '#2b190d';
+      ctx.fillStyle = '#c9dde6';
       ctx.fillRect(0, y + 41, w, 1);
     }
-    ctx.strokeStyle = 'rgba(40, 22, 10, 0.35)';
+    ctx.strokeStyle = 'rgba(95, 208, 242, 0.12)';
     for (let i = 0; i < 90; i++) {
       const y = Math.random() * h;
       ctx.beginPath();
@@ -33,21 +34,14 @@ const wood = () =>
       ctx.bezierCurveTo(w / 3, y + 4, (2 * w) / 3, y - 4, w, y + 1);
       ctx.stroke();
     }
-    // A knot in the wood.
-    ctx.strokeStyle = 'rgba(40, 22, 10, 0.5)';
-    for (let r = 4; r < 22; r += 4) {
-      ctx.beginPath();
-      ctx.ellipse(380, 120, r * 1.8, r * 0.7, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
   });
 
 const mugPrint = () =>
   canvasTexture(256, 128, (ctx, w, h) => {
-    ctx.fillStyle = '#f1ede4';
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#1f6fd1';
-    ctx.font = 'bold 19px monospace';
+    ctx.fillStyle = PALETTE.blue;
+    ctx.font = `bold 19px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.fillText('Hello, World', w * 0.25, h * 0.58);
   });
@@ -55,13 +49,13 @@ const mugPrint = () =>
 const d20Sheet = () =>
   canvasTexture(320, 256, (ctx) => {
     const g = ctx.createLinearGradient(0, 0, 320, 256);
-    g.addColorStop(0, '#5b2c8f');
-    g.addColorStop(0.5, '#7a3fb0');
-    g.addColorStop(1, '#3e1d66');
+    g.addColorStop(0, PALETTE.sunLight);
+    g.addColorStop(0.5, PALETTE.sun);
+    g.addColorStop(1, '#e0a800');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 320, 256);
-    ctx.fillStyle = '#f2cf63';
-    ctx.font = 'bold 26px Georgia, serif';
+    ctx.fillStyle = PALETTE.ink;
+    ctx.font = `bold 26px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (let n = 0; n < 20; n++) ctx.fillText(String(n + 1), (n % 5) * 64 + 32, Math.floor(n / 5) * 64 + 38);
@@ -83,7 +77,7 @@ function d20() {
 
 function keyboard() {
   const group = new THREE.Group();
-  const base = inkMesh(new RoundedBoxGeometry(0.44, 0.022, 0.16, 3, 0.006), KIND.plain, { color: 0xbdb4a0 });
+  const base = inkMesh(new RoundedBoxGeometry(0.44, 0.022, 0.16, 3, 0.006), KIND.plain, { color: ROOM.keyboard });
   base.position.y = 0.011;
   group.add(base);
   const keys = [];
@@ -93,7 +87,7 @@ function keyboard() {
     }
   }
   keys.push(new RoundedBoxGeometry(0.19, 0.012, 0.026, 2, 0.004).translate(0, 0.027, 0.07));
-  group.add(inkMesh(mergeGeometries(keys), KIND.plain, { color: 0xe4dccb }));
+  group.add(inkMesh(mergeGeometries(keys), KIND.plain, { color: ROOM.keys }));
   return group;
 }
 
@@ -101,7 +95,7 @@ function mug() {
   const group = new THREE.Group();
   const profile = [[0.0, 0], [0.034, 0], [0.036, 0.004], [0.037, 0.09], [0.033, 0.09], [0.032, 0.012], [0.0, 0.012]].map(([x, y]) => new THREE.Vector2(x, y));
   group.add(inkMesh(new THREE.LatheGeometry(profile, 40), KIND.shiny, { map: mugPrint() }));
-  const handle = inkMesh(new THREE.TorusGeometry(0.022, 0.006, 10, 20, Math.PI), KIND.shiny, { color: 0xf1ede4 });
+  const handle = inkMesh(new THREE.TorusGeometry(0.022, 0.006, 10, 20, Math.PI), KIND.shiny, { color: ROOM.mug });
   handle.rotation.z = -Math.PI / 2;
   handle.position.set(0.037, 0.045, 0);
   group.add(handle);
@@ -129,16 +123,16 @@ function mug() {
 function books() {
   const group = new THREE.Group();
   const list = [
-    [0.15, 0.03, 0.2, 0x8c2a2a, 0.1],
-    [0.14, 0.025, 0.19, 0x2d5a3a, -0.08],
-    [0.13, 0.022, 0.18, 0x24467a, 0.2],
+    [0.15, 0.03, 0.2, ROOM.books[0], 0.1],
+    [0.14, 0.025, 0.19, ROOM.books[1], -0.08],
+    [0.13, 0.022, 0.18, ROOM.books[5], 0.2],
   ];
   let y = 0;
   for (const [w, h, d, color, turn] of list) {
     const cover = inkMesh(new RoundedBoxGeometry(w, h, d, 2, 0.003), KIND.plain, { color });
     cover.position.y = y + h / 2;
     cover.rotation.y = turn;
-    const pages = inkMesh(new THREE.BoxGeometry(w * 0.96, h * 0.75, d * 0.97), KIND.plain, { color: 0xeee6d2 });
+    const pages = inkMesh(new THREE.BoxGeometry(w * 0.96, h * 0.75, d * 0.97), KIND.plain, { color: ROOM.pages });
     pages.position.set(0.004, 0, 0);
     pages.userData.noOutline = true;
     cover.add(pages);

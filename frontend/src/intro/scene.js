@@ -28,8 +28,7 @@ root.innerHTML = `
   <div id="stage" aria-hidden="true"></div>
   <div id="start">
     <span class="stars"><span class="press aero" role="button" tabindex="0">PRESS START</span></span>
-    <p class="hint">${tr('start.hint')}</p>
-    <p class="tip">${tr('start.tip')}</p>
+    <div class="note"><p class="hint">${tr('start.hint')}</p><p class="tip">${tr('start.tip')}</p></div>
   </div>
   <button id="cv" class="aero" type="button">${tr('cv')}</button>
   <button id="sound" class="aero" type="button">${tr('sound.off')}</button>

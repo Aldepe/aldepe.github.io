@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { inkMesh, KIND } from './ink.js';
+import { ROOM } from './theme.js';
 
 // Bug, the little pet dragon. Built from simple round pieces, about the size
 // of a hand. He faces +z; the origin is between his feet.
 
-const GREEN = 0x4fb06d;
-const BELLY = 0xead48c;
-const WING = 0x2f7d63;
-const HORN = 0xf3e7cb;
+const GREEN = ROOM.dragon.body;
+const BELLY = ROOM.dragon.belly;
+const WING = ROOM.dragon.wing;
+const HORN = ROOM.dragon.horn;
 
 function part(geometry, color, x, y, z, kind = KIND.plain) {
   const m = inkMesh(geometry, kind, { color });
