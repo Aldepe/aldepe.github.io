@@ -70,6 +70,7 @@
 #cv { top: 14px; }
 #sound { top: 58px; }
 #intro.done #cv { display: none; }
+#intro.done #sound { z-index: 10; }
 
 /* Speech bubble: white glass with a soft blue edge. */
 .bubble {

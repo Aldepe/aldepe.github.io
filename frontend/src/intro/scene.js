@@ -186,6 +186,8 @@ function skipSequence() {
 function showPage(skip = false) {
   if (state === 'done') return;
   state = 'done';
+  resize();
+  boot.classList.add('gone');
   if (skip) {
     seqStart = -Infinity;
     openDesktop(now() - 10);
@@ -782,6 +784,8 @@ loadFacePhoto()
   build(built);
   resize();
   boot.classList.add('gone');
+  // A link straight to a window may have shown the desktop already.
+  if (state === 'done') return;
   start.classList.add('on');
   clock.start();
   renderer.setAnimationLoop(frame);
