@@ -77,6 +77,23 @@ body:not(.intro-on) #windows, body:not(.intro-on) #tasks { display: none; }
 .contact a.aero { display: inline-block; margin: 4px 8px 0 0; padding: 6px 18px; font-weight: 600; text-decoration: none; color: #fff; }
 @keyframes win-bob { 50% { transform: translateY(-4px); } }
 
+/* CV */
+.cv-head { padding-bottom: 12px; border-bottom: 2px solid var(--aqua); }
+.cv-head h3 { margin: 0; font: 600 28px var(--font); }
+.cv-role { color: var(--deep); font-size: 16px; }
+.cv-reach { margin-top: 4px; font-size: 14px; }
+.cv-part p { margin: 0; }
+.cv-job { margin-bottom: 14px; }
+.cv-job-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.cv-when { flex: none; padding: 1px 10px; border-radius: 999px; font-size: 13px; color: #fff; background: linear-gradient(var(--sky), var(--blue)); }
+.cv-job ul, .cv-projects { margin: 6px 0 0; padding-left: 20px; }
+.cv-job li, .cv-projects li { margin-bottom: 3px; }
+.cv-job li::marker, .cv-projects li::marker { color: var(--sky); }
+.cv-skills { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; align-items: baseline; }
+.cv-skills dt { font-weight: 600; }
+.cv-skills dd { margin: 0; }
+@media (max-width: 600px) { .cv-skills { grid-template-columns: 1fr; } .cv-job-top { flex-direction: column; gap: 4px; } }
+
 /* Contact */
 .contact-lead { font-size: 17px; margin-bottom: 14px; }
 .contact-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }

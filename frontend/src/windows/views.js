@@ -55,7 +55,39 @@ async function renderContact(body) {
     </ul>`;
 }
 
+/** The whole CV, laid out like the paper one. */
+async function renderCv(body) {
+  const cv = await load(`resume.${lang}`);
+  const { basics } = cv;
+  const section = (i, key, html) => `<section class="cv-part" ${rise(i)}><h4>${escape(tr(key))}</h4>${html}</section>`;
+  body.innerHTML = `
+    <header class="cv-head" ${rise(0)}>
+      <h3>${escape(basics.name)}</h3>
+      <p class="cv-role">${escape(basics.headline)}</p>
+      <p class="cv-reach">${escape(basics.city)} · <a href="mailto:${escape(basics.email)}">${escape(basics.email)}</a>
+        ${basics.profiles.map((p) => ` · <a href="${escape(p.url)}" rel="me">${escape(p.network)}</a>`).join('')}</p>
+    </header>
+    ${section(1, 'cv.summary', `<p>${escape(basics.summary)}</p>`)}
+    ${section(2, 'cv.experience', cv.work.map((job) => `
+      <article class="cv-job">
+        <div class="cv-job-top">
+          <span><b>${escape(job.position)}</b><span class="muted">${escape(job.company)}${job.context ? ` · ${escape(job.context)}` : ''}</span></span>
+          <span class="cv-when">${escape(when(job.period))}</span>
+        </div>
+        <ul>${job.highlights.map((h) => `<li>${escape(h)}</li>`).join('')}</ul>
+      </article>`).join(''))}
+    ${section(3, 'cv.education', `<ul class="timeline">${cv.education.map((e) => `
+      <li><b>${escape(e.studyType)}</b> · ${escape(e.area)}
+        <span class="muted">${escape(e.institution)} · ${escape(when(e.period))}</span></li>`).join('')}</ul>`)}
+    ${section(4, 'cv.skills', `<dl class="cv-skills">${cv.skills.map((g) => `
+      <dt>${escape(g.name)}</dt><dd>${g.keywords.map((k) => `<span class="chip">${escape(k)}</span>`).join('')}</dd>`).join('')}</dl>`)}
+    ${section(5, 'cv.projects', `<ul class="cv-projects">${cv.projects.map((p) => `
+      <li><a href="${escape(p.url)}">${escape(p.name)}</a> · ${escape(p.description)}</li>`).join('')}</ul>`)}
+    ${section(6, 'win.languages', `<p>${cv.languages.map((l) => `<span class="chip">${escape(l.language)} · ${escape(l.fluency)}</span>`).join(' ')}</p>`)}`;
+}
+
 export const VIEWS = {
   about: { render: renderAbout },
+  cv: { render: renderCv, width: 780 },
   contact: { render: renderContact, width: 560, height: 480 },
 };

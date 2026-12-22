@@ -89,6 +89,11 @@ const TEXTS = {
     'contact.profile': 'See profile',
     'contact.code': 'See my code',
     'contact.city': 'Where I live',
+    'cv.experience': 'Experience',
+    'cv.education': 'Education',
+    'cv.skills': 'Technologies',
+    'cv.projects': 'Projects',
+    'cv.summary': 'Profile',
   },
   ca: {
     'start.hint': 'Prem Enter o toca la pantalla',
@@ -159,6 +164,11 @@ const TEXTS = {
     'contact.profile': 'Veure el perfil',
     'contact.code': 'Veure el meu codi',
     'contact.city': 'On visc',
+    'cv.experience': 'Experiència',
+    'cv.education': 'Formació',
+    'cv.skills': 'Tecnologies',
+    'cv.projects': 'Projectes',
+    'cv.summary': 'Perfil',
   },
   es: {
     'start.hint': 'Pulsa Enter o toca la pantalla',
@@ -229,6 +239,11 @@ const TEXTS = {
     'contact.profile': 'Ver perfil',
     'contact.code': 'Ver mi código',
     'contact.city': 'Dónde vivo',
+    'cv.experience': 'Experiencia',
+    'cv.education': 'Formación',
+    'cv.skills': 'Tecnologías',
+    'cv.projects': 'Proyectos',
+    'cv.summary': 'Perfil',
   },
 };
 
