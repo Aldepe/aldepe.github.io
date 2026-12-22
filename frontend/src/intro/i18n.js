@@ -131,6 +131,10 @@ const TEXTS = {
     'bar.introTitle': 'Watch the opening animation again',
     'contact.copy': 'Copy',
     'contact.copied': 'Copied!',
+    'posts.lead': 'What I share on LinkedIn: projects, what I learn and my day to day as a developer.',
+    'posts.empty': 'My latest posts will show up here soon. In the meantime you can follow me on LinkedIn.',
+    'posts.read': 'Read on LinkedIn',
+    'posts.profile': 'Follow me',
   },
   ca: {
     'start.hint': 'Prem Enter o toca la pantalla',
@@ -228,6 +232,10 @@ const TEXTS = {
     'bar.introTitle': 'Torna a veure l\'animació del principi',
     'contact.copy': 'Copia',
     'contact.copied': 'Copiat!',
+    'posts.lead': 'El que comparteixo a LinkedIn: projectes, el que aprenc i el meu dia a dia com a desenvolupador.',
+    'posts.empty': 'Aviat veuràs aquí les meves últimes publicacions. Mentrestant, em pots seguir a LinkedIn.',
+    'posts.read': 'Llegeix-ho a LinkedIn',
+    'posts.profile': 'Segueix-me',
   },
   es: {
     'start.hint': 'Pulsa Enter o toca la pantalla',
@@ -325,6 +333,10 @@ const TEXTS = {
     'bar.introTitle': 'Vuelve a ver la animación del principio',
     'contact.copy': 'Copiar',
     'contact.copied': '¡Copiado!',
+    'posts.lead': 'Lo que comparto en LinkedIn: proyectos, lo que aprendo y mi día a día como desarrollador.',
+    'posts.empty': 'Pronto verás aquí mis últimas publicaciones. Mientras tanto, puedes seguirme en LinkedIn.',
+    'posts.read': 'Leer en LinkedIn',
+    'posts.profile': 'Sígueme',
   },
 };
 

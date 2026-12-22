@@ -172,6 +172,27 @@ async function renderProjects(body) {
     </section>` : ''}`;
 }
 
+/** My latest public LinkedIn posts, downloaded by the daily job (ADR-0018). */
+async function renderPosts(body) {
+  const [{ basics }, posts] = await Promise.all([load(`resume.${lang}`), load('posts')]);
+  const profile = basics.profiles.find((p) => p.network === 'LinkedIn');
+  const day = (iso) => new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
+  const follow = profile ? `<a class="aero" href="${escape(profile.url)}" target="_blank" rel="noopener me">${escape(tr('posts.profile'))}</a>` : '';
+  body.innerHTML = `
+    <header class="posts-head" ${rise(0)}>
+      <span class="contact-orb">${glyph('person')}</span>
+      <span class="contact-text"><b>${escape(basics.name)}</b><span>${escape(basics.headline)}</span></span>
+      ${follow}
+    </header>
+    <p class="contact-lead" ${rise(1)}>${escape(tr(posts.length ? 'posts.lead' : 'posts.empty'))}</p>
+    ${posts.map((p, i) => `
+      <article class="post" ${rise(i + 2)}>
+        <time datetime="${escape(p.publishedAt)}">${escape(day(p.publishedAt))}</time>
+        <p class="post-text">${escape(p.excerpt)}</p>
+        <p class="post-links"><a class="aero" href="${escape(p.url)}" target="_blank" rel="noopener">${escape(tr('posts.read'))}</a></p>
+      </article>`).join('')}`;
+}
+
 const LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT'];
 
 /** What I work with: each group with its level, and the jobs where the CV mentions it. */
@@ -218,4 +239,5 @@ export const VIEWS = {
   projects: { render: renderProjects },
   tech: { render: renderTech },
   contact: { render: renderContact },
+  posts: { render: renderPosts },
 };

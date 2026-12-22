@@ -143,6 +143,15 @@ a.aero.looking-go { display: inline-block; margin-top: 16px; padding: 8px 22px; 
   border: 1px solid #cdeefa; background: linear-gradient(#f4fcff, #e2f6fd); transition: transform .2s, box-shadow .2s;
 }
 .contact-cards li:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgb(6 58 85 / 15%); }
+/* LinkedIn: a profile line, then each post as a card. */
+.posts-head { display: flex; align-items: center; gap: 14px; padding: 12px 14px; margin-bottom: 12px; border-radius: 12px; border: 1px solid #cdeefa; background: linear-gradient(#f4fcff, #e2f6fd); }
+.posts-head .aero, .post-links .aero { flex: none; padding: 6px 16px; font-size: 14px; font-weight: 600; text-decoration: none; color: #fff; }
+.post { padding: 14px 16px; margin-bottom: 12px; border-radius: 12px; border: 1px solid #cdeefa; background: #fff; box-shadow: 0 2px 8px rgb(6 58 85 / 8%); transition: transform .2s, box-shadow .2s; }
+.post:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(6 58 85 / 16%); }
+.post time { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--blue); }
+.post-text { margin: 0 0 10px; white-space: pre-line; line-height: 1.55; }
+.post-links { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .post { transition: none; } }
 .contact-orb {
   flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #fff;
   background: radial-gradient(circle at 35% 30%, #fff, var(--sky) 45%, var(--blue)); box-shadow: 0 3px 8px rgb(6 58 85 / 25%);
@@ -160,7 +169,9 @@ a.aero.looking-go { display: inline-block; margin-top: 16px; padding: 8px 22px; 
 /* Narrow screens: the button goes under the text, so the whole address shows. */
 @media (max-width: 480px) {
   .contact-cards li { flex-wrap: wrap; row-gap: 8px; }
-  .contact-actions { margin-left: 60px; }
+  .contact-actions, .posts-head .aero { margin-left: 60px; }
+  .posts-head { flex-wrap: wrap; row-gap: 8px; }
+  .posts-head .contact-text { flex-basis: calc(100% - 60px); }
   .contact-text { flex-basis: calc(100% - 60px); }
   .contact-text span { white-space: normal; overflow-wrap: anywhere; }
 }
