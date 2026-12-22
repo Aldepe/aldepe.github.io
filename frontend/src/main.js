@@ -7,7 +7,6 @@ import './styles/robot.css';
 import './styles/effects.css';
 import './styles/skills.css';
 import './styles/quests.css';
-import './styles/activity.css';
 import { addBackdrop } from './effects/backdrop.js';
 import { addCrt } from './effects/crt.js';
 import { boot } from './effects/boot.js';

@@ -5,7 +5,8 @@
 import { t as tr } from './i18n.js';
 import { FONT, PALETTE } from './theme.js';
 
-export const ICONS = ['Player', 'Skills', 'Quests', 'Repos', 'Activity', 'Posts'];
+// The desktop icons. The id is also the route (#/about) and names the label in i18n.js.
+export const ICONS = ['about', 'cv', 'projects', 'tech', 'posts', 'contact'];
 
 const CODE = [
   'C:\\> mvnw spring-boot:run',
@@ -23,7 +24,7 @@ const P = PALETTE;
 
 /** Positions in CSS pixels for a page of this size. */
 export function layout(w, h) {
-  const icons = ICONS.map((name, i) => ({ name, x: 14, y: 14 + i * 88, w: 76, h: 70 }));
+  const icons = ICONS.map((id, i) => ({ id, name: tr(`sec.${id}`), x: 14, y: 14 + i * 88, w: 76, h: 70 }));
   const winW = Math.min(560, w * 0.52);
   const winH = Math.min(300, h * 0.46);
   return {
@@ -142,17 +143,44 @@ function wallpaper(ctx, w, h, time) {
   }
 }
 
-function icon(ctx, name, x, y, s) {
+function icon(ctx, id, x, y, s) {
   ctx.save();
   ctx.translate(x, y);
-  if (name === 'Repos') {
-    gloss(ctx, 0, s * 0.14, s * 0.45, s * 0.3, 4, P.sunLight, P.sun);
-    gloss(ctx, 0, s * 0.25, s, s * 0.68, 5, P.sunLight, P.sun);
-  } else if (name === 'Skills') {
+  const page = (mark) => {
+    gloss(ctx, s * 0.08, s * 0.04, s * 0.84, s * 0.9, 5, '#ffffff', '#e4f6fd');
+    gloss(ctx, s * 0.2, s * 0.2, s * 0.32, s * 0.32, 4, '#ffffff', mark);
+    ctx.fillStyle = P.sky;
+    ctx.fillRect(s * 0.2, s * 0.62, s * 0.6, s * 0.06);
+    ctx.fillRect(s * 0.2, s * 0.74, s * 0.42, s * 0.06);
+  };
+  if (id === 'about') {
+    // A person in a glossy circle.
+    gloss(ctx, s * 0.06, s * 0.06, s * 0.88, s * 0.88, s * 0.44, P.aqua, P.blue);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(s / 2, s * 0.4, s * 0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(s / 2, s * 0.82, s * 0.27, s * 0.2, 0, Math.PI, 0);
+    ctx.fill();
+  } else if (id === 'contact') {
+    // A yellow envelope: yellow is for what matters.
+    gloss(ctx, 0, s * 0.18, s, s * 0.66, 5, P.sunLight, P.sun);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(s * 0.06, s * 0.24);
+    ctx.lineTo(s / 2, s * 0.56);
+    ctx.lineTo(s * 0.94, s * 0.24);
+    ctx.stroke();
+  } else if (id === 'projects') {
+    gloss(ctx, 0, s * 0.14, s * 0.45, s * 0.3, 4, P.aqua, P.sky);
+    gloss(ctx, 0, s * 0.25, s, s * 0.68, 5, P.aqua, P.blue);
+  } else if (id === 'tech') {
     const g = ctx.createRadialGradient(s * 0.35, s * 0.3, s * 0.05, s / 2, s / 2, s * 0.45);
     g.addColorStop(0, '#ffffff');
-    g.addColorStop(0.4, P.aqua);
-    g.addColorStop(1, P.blue);
+    g.addColorStop(0.4, P.leaf);
+    g.addColorStop(1, P.green);
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(s / 2, s / 2, s * 0.44, 0, Math.PI * 2);
@@ -164,14 +192,22 @@ function icon(ctx, name, x, y, s) {
     ctx.beginPath();
     ctx.arc(s / 2, s / 2, s * 0.12, 0, Math.PI * 2);
     ctx.fill();
-  } else {
-    const mark = { Player: P.sky, Quests: P.sun, Activity: P.leaf, Posts: P.blue }[name];
-    gloss(ctx, s * 0.08, s * 0.04, s * 0.84, s * 0.9, 5, '#ffffff', '#e4f6fd');
-    gloss(ctx, s * 0.2, s * 0.2, s * 0.32, s * 0.32, 4, '#ffffff', mark);
+  } else if (id === 'posts') {
+    // A speech bubble.
+    gloss(ctx, s * 0.04, s * 0.1, s * 0.92, s * 0.62, 10, '#ffffff', P.sky);
     ctx.fillStyle = P.sky;
-    ctx.fillRect(s * 0.2, s * 0.62, s * 0.6, s * 0.06);
-    ctx.fillRect(s * 0.2, s * 0.74, s * 0.42, s * 0.06);
-  }
+    ctx.beginPath();
+    ctx.moveTo(s * 0.24, s * 0.7);
+    ctx.lineTo(s * 0.2, s * 0.92);
+    ctx.lineTo(s * 0.44, s * 0.7);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    [0.3, 0.5, 0.7].forEach((px) => {
+      ctx.beginPath();
+      ctx.arc(s * px, s * 0.42, s * 0.06, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else page(P.blue);
   ctx.restore();
 }
 
@@ -494,7 +530,7 @@ export function drawDesktop(ctx, w, h, scale, time, state) {
 
   for (const [i, ic] of L.icons.entries()) {
     const s = 38;
-    icon(ctx, ic.name, ic.x + (ic.w - s) / 2, ic.y + 4, s);
+    icon(ctx, ic.id, ic.x + (ic.w - s) / 2, ic.y + 4, s);
     ctx.font = `12px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';

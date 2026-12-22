@@ -21,7 +21,6 @@ style.value = 1;
 const params = new URLSearchParams(location.search);
 
 // The intro lives in its own layer over the site. The desktop icons lead to the sections.
-const ROUTES = ['player', 'skills', 'quests', 'repos', 'activity', 'posts'];
 const root = document.createElement('div');
 root.id = 'intro';
 root.innerHTML = `
@@ -34,7 +33,7 @@ root.innerHTML = `
   <button id="sound" class="aero${sound.on ? ' green' : ''}" type="button">${tr(sound.on ? 'sound.on' : 'sound.off')}</button>
   <nav id="menu" aria-label="AldepeOS">
     <canvas id="desktop" aria-hidden="true"></canvas>
-    ${ROUTES.map((route, i) => `<a href="#/${route}">${ICONS[i]}</a>`).join('')}
+    ${ICONS.map((id) => `<a href="#/${id}">${tr(`sec.${id}`)}</a>`).join('')}
   </nav>
   <div id="boot"><p class="logo">AldepeOS</p><div class="bar"><i></i></div><p>${tr('loading')}</p></div>`;
 document.body.append(root);

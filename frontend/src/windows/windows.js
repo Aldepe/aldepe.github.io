@@ -61,18 +61,18 @@ export function openWindow(id) {
     return;
   }
   const n = open.size;
-  const width = Math.min(640, innerWidth - 150);
-  const height = Math.min(720, innerHeight - 100);
+  const width = Math.min(VIEWS[id].width ?? 640, innerWidth - 150);
+  const height = Math.min(VIEWS[id].height ?? 720, innerHeight - 100);
   const el = document.createElement('section');
   el.className = 'win';
   el.tabIndex = -1;
   el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-label', VIEWS[id].title);
+  el.setAttribute('aria-label', tr(`sec.${id}`));
   Object.assign(el.style, { left: `${110 + n * 34}px`, top: `${24 + n * 28}px`, width: `${width}px`, height: `${height}px` });
   el.innerHTML = `
     <header class="win-bar">
       <span class="win-orb" aria-hidden="true"></span>
-      <h2>${escape(VIEWS[id].title)}</h2>
+      <h2>${escape(tr(`sec.${id}`))}</h2>
       <button class="win-min" type="button" aria-label="${escape(tr('win.min'))}"></button>
       <button class="win-close" type="button" aria-label="${escape(tr('win.close'))}"></button>
     </header>
@@ -82,7 +82,7 @@ export function openWindow(id) {
   const task = document.createElement('button');
   task.type = 'button';
   task.className = 'task';
-  task.textContent = VIEWS[id].title;
+  task.textContent = tr(`sec.${id}`);
   tasks.append(task);
 
   open.set(id, { el, task, minimised: false });
