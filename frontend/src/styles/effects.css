@@ -81,10 +81,6 @@
   cursor: pointer;
 }
 
-.title-screen .title {
-  animation: glitch 3s steps(1) infinite;
-}
-
 .boot {
   z-index: 70;
   padding: 32px;
@@ -127,12 +123,6 @@
   50% { opacity: 0.85; }
 }
 
-@keyframes glitch {
-  0%, 90%, 100% { transform: none; clip-path: none; }
-  92% { transform: translate(-4px, 1px); clip-path: inset(10% 0 50% 0); }
-  94% { transform: translate(4px, -1px); clip-path: inset(50% 0 10% 0); }
-  96% { transform: translate(-2px, 0); }
-}
 
 @keyframes fade {
   to { opacity: 0; }

@@ -5,67 +5,6 @@
   margin: 0 auto;
 }
 
-.title-screen {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-.title-screen .title {
-  font-size: clamp(22px, 6vw, 44px);
-  text-transform: uppercase;
-}
-
-.subtitle,
-.hint {
-  font-family: var(--font-title);
-  font-size: 10px;
-  text-transform: uppercase;
-}
-
-.subtitle {
-  color: var(--magenta);
-  margin: 16px 0 40px;
-}
-
-.hint {
-  color: var(--grey);
-  margin-top: 40px;
-}
-
-.menu {
-  list-style: none;
-  font-family: var(--font-title);
-  font-size: 14px;
-  text-transform: uppercase;
-  text-align: left;
-}
-
-.menu a {
-  position: relative;
-  display: block;
-  padding: 10px 0 10px 32px;
-  color: var(--white);
-  text-decoration: none;
-}
-
-.menu a.selected,
-.menu a:focus {
-  color: var(--cyan);
-  outline: none;
-}
-
-/* The arcade cursor next to the selected entry. */
-.menu a.selected::before {
-  content: '>';
-  position: absolute;
-  left: 0;
-  color: var(--magenta);
-  animation: blink 0.6s steps(1) infinite;
-}
-
 .back {
   font-family: var(--font-title);
   font-size: 12px;

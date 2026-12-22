@@ -1,7 +1,5 @@
 /* The 3D intro: the scene, PRESS START, and everything drawn on top of it.
    Colours and font come from theme.js (ADR-0015). */
-body.intro-on { overflow: hidden; background: var(--ink); }
-body.intro-on #app, body.intro-on .backdrop, body.intro-on .crt, body.intro-on .crt-switch { display: none; }
 #intro[hidden] { display: none; }
 #intro, #intro button, .bubble, .shout { font-family: var(--font); }
 #intro p { margin: 0; }

@@ -62,3 +62,11 @@ button:focus-visible {
     transition: none !important;
   }
 }
+
+/* While the intro is on screen (home page), the arcade page under it stays hidden. */
+body.intro-on { overflow: hidden; background: #063a55; }
+body.intro-on #app,
+body.intro-on .backdrop,
+body.intro-on .crt,
+body.intro-on .crt-switch,
+body.intro-on .boot { display: none; }

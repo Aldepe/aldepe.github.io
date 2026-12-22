@@ -27,10 +27,14 @@ if (isSection(currentRoute())) boot();
 let intro = null;
 onRouteChange(async (route) => {
   if (isSection(route)) {
+    document.body.classList.remove('intro-on');
     intro?.hideIntro();
   } else if (intro) {
+    document.body.classList.add('intro-on');
     intro.showDesktop();
   } else {
+    // Hide the page at once, so nothing else shows while the intro loads.
+    document.body.classList.add('intro-on');
     intro = await import('./intro/scene.js');
   }
 });

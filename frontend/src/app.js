@@ -1,6 +1,5 @@
 import { sections } from './sections.js';
 import { onRouteChange, goTo } from './router.js';
-import { renderTitle } from './screens/title.js';
 import { renderSection } from './screens/section.js';
 
 export function startApp(container) {
@@ -9,7 +8,8 @@ export function startApp(container) {
     if (section) {
       renderSection(container, section);
     } else {
-      renderTitle(container);
+      // The home page is the intro, drawn over the page by main.js.
+      container.replaceChildren();
     }
   });
 
