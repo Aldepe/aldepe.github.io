@@ -4,6 +4,8 @@
 import { readSaved, save } from '../saved.js';
 
 export const LANGS = ['en', 'ca', 'es'];
+// Each language written in itself, for the big buttons of the first screen.
+export const LANG_NAMES = { en: 'English', ca: 'Català', es: 'Español' };
 
 // Hello in several languages: he greets each visitor with one of them.
 export const GREETINGS = ['¡Hola!', 'Hello!', 'Bonjour!', 'Bon dia!', 'Ciao!', 'Olá!', 'Hallo!', 'Kaixo!', 'Hej!', 'Konnichiwa!'];

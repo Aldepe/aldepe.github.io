@@ -72,6 +72,11 @@
 #intro.done #cv { display: none; }
 #intro.done #sound { z-index: 10; }
 
+/* The languages come first and big: they are there even while the character loads. */
+#languages { position: fixed; top: 14px; left: 50%; z-index: 25; display: flex; gap: 10px; transform: translateX(-50%); transition: opacity .3s; }
+#languages button { font-size: 20px; font-weight: 600; padding: 9px 24px; }
+#languages.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+
 /* Speech bubble: white glass with a soft blue edge. */
 .bubble {
   position: fixed; z-index: 8; transform: translate(-50%, -100%); max-width: 260px; padding: 10px 16px; pointer-events: none;
@@ -91,4 +96,7 @@
 .confetti { position: fixed; top: 0; z-index: 9; pointer-events: none; border-radius: 50%; border: 1px solid rgb(255 255 255 / 80%); }
 .flash { position: fixed; inset: 0; background: #f2fbff; z-index: 7; pointer-events: none; }
 .heart { position: fixed; z-index: 9; color: var(--coral); font-size: 22px; pointer-events: none; text-shadow: 0 0 6px #fff; }
+/* On narrow screens they go below the buttons of the corner. */
+@media (max-width: 860px) { #languages { top: 104px; } }
+@media (max-width: 600px) { #languages { gap: 8px; } #languages button { font-size: 17px; padding: 10px 16px; } }
 @media (max-width: 600px) { .shout { font-size: 40px; } .bubble { font-size: 13px; max-width: 200px; } #cv, #sound { font-size: 12px; padding: 6px 12px; } }

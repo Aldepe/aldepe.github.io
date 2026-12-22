@@ -11,7 +11,7 @@ import { createRoom, SCREEN, periodOf, lookOf } from './room.js';
 import { poseArm, restTargets } from './rig.js';
 import { addOutlines } from './ink.js';
 import { drawDesktop, createDesktopState, layout, CODE_LENGTH, ICONS } from './desktop.js';
-import { t as tr, lang, GREETINGS } from './i18n.js';
+import { t as tr, lang, setLang, LANGS, LANG_NAMES, GREETINGS } from './i18n.js';
 import { PALETTE } from './theme.js';
 import './intro.css';
 
@@ -25,6 +25,9 @@ root.innerHTML = `
   <div id="start">
     <span class="stars"><span class="press aero" role="button" tabindex="0">PRESS START</span></span>
     <div class="note"><p class="hint">${tr('start.hint')}</p><p class="tip">${tr('start.tip')}</p></div>
+  </div>
+  <div id="languages" role="group" aria-label="${tr('bar.lang')}">
+    ${LANGS.map((code) => `<button type="button" class="aero${code === lang ? ' green' : ''}" lang="${code}" data-code="${code}" aria-pressed="${code === lang}">${LANG_NAMES[code]}</button>`).join('')}
   </div>
   <button id="cv" class="aero" type="button">${tr('cv')}</button>
   <button id="sound" class="aero${sound.on ? ' green' : ''}" type="button">${tr(sound.on ? 'sound.on' : 'sound.off')}</button>
@@ -40,6 +43,7 @@ const stage = document.getElementById('stage');
 const page = document.getElementById('menu');
 const start = document.getElementById('start');
 const cvButton = document.getElementById('cv');
+const languages = document.getElementById('languages');
 const boot = document.getElementById('boot');
 
 // Phones and small machines get the light version: less detail and fewer pixels.
@@ -211,6 +215,7 @@ function showPage(skip = false) {
   announceDesktop();
   stage.style.display = 'none';
   start.classList.add('gone');
+  languages.classList.add('gone');
   links[0].focus({ preventScroll: true });
   renderer?.setAnimationLoop(null);
   const loop = () => {
@@ -248,6 +253,7 @@ function beginZoom() {
   if (state !== 'idle' || !hero) return;
   burst();
   start.classList.add('pressed');
+  languages.classList.add('gone');
   play('chime');
   state = 'zoom';
   seqStart = now() + 1.1;
@@ -273,6 +279,8 @@ window.addEventListener('keydown', (e) => {
     return showPage(true);
   }
   if (e.key === 'Enter' || e.key === ' ') {
+    // On a button, these keys press that button.
+    if (e.target.closest?.('button')) return;
     e.preventDefault();
     return beginZoom();
   }
@@ -384,6 +392,10 @@ start.addEventListener('pointerdown', beginZoom);
 cvButton.addEventListener('click', () => {
   if (state === 'done') return skipSequence();
   showPage(true);
+});
+languages.addEventListener('click', (e) => {
+  const code = e.target.closest('button')?.dataset.code;
+  if (code && code !== lang) setLang(code);
 });
 armSound();
 const soundButton = document.getElementById('sound');
