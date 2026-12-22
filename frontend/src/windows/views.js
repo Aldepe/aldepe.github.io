@@ -84,7 +84,7 @@ async function renderContact(body) {
           <span class="contact-orb${c.main ? ' sun' : ''}">${glyph(c.shape)}</span>
           <span class="contact-text"><b>${escape(c.name)}</b><span>${escape(c.value)}</span></span>
           <span class="contact-actions">
-            ${c.href ? `<a class="aero${c.main ? ' sun' : ''}" href="${escape(c.href)}" rel="me">${escape(c.action)}</a>` : ''}
+            ${c.href ? `<a class="aero${c.main ? ' sun' : ''}" href="${escape(c.href)}"${c.main ? '' : ' target="_blank"'} rel="noopener me">${escape(c.action)}</a>` : ''}
             ${c.main ? `<button type="button" class="aero contact-copy" data-copy="${escape(c.value)}">${escape(tr('contact.copy'))}</button>` : ''}
           </span>
         </li>`).join('')}
@@ -112,7 +112,7 @@ async function renderCv(body) {
       <h3>${escape(basics.name)}</h3>
       <p class="cv-role">${escape(basics.headline)}</p>
       <p class="cv-reach">${escape(basics.city)} · <a href="mailto:${escape(basics.email)}">${escape(basics.email)}</a>
-        ${basics.profiles.map((p) => ` · <a href="${escape(p.url)}" rel="me">${escape(p.network)}</a>`).join('')}</p>
+        ${basics.profiles.map((p) => ` · <a href="${escape(p.url)}" target="_blank" rel="noopener me">${escape(p.network)}</a>`).join('')}</p>
     </header>
     ${section(1, 'cv.summary', `<p>${escape(basics.summary)}</p>`)}
     ${section(2, 'cv.experience', cv.work.map((job) => `
@@ -129,7 +129,7 @@ async function renderCv(body) {
     ${section(4, 'cv.skills', `<dl class="cv-skills">${cv.skills.map((g) => `
       <dt>${escape(g.name)}</dt><dd>${g.keywords.map((k) => `<span class="chip">${escape(k)}</span>`).join('')}</dd>`).join('')}</dl>`)}
     ${section(5, 'cv.projects', `<ul class="cv-projects">${cv.projects.map((p) => `
-      <li><a href="${escape(p.url)}">${escape(p.name)}</a> · ${escape(p.description)}</li>`).join('')}</ul>`)}
+      <li><a href="${escape(p.url)}" target="_blank" rel="noopener">${escape(p.name)}</a> · ${escape(p.description)}</li>`).join('')}</ul>`)}
     ${section(6, 'win.languages', `<p>${cv.languages.map((l) => `<span class="chip">${escape(l.language)} · ${escape(l.fluency)}</span>`).join(' ')}</p>`)}`;
 }
 
@@ -170,27 +170,6 @@ async function renderProjects(body) {
           ${r.language ? `<span class="chip">${escape(r.language)}</span>` : ''}
           <span>${escape(r.description ?? '')}</span></li>`).join('')}</ul>
     </section>` : ''}`;
-}
-
-/** My latest public LinkedIn posts, downloaded by the daily job (ADR-0018). */
-async function renderPosts(body) {
-  const [{ basics }, posts] = await Promise.all([load(`resume.${lang}`), load('posts')]);
-  const profile = basics.profiles.find((p) => p.network === 'LinkedIn');
-  const day = (iso) => new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
-  const follow = profile ? `<a class="aero" href="${escape(profile.url)}" target="_blank" rel="noopener me">${escape(tr('posts.profile'))}</a>` : '';
-  body.innerHTML = `
-    <header class="posts-head" ${rise(0)}>
-      <span class="contact-orb">${glyph('person')}</span>
-      <span class="contact-text"><b>${escape(basics.name)}</b><span>${escape(basics.headline)}</span></span>
-      ${follow}
-    </header>
-    <p class="contact-lead" ${rise(1)}>${escape(tr(posts.length ? 'posts.lead' : 'posts.empty'))}</p>
-    ${posts.map((p, i) => `
-      <article class="post" ${rise(i + 2)}>
-        <time datetime="${escape(p.publishedAt)}">${escape(day(p.publishedAt))}</time>
-        <p class="post-text">${escape(p.excerpt)}</p>
-        <p class="post-links"><a class="aero" href="${escape(p.url)}" target="_blank" rel="noopener">${escape(tr('posts.read'))}</a></p>
-      </article>`).join('')}`;
 }
 
 const LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT'];
@@ -239,5 +218,4 @@ export const VIEWS = {
   projects: { render: renderProjects },
   tech: { render: renderTech },
   contact: { render: renderContact },
-  posts: { render: renderPosts },
 };

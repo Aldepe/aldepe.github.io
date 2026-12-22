@@ -1,15 +1,4 @@
-/* The four colours of a CGA screen. */
-:root {
-  --black: #000;
-  --cyan: #55ffff;
-  --magenta: #ff55ff;
-  --white: #fff;
-  --grey: #aaa;
-
-  --font-title: 'Press Start 2P', monospace;
-  --font-text: 'VT323', monospace;
-}
-
+/* What the whole site shares. Colours and font come from intro/theme.js (ADR-0015). */
 *,
 *::before,
 *::after {
@@ -19,39 +8,21 @@
 }
 
 html {
-  background: var(--black);
-  color: var(--white);
-  font: 22px/1.35 var(--font-text);
+  color: #fff;
+  font: 22px/1.35 var(--font);
 }
 
 body {
   min-height: 100vh;
-  overflow-x: hidden;
-}
-
-a {
-  color: var(--cyan);
+  overflow: hidden;
+  background: #063a55;
 }
 
 a:focus-visible,
 button:focus-visible {
-  outline: 3px solid var(--magenta);
-  outline-offset: 3px;
-}
-
-.title {
-  font-family: var(--font-title);
-  font-weight: normal;
-  line-height: 1.5;
-  color: var(--cyan);
-  text-shadow: 3px 3px 0 var(--magenta);
-}
-
-.box {
-  border: 3px solid var(--cyan);
-  box-shadow: 4px 4px 0 var(--magenta);
-  background: var(--black);
-  padding: 16px;
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -62,11 +33,3 @@ button:focus-visible {
     transition: none !important;
   }
 }
-
-/* While the intro is on screen (home page), the arcade page under it stays hidden. */
-body.intro-on { overflow: hidden; background: #063a55; }
-body.intro-on #app,
-body.intro-on .backdrop,
-body.intro-on .crt,
-body.intro-on .crt-switch,
-body.intro-on .boot { display: none; }

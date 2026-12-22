@@ -1,4 +1,4 @@
-// Routes live after the # so they work on GitHub Pages: /#/repos
+// Routes live after the # so they work on GitHub Pages: /#/projects
 export function currentRoute() {
   return location.hash.replace(/^#\/?/, '');
 }
@@ -6,8 +6,4 @@ export function currentRoute() {
 export function onRouteChange(callback) {
   window.addEventListener('hashchange', () => callback(currentRoute()));
   callback(currentRoute());
-}
-
-export function goTo(route) {
-  location.hash = '#/' + route;
 }

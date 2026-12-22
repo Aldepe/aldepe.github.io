@@ -6,14 +6,14 @@ import { t as tr } from './i18n.js';
 import { FONT, PALETTE } from './theme.js';
 
 // The desktop icons. The id is also the route (#/about) and names the label in i18n.js.
-export const ICONS = ['about', 'cv', 'projects', 'tech', 'posts', 'recs', 'looking', 'contact'];
+export const ICONS = ['about', 'cv', 'projects', 'tech', 'recs', 'looking', 'contact'];
 
 const CODE = [
   'C:\\> mvnw spring-boot:run',
   '  :: Spring Boot ::  (v4.2.1)',
   '  Started PortfolioApplication in 1.9 s',
   '  GET /api/v1/resume ........ 200 OK',
-  '  GET /api/v1/code/repos .... 200 OK',
+  '  GET /api/v1/code/languages  200 OK',
   'C:\\> npm run build',
   '  built in 152ms',
   'C:\\> start portfolio.exe',
@@ -37,7 +37,7 @@ export function layout(w, h) {
 }
 
 export function createDesktopState() {
-  return { mode: 'console', typed: 0, windowAt: 0, selected: -1, sceneAt: 0, live: false };
+  return { mode: 'console', typed: 0, selected: -1, sceneAt: 0 };
 }
 
 function rounded(ctx, x, y, w, h, r) {
@@ -194,21 +194,6 @@ function icon(ctx, id, x, y, s) {
     ctx.beginPath();
     ctx.arc(s / 2, s / 2, s * 0.12, 0, Math.PI * 2);
     ctx.fill();
-  } else if (id === 'posts') {
-    // A speech bubble.
-    gloss(ctx, s * 0.04, s * 0.1, s * 0.92, s * 0.62, 10, '#ffffff', P.sky);
-    ctx.fillStyle = P.sky;
-    ctx.beginPath();
-    ctx.moveTo(s * 0.24, s * 0.7);
-    ctx.lineTo(s * 0.2, s * 0.92);
-    ctx.lineTo(s * 0.44, s * 0.7);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    [0.3, 0.5, 0.7].forEach((px) => {
-      ctx.beginPath();
-      ctx.arc(s * px, s * 0.42, s * 0.06, 0, Math.PI * 2);
-      ctx.fill();
-    });
   } else if (id === 'looking') {
     // A magnifying glass.
     ctx.lineWidth = s * 0.12;
@@ -529,26 +514,6 @@ function podcastWindow(ctx, x, y, w, h, time, age) {
   ctx.fill();
 }
 
-function sparkles(ctx, cx, cy, age) {
-  if (age < 0 || age > 0.9) return;
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 18) * Math.PI * 2;
-    const r = 30 + age * 220 * (0.6 + (i % 3) * 0.2);
-    const size = 7 * (1 - age);
-    ctx.fillStyle = ['#ffffff', P.sun, P.aqua][i % 3];
-    ctx.save();
-    ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-    ctx.rotate(age * 6);
-    ctx.beginPath();
-    for (let k = 0; k < 8; k++) {
-      const rr = k % 2 ? size * 0.35 : size;
-      ctx.lineTo(Math.cos((k / 8) * Math.PI * 2) * rr, Math.sin((k / 8) * Math.PI * 2) * rr);
-    }
-    ctx.fill();
-    ctx.restore();
-  }
-}
-
 // What the monitor can show while he works.
 const SCREENS = { chat: chatWindow, podcast: podcastWindow, music: musicWindow };
 
@@ -606,63 +571,9 @@ export function drawDesktop(ctx, w, h, scale, time, state) {
       }
     });
     taskbar(ctx, w, h, tr('desk.console'), time);
-  } else if (state.live) {
+  } else {
     // The real desktop (ADR-0020): the section window is a page element, so only the taskbar is drawn.
     taskbar(ctx, w, h, '', time);
-  } else {
-    // The window pops open from the middle with a small bounce.
-    const age = time - state.windowAt;
-    const t = Math.min(1, age / 0.35);
-    const pop = t < 1 ? 1 - Math.pow(1 - t, 3) * Math.cos(t * 5) : 1;
-    const ww = win.w * pop;
-    const wh = win.h * pop;
-    const wx = win.x + (win.w - ww) / 2;
-    const wy = win.y + (win.h - wh) / 2;
-    if (pop > 0.05) {
-      glossyWindow(ctx, wx, wy, ww, wh, pop > 0.7 ? 'Portfolio' : '', time);
-      if (t >= 1) {
-        rounded(ctx, win.x + 8, win.y + 36, win.w - 16, win.h - 44, 8);
-        ctx.fillStyle = '#fff';
-        ctx.fill();
-        ctx.fillStyle = P.ink;
-        ctx.textBaseline = 'alphabetic';
-        ctx.font = `600 30px ${FONT}`;
-        ctx.fillText('Álvaro Delgado', win.x + 28, win.y + 88);
-        ctx.font = `17px ${FONT}`;
-        ctx.fillText(tr('desk.role'), win.x + 28, win.y + 120);
-        ctx.fillStyle = P.blue;
-        const hint = tr('desk.hint');
-        ctx.fillText(hint, win.x + 28, win.y + 170);
-        if (Math.floor(time * 2) % 2 === 0) ctx.fillText('_', win.x + 30 + ctx.measureText(hint).width, win.y + 170);
-      }
-    }
-    sparkles(ctx, win.x + win.w / 2, win.y + win.h / 2, age);
-    taskbar(ctx, w, h, 'Portfolio', time);
-
-    // A notice pops out of the tray a moment later.
-    const notice = time - state.windowAt - 1.2;
-    if (notice > 0 && notice < 5) {
-      const show = Math.min(1, notice * 4, (5 - notice) * 4);
-      ctx.globalAlpha = show;
-      const bx = w - 290;
-      const by = h - 40 - 64 + (1 - show) * 12;
-      rounded(ctx, bx, by, 270, 52, 8);
-      ctx.fillStyle = 'rgba(255,255,255,0.95)';
-      ctx.fill();
-      ctx.strokeStyle = P.sky;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      // Yellow is kept for what matters: here, a new commit.
-      gloss(ctx, bx + 10, by + 14, 24, 24, 12, P.sunLight, P.sun);
-      ctx.fillStyle = P.ink;
-      ctx.font = `600 13px ${FONT}`;
-      ctx.textBaseline = 'top';
-      ctx.fillText(tr('desk.commit'), bx + 44, by + 9);
-      ctx.font = `13px ${FONT}`;
-      ctx.fillStyle = P.deep;
-      ctx.fillText('aldepe.github.io', bx + 44, by + 28);
-      ctx.globalAlpha = 1;
-    }
   }
   ctx.restore();
 }
