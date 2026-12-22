@@ -194,6 +194,8 @@ function showPage(skip = false) {
   drawScreen(pageCtx);
   page.classList.add('on');
   root.classList.add('done');
+  document.body.classList.add('desk-on');
+  window.dispatchEvent(new Event('aldepe:desktop'));
   stage.style.display = 'none';
   start.classList.add('gone');
   links[0].focus({ preventScroll: true });

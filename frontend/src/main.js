@@ -12,6 +12,7 @@ import { startApp } from './app.js';
 import { sections } from './sections.js';
 import { currentRoute, onRouteChange } from './router.js';
 import { isWindow, openWindow, closeTopWindow } from './windows/windows.js';
+import './windows/taskbar.js';
 
 addBackdrop();
 addCrt();

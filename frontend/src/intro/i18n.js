@@ -1,5 +1,5 @@
 // Texts of the intro in English, Catalan and Spanish. The language is the one
-// saved by the visitor, else the browser's, else English.
+// asked for in the link, else the one saved by the visitor, else the browser's, else English.
 
 export const LANGS = ['en', 'ca', 'es'];
 
@@ -8,6 +8,12 @@ export const GREETINGS = ['¡Hola!', 'Hello!', 'Bonjour!', 'Bon dia!', 'Ciao!', 
 const SAVED = 'aldepe.lang';
 
 function pick() {
+  // A link can ask for a language: ?lang=es
+  const asked = new URLSearchParams(location.search).get('lang');
+  if (LANGS.includes(asked)) {
+    localStorage.setItem(SAVED, asked);
+    return asked;
+  }
   const saved = localStorage.getItem(SAVED);
   if (LANGS.includes(saved)) return saved;
   for (const tag of navigator.languages ?? [navigator.language]) {
@@ -18,6 +24,15 @@ function pick() {
 }
 
 export const lang = pick();
+
+/** Saves the language and loads the page again in it, keeping the open section. */
+export function setLang(code) {
+  localStorage.setItem(SAVED, code);
+  const url = new URL(location.href);
+  url.searchParams.delete('lang');
+  history.replaceState(null, '', url);
+  location.reload();
+}
 
 const TEXTS = {
   en: {
@@ -98,6 +113,10 @@ const TEXTS = {
     'tech.used': 'Used at',
     'tech.code': 'My public code on GitHub',
     'tech.codeNote': 'Share of each language in my public repositories. Most of the code I write at work is private.',
+    'bar.start': 'Start',
+    'bar.contact': 'Contact me',
+    'bar.lang': 'Language',
+    'bar.sections': 'Sections',
   },
   ca: {
     'start.hint': 'Prem Enter o toca la pantalla',
@@ -177,6 +196,10 @@ const TEXTS = {
     'tech.used': 'Fet servir a',
     'tech.code': 'El meu codi públic a GitHub',
     'tech.codeNote': 'Pes de cada llenguatge als meus repositoris públics. La major part del codi que escric a la feina és privat.',
+    'bar.start': 'Inici',
+    'bar.contact': 'Contacta\'m',
+    'bar.lang': 'Idioma',
+    'bar.sections': 'Seccions',
   },
   es: {
     'start.hint': 'Pulsa Enter o toca la pantalla',
@@ -256,6 +279,10 @@ const TEXTS = {
     'tech.used': 'Usado en',
     'tech.code': 'Mi código público en GitHub',
     'tech.codeNote': 'Peso de cada lenguaje en mis repositorios públicos. La mayor parte del código que escribo en el trabajo es privado.',
+    'bar.start': 'Inicio',
+    'bar.contact': 'Contactar',
+    'bar.lang': 'Idioma',
+    'bar.sections': 'Secciones',
   },
 };
 
