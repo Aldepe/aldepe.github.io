@@ -74,13 +74,16 @@ const fragmentShader = /* glsl */ `
   void main() {
     vec3 base = vColor;
     if (uUseMap > 0.5) base *= texture2D(uMap, vUv).rgb;
+    float photoW = 0.0;
     #ifdef HAS_PHOTO
-      // The photo, projected from the front onto the face, faded on the sides.
+      // The photo, projected from the front onto the face, faded before the sides
+      // so it does not stretch.
       vec2 puv = uPhotoXform.xy + vObject.xy * uPhotoXform.zw;
       vec4 photo = texture2D(uPhoto, puv);
       float inside = step(0.0, puv.x) * step(puv.x, 1.0) * step(0.0, puv.y) * step(puv.y, 1.0);
-      float front = smoothstep(0.15, 0.5, normalize(vObjectNormal).z);
-      base = mix(base, photo.rgb, photo.a * front * inside);
+      float front = smoothstep(0.4, 0.75, normalize(vObjectNormal).z);
+      photoW = photo.a * front * inside;
+      base = mix(base, photo.rgb, photoW);
     #endif
     vec3 N = normalize(vNormal);
     if (!gl_FrontFacing) N = -N;
@@ -88,6 +91,8 @@ const fragmentShader = /* glsl */ `
     // Main light from the upper right, in camera space, so every view is lit the same.
     vec3 L = normalize(vec3(0.55, 0.7, 0.6));
     float t = (dot(N, L) * 0.5 + 0.5) * mix(0.55, 1.0, vAo);
+    // The photo already has its own light: keep the painted shadows off it.
+    t = mix(t, max(t, 0.72), photoW * 0.8);
 
     // Texture of each material: pores, hair strands, beard stubble, knitted cloth.
     float grain = 0.0;
@@ -133,9 +138,14 @@ const fragmentShader = /* glsl */ `
     }
 
     // Shine on hair, glasses and plastic.
-    if ((uKind > 0.5 && uKind < 1.5) || uKind > 4.5) {
-      float spec = pow(max(dot(N, normalize(L + V)), 0.0), uKind > 4.5 ? 60.0 : 24.0);
-      c += step(0.5, spec) * (uKind > 4.5 ? 0.5 : 0.04);
+    if (uKind > 4.5) {
+      float spec = pow(max(dot(N, normalize(L + V)), 0.0), 60.0);
+      c += step(0.5, spec) * 0.5;
+    } else if (uKind > 0.5 && uKind < 1.5) {
+      // Hair: a soft sheen broken along the strands, not hard spots.
+      float spec = pow(max(dot(N, normalize(L + V)), 0.0), 10.0);
+      float strand = noise(vObject * vec3(900.0, 60.0, 900.0));
+      c += smoothstep(0.25, 0.9, spec) * strand * 0.05 * vec3(0.8, 0.9, 1.0);
     }
     // Blue light of the screen on the edges.
     float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);

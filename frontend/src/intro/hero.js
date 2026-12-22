@@ -6,7 +6,7 @@ import { buildArms, poseArm, restTargets } from './rig.js';
 
 // The character, sculpted from blended shapes after the photo: wide face,
 // heavy eyelids, thick straight eyebrows, black hair with the fringe falling
-// to one side, short full beard, big black rectangular glasses and a hoodie.
+// to one side, short at the back, short full beard, big black rectangular glasses and a hoodie.
 // Units are metres. The waist is at the origin, he faces +z.
 
 export const HEAD_CENTER = new THREE.Vector3(0, 0.6, 0.04);
@@ -75,24 +75,13 @@ function skinColor(x, y, z) {
   return c.toArray();
 }
 
-const hairCap = ellipsoid(0, 0.024, -0.01, 0.08, 0.096, 0.1);
+const hairCap = ellipsoid(0, 0.024, -0.006, 0.08, 0.096, 0.096);
 const hairTop = ellipsoid(0, 0.07, 0.005, 0.07, 0.044, 0.086);
 // Fringe: a few big locks swept from the crown towards his right.
 const locks = [
   [[0.03, 0.1, 0.04], [-0.025, 0.07, 0.093], 0.02, 0.007],
   [[0.0, 0.105, 0.03], [-0.05, 0.064, 0.08], 0.018, 0.006],
   [[0.045, 0.095, 0.04], [0.015, 0.078, 0.09], 0.016, 0.006],
-].map(([a, b, r1, r2]) => roundCone(a, b, r1, r2));
-// The mullet: longer hair at the back that falls to the nape and flicks out.
-const mullet = [
-  [[-0.026, 0.0, -0.088], [-0.03, -0.095, -0.072], 0.026, 0.012],
-  [[0, 0.0, -0.095], [0, -0.105, -0.078], 0.028, 0.013],
-  [[0.026, 0.0, -0.088], [0.03, -0.095, -0.072], 0.026, 0.012],
-  [[-0.03, -0.095, -0.072], [-0.044, -0.112, -0.055], 0.012, 0.004],
-  [[0.03, -0.095, -0.072], [0.044, -0.112, -0.055], 0.012, 0.004],
-  [[0, -0.105, -0.078], [0, -0.122, -0.062], 0.013, 0.004],
-  [[-0.015, -0.09, -0.085], [-0.018, -0.125, -0.07], 0.011, 0.003],
-  [[0.015, -0.09, -0.085], [0.018, -0.125, -0.07], 0.011, 0.003],
 ].map(([a, b, r1, r2]) => roundCone(a, b, r1, r2));
 const sideburns = [roundBox(-0.071, -0.004, 0.012, 0.006, 0.022, 0.012, 0.005), roundBox(0.071, -0.004, 0.012, 0.006, 0.022, 0.012, 0.005)];
 const brows = [-1, 1].map((s) => (x, y, z) =>
@@ -105,7 +94,8 @@ const brows = [-1, 1].map((s) => (x, y, z) =>
 
 function hairLine(x, y, z) {
   const front = z / (Math.hypot(x, z) || 1);
-  let line = THREE.MathUtils.lerp(-0.075, 0.08, THREE.MathUtils.smoothstep(front, -0.25, 0.75));
+  // Short at the back: the hair ends at the nape, close to the head.
+  let line = THREE.MathUtils.lerp(-0.058, 0.08, THREE.MathUtils.smoothstep(front, -0.25, 0.75));
   if (Math.abs(x) > 0.055 && z > -0.045 && z < 0.045) line = Math.max(line, 0.01);
   return line - y;
 }
@@ -121,7 +111,6 @@ function hair(x, y, z) {
   let d = smax(hairCap(x, y, z), hairLine(x, y, z), 0.01);
   d = smin(d, hairTop(x, y, z), 0.035);
   for (const l of locks) d = smin(d, l(x, y, z), 0.015);
-  for (const m of mullet) d = smin(d, m(x, y, z), 0.02);
   for (const b of sideburns) d = smin(d, b(x, y, z), 0.01);
   // Fine grooves along the hair, so it reads as strands and not as a helmet.
   d += 0.0015 * Math.sin(x * 210 + noise(x * 30, y * 30, z * 30) * 5) + (noise(x * 50, y * 50, z * 50) - 0.5) * 0.0015;
@@ -134,12 +123,20 @@ const moustache = [
   roundCone([-0.002, -0.046, 0.1], [0.027, -0.058, 0.087], 0.0068, 0.0038),
 ];
 
+// The beard thins out into the skin at its top edge, so it does not read as a mask.
+function beardColor(x, y, z) {
+  const top = -0.046 + 0.05 * Math.min(Math.abs(x) / 0.074, 1.2) ** 2.6;
+  const edge = THREE.MathUtils.smoothstep(top - y, 0.0, 0.014);
+  return COLORS.skin.clone().multiplyScalar(0.55).lerp(COLORS.beard, edge).toArray();
+}
+
 function beard(x, y, z) {
   const thick = 0.0035 + 0.0055 * THREE.MathUtils.smoothstep(-y, 0.05, 0.1);
   let d = skull(x, y, z) - thick;
   const top = -0.046 + 0.05 * Math.min(Math.abs(x) / 0.074, 1.2) ** 2.6;
   d = smax(d, y - top, 0.006);
-  d = smax(d, -0.035 - z, 0.01);
+  // It stops at the ears, so it does not show from behind.
+  d = smax(d, -0.008 - z, 0.01);
   d = smax(d, -0.12 - y, 0.01);
   d = smax(d, -lipsGap(x, y, z), 0.003);
   d = smin(d, Math.min(moustache[0](x, y, z), moustache[1](x, y, z)), 0.004);
@@ -360,7 +357,7 @@ export function createHero(photo) {
   head.add(inkMesh(hairGeometry, KIND.hair));
 
   const [bmin, bmax] = headBox([-0.095, -0.13, -0.06], [0.095, 0.02, 0.125]);
-  const beardGeometry = toHeadSpace(meshSdf(beardWorld, bmin, bmax, cell, () => COLORS.beard.toArray(), sceneSdf));
+  const beardGeometry = toHeadSpace(meshSdf(beardWorld, bmin, bmax, cell, (x, y, z) => beardColor((x - HEAD_CENTER.x) / S, (y - HEAD_CENTER.y) / S, (z - HEAD_CENTER.z) / S), sceneSdf));
   head.add(inkMesh(beardGeometry, KIND.beard));
 
   const e = eyes(photo);
