@@ -1,22 +1,72 @@
 {
   "aldepe.github.io": {
-    "en": "My CV site: a Spring Boot backend with hexagonal architecture that builds an 80s arcade style portfolio",
-    "ca": "La meva web de CV: un backend Spring Boot amb arquitectura hexagonal que construeix un portfoli amb estil de recreativa dels 80",
-    "es": "Mi web de CV: un backend Spring Boot con arquitectura hexagonal que construye un portfolio con estilo de recreativa de los 80"
+    "en": "This website. A Spring Boot backend with hexagonal architecture gathers my CV, my GitHub projects and my LinkedIn posts and exports them; the front end opens with a hand-made 3D intro and turns into a 2000s-style desktop.",
+    "ca": "Aquesta web. Un backend Spring Boot amb arquitectura hexagonal reuneix el meu CV, els meus projectes de GitHub i els meus posts de LinkedIn i els exporta; el frontend comença amb una intro 3D feta a mà i acaba en un escriptori d'estil anys 2000.",
+    "es": "Esta web. Un backend Spring Boot con arquitectura hexagonal reúne mi CV, mis proyectos de GitHub y mis posts de LinkedIn y los exporta; el frontend empieza con una intro 3D hecha a mano y acaba en un escritorio estilo años 2000."
   },
   "workout-api": {
-    "en": "Workout API with Django/DRF, PostgreSQL, Redis and Celery: idempotency, rate limiting and caching",
-    "ca": "API d'entrenaments amb Django/DRF, PostgreSQL, Redis i Celery: idempotència, limitació de peticions i memòria cau",
-    "es": "API de entrenamientos con Django/DRF, PostgreSQL, Redis y Celery: idempotencia, rate limiting y caché"
-  },
-  "workout-lab": {
-    "en": "Visual lab for workout-api: rate limiting, idempotency, caching and retries measured against the real API",
-    "ca": "Laboratori visual de workout-api: limitació de peticions, idempotència, memòria cau i reintents mesurats contra l'API real",
-    "es": "Laboratorio visual de workout-api: rate limiting, idempotencia, caché y reintentos medidos contra la API real"
+    "en": "An API to log workouts, built with Django REST Framework, PostgreSQL, Redis and Celery. It is ready for real traffic: repeated requests never save a workout twice, there are request limits and the slow answers are cached.",
+    "ca": "Una API per registrar entrenaments, feta amb Django REST Framework, PostgreSQL, Redis i Celery. Està preparada per a trànsit real: les peticions repetides mai desen un entrenament dues vegades, hi ha límits de peticions i les respostes lentes es guarden en memòria cau.",
+    "es": "Una API para registrar entrenamientos, hecha con Django REST Framework, PostgreSQL, Redis y Celery. Está preparada para tráfico real: las peticiones repetidas nunca guardan un entreno dos veces, hay límites de peticiones y las respuestas lentas se guardan en caché."
   },
   "workout-web": {
-    "en": "Flutter Web client for workout-api: history, idempotent workout logging and statistics",
-    "ca": "Client Flutter Web de workout-api: historial, registre idempotent d'entrenaments i estadístiques",
-    "es": "Cliente Flutter Web de workout-api: historial, registro idempotente de entrenos y estadísticas"
+    "en": "The web app for workout-api, made with Flutter Web: workout history, a form to log new ones safely even if you press twice, and statistics.",
+    "ca": "L'aplicació web de workout-api, feta amb Flutter Web: historial d'entrenaments, un formulari per registrar-ne de nous sense duplicats encara que premis dues vegades, i estadístiques.",
+    "es": "La aplicación web de workout-api, hecha con Flutter Web: historial de entrenos, un formulario para registrar nuevos sin duplicados aunque pulses dos veces, y estadísticas."
+  },
+  "workout-lab": {
+    "en": "A visual lab that puts workout-api under pressure and shows, live, how its request limits, duplicate protection, cache and retries behave.",
+    "ca": "Un laboratori visual que posa workout-api sota pressió i mostra, en directe, com es comporten els límits de peticions, la protecció contra duplicats, la memòria cau i els reintents.",
+    "es": "Un laboratorio visual que pone workout-api bajo presión y enseña, en directo, cómo se comportan sus límites de peticiones, la protección contra duplicados, la caché y los reintentos."
+  },
+  "ALDEPE-VTT": {
+    "en": "A virtual tabletop for fantasy role-playing campaigns, made with React, TypeScript and Supabase. Character sheets, lore wiki, notes, inventory and a tactical battle map with zoom, grid and tokens, with separate permissions for the game master and the players.",
+    "ca": "Una taula virtual per a campanyes de rol de fantasia, feta amb React, TypeScript i Supabase. Fitxes de personatge, wiki de lore, notes, inventari i un mapa de batalla tàctic amb zoom, quadrícula i fitxes, amb permisos diferents per al màster i els jugadors.",
+    "es": "Una mesa virtual para campañas de rol de fantasía, hecha con React, TypeScript y Supabase. Fichas de personaje, wiki de lore, notas, inventario y un mapa de batalla táctico con zoom, cuadrícula y fichas, con permisos distintos para el máster y los jugadores."
+  },
+  "Archivo-Infernal": {
+    "en": "The archive of a role-playing campaign: a timeline of events, a lore library, notes, character stats and a battlefield, with Supabase for accounts and data. It imports everything the group had written in Notion and spreadsheets.",
+    "ca": "L'arxiu d'una campanya de rol: cronologia d'esdeveniments, biblioteca de lore, notes, estadístiques dels personatges i un camp de batalla, amb Supabase per als comptes i les dades. Importa tot el que el grup tenia escrit a Notion i en fulls de càlcul.",
+    "es": "El archivo de una campaña de rol: cronología de eventos, biblioteca de lore, notas, estadísticas de los personajes y un campo de batalla, con Supabase para las cuentas y los datos. Importa todo lo que el grupo tenía escrito en Notion y en hojas de cálculo."
+  },
+  "P-to-Calendario": {
+    "en": "A calendar for a group of friends to find the day to play: everyone marks when they are free and the app suggests the best sessions. It sends email reminders and Discord messages through Supabase functions.",
+    "ca": "Un calendari perquè un grup d'amics trobi el dia per jugar: cadascú marca quan està lliure i l'aplicació proposa les millors sessions. Envia recordatoris per correu i missatges a Discord amb funcions de Supabase.",
+    "es": "Un calendario para que un grupo de amigos encuentre el día para jugar: cada uno marca cuándo está libre y la aplicación propone las mejores sesiones. Envía recordatorios por correo y mensajes a Discord con funciones de Supabase."
+  },
+  "Aldepe-Cards": {
+    "en": "A collectible card game for friends: open packs with an animated reveal, build a collection and trade cards. Admins create their own cards and packs; it runs on Supabase or in a local demo mode.",
+    "ca": "Un joc de cartes col·leccionables per a amics: obrir sobres amb una animació, fer col·lecció i intercanviar cartes. Els administradors creen les seves pròpies cartes i sobres; funciona amb Supabase o en mode demo local.",
+    "es": "Un juego de cartas coleccionables para amigos: abrir sobres con una animación, hacer colección e intercambiar cartas. Los administradores crean sus propias cartas y sobres; funciona con Supabase o en modo demo local."
+  },
+  "alea-pokemon": {
+    "en": "A technical test: a Spring Boot WebFlux API that reads the public PokéAPI and returns the heaviest, tallest and most experienced Pokémon. It validates its input, explains its errors clearly and has tests that cover over 90% of the code.",
+    "ca": "Una prova tècnica: una API Spring Boot WebFlux que llegeix la PokéAPI pública i retorna els Pokémon més pesats, més alts i amb més experiència. Valida el que rep, explica els errors amb claredat i té tests que cobreixen més del 90% del codi.",
+    "es": "Una prueba técnica: una API Spring Boot WebFlux que lee la PokéAPI pública y devuelve los Pokémon más pesados, más altos y con más experiencia. Valida lo que recibe, explica los errores con claridad y tiene tests que cubren más del 90% del código."
+  },
+  "Habit-Tracker": {
+    "en": "A habit tracker made in the master's System Design course, with NestJS and TypeScript. The code is split into modules (habits and social) with hexagonal architecture and its own tests.",
+    "ca": "Un seguiment d'hàbits fet a l'assignatura de Disseny de Sistemes del màster, amb NestJS i TypeScript. El codi està dividit en mòduls (hàbits i social) amb arquitectura hexagonal i tests propis.",
+    "es": "Un seguimiento de hábitos hecho en la asignatura de Diseño de Sistemas del máster, con NestJS y TypeScript. El código está dividido en módulos (hábitos y social) con arquitectura hexagonal y tests propios."
+  },
+  "car_app": {
+    "en": "A Flutter mobile app with Firebase sign-up, sign-in, email verification and password recovery, and a catalogue of car models.",
+    "ca": "Una aplicació mòbil Flutter amb registre, inici de sessió, verificació del correu i recuperació de contrasenya amb Firebase, i un catàleg de models de cotxe.",
+    "es": "Una app móvil Flutter con registro, inicio de sesión, verificación del correo y recuperación de contraseña con Firebase, y un catálogo de modelos de coche."
+  },
+  "cucumber-lasalle-cantame": {
+    "en": "Behaviour tests with Cucumber and Java for an app where people hear messages from others nearby, written as readable scenarios in Spanish.",
+    "ca": "Tests de comportament amb Cucumber i Java per a una aplicació on la gent sent missatges d'altres persones properes, escrits com a escenaris llegibles en castellà.",
+    "es": "Tests de comportamiento con Cucumber y Java para una app en la que la gente escucha mensajes de otras personas cercanas, escritos como escenarios legibles en castellano."
+  },
+  "Practice_P1": {
+    "en": "A Linux kernel module in C that controls LEDs with buttons on a single-board computer, using hardware interrupts, plus the shell scripts it runs.",
+    "ca": "Un mòdul del nucli de Linux en C que controla LEDs amb botons en una placa, amb interrupcions de maquinari, i els scripts de shell que executa.",
+    "es": "Un módulo del núcleo de Linux en C que controla LEDs con botones en una placa, con interrupciones de hardware, y los scripts de shell que ejecuta."
+  },
+  "Modelos_de_Desarrollo_Software": {
+    "en": "A small Spring Boot service with a full delivery pipeline: GitHub Actions builds and tests it, tags a new version and publishes it as a Docker image, with the Kubernetes deployment ready.",
+    "ca": "Un petit servei Spring Boot amb tot el circuit de lliurament: GitHub Actions el compila i el prova, li posa una versió nova i el publica com a imatge Docker, amb el desplegament a Kubernetes preparat.",
+    "es": "Un pequeño servicio Spring Boot con todo el circuito de entrega: GitHub Actions lo compila y lo prueba, le pone una versión nueva y lo publica como imagen Docker, con el despliegue en Kubernetes preparado."
   }
 }

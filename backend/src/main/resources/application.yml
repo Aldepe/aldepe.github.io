@@ -21,11 +21,22 @@ portfolio:
     snapshot-file: file:../site-data/github-snapshot.json
     descriptions-file: file:../data/repositories.json
     token: ${GITHUB_TOKEN:}
+    # In this order on the site. Empty repositories and untouched templates are left out (ADR-0019).
     featured:
       - aldepe.github.io
       - workout-api
-      - workout-lab
       - workout-web
+      - workout-lab
+      - ALDEPE-VTT
+      - Archivo-Infernal
+      - P-to-Calendario
+      - Aldepe-Cards
+      - alea-pokemon
+      - Habit-Tracker
+      - car_app
+      - cucumber-lasalle-cantame
+      - Practice_P1
+      - Modelos_de_Desarrollo_Software
 
 resilience4j:
   circuitbreaker:
