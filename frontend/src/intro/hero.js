@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { sphere, ellipsoid, roundCone, roundBox, torus, smin, smax, noise, meshSdf } from './sdf.js';
+import { sphere, ellipsoid, roundCone, roundBox, torus, smin, smax, noise, meshSdf, useBaked } from './sdf.js';
+import { loadBaked } from './baked.js';
 import { inkMesh, KIND } from './ink.js';
 import { buildArms, poseArm, restTargets } from './rig.js';
 
@@ -328,6 +329,17 @@ function eyes(photo) {
 }
 
 /** Builds the whole character. Takes a few seconds: every surface is sculpted. */
+/**
+ * Builds the character from the meshes made at build time, which is much faster
+ * than sculpting. light picks the version with less detail, for phones.
+ */
+export async function loadHero(photo, light = false) {
+  useBaked(await loadBaked(`./intro/${light ? 'hero-lite' : 'hero'}.bin`));
+  const hero = createHero(photo);
+  useBaked(null);
+  return hero;
+}
+
 /** photo is optional: the face photo from loadFacePhoto. */
 export function createHero(photo) {
   const root = new THREE.Group();
