@@ -6,7 +6,7 @@ import { t as tr } from './i18n.js';
 import { FONT, PALETTE } from './theme.js';
 
 // The desktop icons. The id is also the route (#/about) and names the label in i18n.js.
-export const ICONS = ['about', 'cv', 'projects', 'tech', 'posts', 'contact'];
+export const ICONS = ['about', 'cv', 'projects', 'tech', 'posts', 'recs', 'looking', 'contact'];
 
 const CODE = [
   'C:\\> mvnw spring-boot:run',
@@ -24,7 +24,9 @@ const P = PALETTE;
 
 /** Positions in CSS pixels for a page of this size. */
 export function layout(w, h) {
-  const icons = ICONS.map((id, i) => ({ id, name: tr(`sec.${id}`), x: 14, y: 14 + i * 88, w: 76, h: 70 }));
+  // One column, or more when the screen is too short for all of them.
+  const rows = Math.max(1, Math.floor((h - 54) / 88));
+  const icons = ICONS.map((id, i) => ({ id, name: tr(`sec.${id}`), x: 14 + Math.floor(i / rows) * 100, y: 14 + (i % rows) * 88, w: 76, h: 70 }));
   const winW = Math.min(560, w * 0.52);
   const winH = Math.min(300, h * 0.46);
   return {
@@ -207,6 +209,36 @@ function icon(ctx, id, x, y, s) {
       ctx.arc(s * px, s * 0.42, s * 0.06, 0, Math.PI * 2);
       ctx.fill();
     });
+  } else if (id === 'looking') {
+    // A magnifying glass.
+    ctx.lineWidth = s * 0.12;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = P.deep;
+    ctx.beginPath();
+    ctx.moveTo(s * 0.62, s * 0.62);
+    ctx.lineTo(s * 0.9, s * 0.9);
+    ctx.stroke();
+    gloss(ctx, s * 0.06, s * 0.06, s * 0.64, s * 0.64, s * 0.32, '#ffffff', P.sky);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  } else if (id === 'recs') {
+    // A green star.
+    ctx.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const r = k % 2 ? s * 0.2 : s * 0.47;
+      const a = -Math.PI / 2 + (k * Math.PI) / 5;
+      ctx.lineTo(s / 2 + Math.cos(a) * r, s * 0.53 + Math.sin(a) * r);
+    }
+    ctx.closePath();
+    const g = ctx.createLinearGradient(0, 0, 0, s);
+    g.addColorStop(0, '#d6f9c2');
+    g.addColorStop(1, P.green);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   } else page(P.blue);
   ctx.restore();
 }

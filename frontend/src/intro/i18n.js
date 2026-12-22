@@ -117,6 +117,12 @@ const TEXTS = {
     'bar.contact': 'Contact me',
     'bar.lang': 'Language',
     'bar.sections': 'Sections',
+    'sec.looking': 'Looking for',
+    'sec.recs': 'Recommendations',
+    'looking.roles': 'Role',
+    'looking.modes': 'How',
+    'looking.places': 'Where',
+    'about.more': 'See my CV',
   },
   ca: {
     'start.hint': 'Prem Enter o toca la pantalla',
@@ -200,6 +206,12 @@ const TEXTS = {
     'bar.contact': 'Contacta\'m',
     'bar.lang': 'Idioma',
     'bar.sections': 'Seccions',
+    'sec.looking': 'Què busco',
+    'sec.recs': 'Recomanacions',
+    'looking.roles': 'Lloc',
+    'looking.modes': 'Modalitat',
+    'looking.places': 'On',
+    'about.more': 'Veure el meu CV',
   },
   es: {
     'start.hint': 'Pulsa Enter o toca la pantalla',
@@ -283,6 +295,12 @@ const TEXTS = {
     'bar.contact': 'Contactar',
     'bar.lang': 'Idioma',
     'bar.sections': 'Secciones',
+    'sec.looking': 'Qué busco',
+    'sec.recs': 'Recomendaciones',
+    'looking.roles': 'Puesto',
+    'looking.modes': 'Modalidad',
+    'looking.places': 'Dónde',
+    'about.more': 'Ver mi CV',
   },
 };
 

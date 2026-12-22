@@ -4,8 +4,8 @@ import photoUrl from '../intro/assets/photo.webp';
 import { LANGS, lang, setLang, t as tr } from '../intro/i18n.js';
 import { escape } from '../ui/html.js';
 import { openWindow } from './windows.js';
+import { ICONS as SECTIONS } from '../intro/desktop.js';
 
-const SECTIONS = ['about', 'cv', 'projects', 'tech', 'posts', 'contact'];
 const langButtons = () => LANGS.map((code) => `
   <button type="button" class="lang${code === lang ? ' on' : ''}" data-lang="${code}" aria-pressed="${code === lang}">${code.toUpperCase()}</button>`).join('');
 

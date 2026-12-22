@@ -31,8 +31,8 @@ has expired, the site keeps the last posts it downloaded. The Shares.csv import 
 
 The first one is a signed letter from Salvador Cobrero Jiménez, Delivery Manager Spain at BABEL. The
 window shows two or three sentences with his name, role and company, and a button to read the full
-letter. The letter carries his phone, email and ID in the digital signature, so the PDF is published
-only after he has agreed to it.
+letter. He agreed to the letter being published. His ID, phone and email are blurred: the published PDF
+is a picture of the page, with no text or signature data left inside.
 
 ## About me
 

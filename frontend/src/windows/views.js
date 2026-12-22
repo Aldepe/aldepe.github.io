@@ -1,5 +1,6 @@
 // What each window shows. The key is also the route (#/about) and names the title in i18n.js.
-import photoUrl from '../intro/assets/photo.webp';
+import aboutPhoto from './assets/about.webp';
+import { content, RECOMMENDATIONS } from './content.js';
 import { load } from '../api.js';
 import { lang, t as tr } from '../intro/i18n.js';
 import { escape } from '../ui/html.js';
@@ -20,17 +21,47 @@ const glyph = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SHAPES[na
 async function renderAbout(body) {
   const { basics, languages } = await load(`resume.${lang}`);
   body.innerHTML = `
-    <div class="about-head" ${rise(0)}>
-      <img class="about-photo" src="${photoUrl}" alt="">
-      <div>
-        <h3>${escape(basics.name)}</h3>
-        <p class="about-role">${escape(basics.headline)}</p>
-        <p class="about-city">${escape(basics.city)}</p>
-      </div>
+    <figure class="about-photo" ${rise(0)}><img src="${aboutPhoto}" alt=""></figure>
+    <div class="about-head" ${rise(1)}>
+      <h3>${escape(basics.name)}</h3>
+      <p class="about-role">${escape(basics.headline)}</p>
+      <p class="about-city">${escape(basics.city)}</p>
     </div>
-    <p class="about-summary" ${rise(1)}>${escape(basics.summary)}</p>
-    <h4 ${rise(2)}>${escape(tr('win.languages'))}</h4>
-    <p ${rise(2)}>${languages.map((l) => `<span class="chip">${escape(l.language)} · ${escape(l.fluency)}</span>`).join(' ')}</p>`;
+    ${content.about.map((text, i) => `<p class="about-text" ${rise(i + 2)}>${escape(text)}</p>`).join('')}
+    <p ${rise(content.about.length + 2)}>${languages.map((l) => `<span class="chip">${escape(l.language)} · ${escape(l.fluency)}</span>`).join(' ')}</p>
+    <p class="about-links" ${rise(content.about.length + 3)}>
+      <a class="aero" href="#/cv">${escape(tr('about.more'))}</a>
+      <a class="aero sun" href="#/contact">${escape(tr('bar.contact'))}</a>
+    </p>`;
+}
+
+/** What I'm looking for: role, how, where, and when I can start (ADR-0018). */
+async function renderLooking(body) {
+  const { lead, available, roles, modes, places } = content.looking;
+  const group = (i, key, items) => `
+    <section class="looking-group" ${rise(i)}><h4>${escape(tr(key))}</h4>
+      <p>${items.map((x) => `<span class="chip">${escape(x)}</span>`).join('')}</p></section>`;
+  body.innerHTML = `
+    <p class="looking-now" ${rise(0)}><span class="looking-dot"></span>${escape(available)}</p>
+    <p class="contact-lead" ${rise(1)}>${escape(lead)}</p>
+    ${group(2, 'looking.roles', roles)}
+    ${group(3, 'looking.modes', modes)}
+    ${group(4, 'looking.places', places)}
+    <p ${rise(5)}><a class="aero sun looking-go" href="#/contact">${escape(tr('bar.contact'))}</a></p>`;
+}
+
+/** What others say, with a link to the full letter. */
+async function renderRecs(body) {
+  body.innerHTML = RECOMMENDATIONS.map((r, i) => `
+    <article class="rec" ${rise(i)}>
+      ${r.quotes[lang].map((q, n) => `<blockquote class="rise" style="--i:${i + n + 1}">${escape(q)}</blockquote>`).join('')}
+      <footer>
+        <span class="contact-orb">${glyph('person')}</span>
+        <span class="contact-text"><b>${escape(r.name)}</b><span>${escape(r.role[lang])} · ${escape(r.company)}</span></span>
+        <a class="aero" href="${escape(r.letter)}" target="_blank" rel="noopener">${escape(content.recs.letter)}</a>
+      </footer>
+      ${content.recs.note ? `<p class="muted">${escape(content.recs.note)}</p>` : ''}
+    </article>`).join('');
 }
 
 async function renderContact(body) {
@@ -125,7 +156,9 @@ async function renderTech(body) {
 }
 
 export const VIEWS = {
-  about: { render: renderAbout },
+  about: { render: renderAbout, width: 660 },
+  looking: { render: renderLooking, width: 560, height: 470 },
+  recs: { render: renderRecs, width: 620, height: 520 },
   cv: { render: renderCv, width: 780 },
   tech: { render: renderTech, width: 700 },
   contact: { render: renderContact, width: 560, height: 480 },
