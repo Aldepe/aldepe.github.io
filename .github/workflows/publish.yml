@@ -21,6 +21,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      linkedin: ${{ steps.linkedin.outcome }}
+    env:
+      # The posts live next to the GitHub copy, so the cache keeps the last good ones too.
+      PORTFOLIO_POSTS_PUBLISHEDFILE: file:../site-data/linkedin-posts.json
     steps:
       - uses: actions/checkout@v7
 
@@ -42,6 +47,27 @@ jobs:
         working-directory: backend
         # Tests already run in the CI workflow.
         run: ./mvnw -B -DskipTests package
+
+      # LinkedIn posts through the official API (ADR-0018). Without the secret, or if LinkedIn
+      # fails, the site keeps the last posts it downloaded.
+      - name: Download LinkedIn posts
+        id: linkedin
+        working-directory: backend
+        continue-on-error: true
+        env:
+          LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
+          TOKEN_EXPIRES: ${{ vars.LINKEDIN_TOKEN_EXPIRES }}
+        run: |
+          mkdir -p ../site-data
+          [ -f ../site-data/linkedin-posts.json ] || cp ../data/linkedin-posts.json ../site-data/
+          if [ -z "$LINKEDIN_TOKEN" ]; then
+            echo "No LINKEDIN_TOKEN secret yet, keeping the last posts."
+            exit 0
+          fi
+          if [ -n "$TOKEN_EXPIRES" ] && [ "$(date -d "$TOKEN_EXPIRES - 7 days" +%s)" -lt "$(date +%s)" ]; then
+            echo "::warning::The LinkedIn token expires on $TOKEN_EXPIRES. Renew it: docs/linkedin-token.md"
+          fi
+          java -jar target/portfolio-*.jar --spring.profiles.active=import
 
       - name: Export API to static files
         working-directory: backend
@@ -79,3 +105,14 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # The site is already published with the last posts. This only marks the run as failed,
+  # so GitHub sends an email when the LinkedIn token has expired.
+  linkedin-token:
+    needs: [build, deploy]
+    if: needs.build.outputs.linkedin == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::The LinkedIn posts could not be downloaded. The token has probably expired: docs/linkedin-token.md"
+          exit 1

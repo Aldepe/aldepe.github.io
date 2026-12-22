@@ -37,3 +37,13 @@ is a picture of the page, with no text or signature data left inside.
 ## About me
 
 The photo is the one on a mountain path, not the CV photo.
+
+## How the posts job works (added later)
+
+- The publish workflow downloads the posts before exporting the site. The posts file sits next to
+  the GitHub copy in the cache, so a failed download keeps the last good posts.
+- The API rows have the same columns as Shares.csv, so both sources share the code that reads them.
+  Without a token the import still reads Shares.csv.
+- The warning before expiry needs the expiry day in a repository variable, because the token
+  itself does not say it. After expiry a separate job fails, which makes GitHub send an email.
+- Renewing the token: [docs/linkedin-token.md](../linkedin-token.md).
