@@ -6,8 +6,6 @@ import { createDesk, DESK_TOP } from './desk.js';
 import { createDragon } from './dragon.js';
 import { drawSequence, GLITCH_END, TUNNEL_END, BOOT_END, POWER_END } from './transition.js';
 import { toggleSound, play } from './audio.js';
-import { unlock } from './achievements.js';
-import { openSheet, sheetOpen, closeSheet } from './sheet.js';
 import { say, placeBubble, hideBubble, shout, confetti } from './fx.js';
 import { createRoom, SCREEN, periodOf, lookOf } from './room.js';
 import { poseArm, restTargets } from './rig.js';
@@ -233,8 +231,6 @@ function beginZoom() {
   burst();
   start.classList.add('pressed');
   play('coin');
-  unlock('start');
-  closeSheet();
   state = 'zoom';
   seqStart = now() + 1.1;
   resetProps();
@@ -247,7 +243,7 @@ let pressed = [];
 let word = '';
 let strayKeys = 0;
 const WORDS = [
-  [['sudo'], () => { say(tr('sudo')); unlock('sudo'); }],
+  [['sudo'], () => { say(tr('sudo')); }],
   [tr('words.coffee'), () => tryAct('coffee')],
   [['bug', 'dragon'], () => tryAct('dragon')],
   [['d20', 'dado'], () => tryAct('dice')],
@@ -256,12 +252,7 @@ const WORDS = [
 window.addEventListener('keydown', (e) => {
   if (root.hidden) return;
   if (state === 'done') return skipSequence();
-  if (sheetOpen()) {
-    if (e.key === 'Escape') closeSheet();
-    return;
-  }
   if (e.key === 'Escape') {
-    unlock('hurry');
     return showPage(true);
   }
   if (e.key === 'Enter' || e.key === ' ') {
@@ -296,7 +287,6 @@ function tryAct(name) {
 }
 
 function konami() {
-  unlock('konami');
   play('crit');
   shout(tr('shout.lives'), 'crit');
   confetti(220);
@@ -308,7 +298,6 @@ let stormAt = -10;
 function storm() {
   stormAt = clock.elapsedTime;
   play('thunder');
-  unlock('storm');
   const flash = document.createElement('div');
   flash.className = 'flash';
   document.body.append(flash);
@@ -329,7 +318,6 @@ function hearts(x, y) {
 
 // Things on the desk react to clicks; anywhere else starts.
 const raycaster = new THREE.Raycaster();
-let dieClicks = 0;
 function pick(e) {
   raycaster.setFromCamera(new THREE.Vector2((e.clientX / width) * 2 - 1, -(e.clientY / height) * 2 + 1), camera);
   const targets = [
@@ -360,31 +348,24 @@ stage.addEventListener('pointerdown', (e) => {
   if (hero && state === 'idle') {
     const name = pick(e);
     if (name === 'die') {
-      if (++dieClicks === 5) unlock('dice');
       return tryAct('dice');
     }
     if (name === 'mug') {
-      unlock('coffee');
       return tryAct('coffee');
     }
     if (name === 'dragon') {
-      unlock('dragon');
       play('sneeze');
       hearts(e.clientX, e.clientY);
       return say(tr('dragon.pet'));
     }
     if (name === 'window') return storm();
-    if (name === 'hero') {
-      unlock('sheet');
-      return openSheet();
-    }
+    if (name === 'hero') return tryAct('hello');
   }
   beginZoom();
 });
 start.addEventListener('pointerdown', beginZoom);
 cvButton.addEventListener('click', () => {
   if (state === 'done') return skipSequence();
-  unlock('hurry');
   showPage(true);
 });
 const soundButton = document.getElementById('sound');
@@ -392,7 +373,6 @@ soundButton.addEventListener('click', () => {
   const on = toggleSound();
   soundButton.textContent = tr(on ? 'sound.on' : 'sound.off');
   soundButton.classList.toggle('on', on);
-  if (on) unlock('sound');
 });
 page.addEventListener('pointerdown', skipSequence);
 links.forEach((link, i) => {
@@ -519,13 +499,11 @@ function prepareDice() {
 function revealRoll() {
   if (roll === 20) {
     play('crit');
-    unlock('crit');
     shout(tr('shout.crit'), 'crit');
     confetti();
     say(tr('roll.crit'), 3200);
   } else if (roll === 1) {
     play('fail');
-    unlock('fail');
     shout(tr('shout.fail'), 'fail');
     say(tr('roll.fail'), 2600);
   } else if (roll >= 14) say(tr('roll.high', { n: roll }));
@@ -705,8 +683,7 @@ function runScenes(time, delta) {
     const t = (time - act.at) / duration;
     if (t >= 1) {
       if (!act.byVisitor) seenAlone.add(act.name);
-      if (seenAlone.size === ORDER.length) unlock('patient');
-      resetProps();
+        resetProps();
       nextAct = time + 4 + Math.random() * 3;
       nextQuote = Math.max(nextQuote, time + 2);
     } else {
@@ -805,7 +782,6 @@ loadFacePhoto()
   start.classList.add('on');
   clock.start();
   renderer.setAnimationLoop(frame);
-  if (hour < 6) unlock('night');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) showPage(true);
   })
   .catch(() => {
@@ -833,7 +809,6 @@ if (import.meta.env.DEV && params.has('debug')) {
 export function hideIntro() {
   root.hidden = true;
   document.body.classList.remove('intro-on');
-  closeSheet();
   hideBubble();
 }
 

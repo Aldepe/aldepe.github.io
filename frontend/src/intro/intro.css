@@ -60,32 +60,6 @@ body.intro-on #app, body.intro-on .backdrop, body.intro-on .crt, body.intro-on .
 #sound.on { background: #22a35a; box-shadow: 0 4px 0 #0d5a2f; }
 .flash { position: fixed; inset: 0; background: #e8f0ff; z-index: 7; pointer-events: none; }
 .heart { position: fixed; z-index: 9; color: #ff4f8a; font-size: 22px; pointer-events: none; text-shadow: 0 2px 0 #7a1036; }
-.trophy { position: fixed; left: 18px; top: 56px; z-index: 30; display: flex; gap: 12px; align-items: center; min-width: 280px; padding: 10px 16px 10px 10px; background: linear-gradient(#2b2f3a, #14161c); color: #fff; border: 2px solid #ffd54a; border-radius: 40px; box-shadow: 0 0 0 3px #000, 0 0 24px rgba(255,213,74,.5); font-family: 'Trebuchet MS', sans-serif; pointer-events: none; }
-.trophy .cup { width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6b0, #ffc400 45%, #b37400); box-shadow: inset 0 -3px 0 rgba(0,0,0,.3); position: relative; }
-.trophy .cup::after { content: '★'; position: absolute; inset: 0; display: grid; place-items: center; color: #7a4a00; font-size: 22px; }
-.trophy small { display: block; font: 8px 'Press Start 2P', monospace; color: #ffd54a; margin-bottom: 4px; }
-.trophy strong { display: block; font-size: 16px; }
-.trophy span { font-size: 12px; color: #cfd6ff; }
-.sheet-back { position: fixed; inset: 0; z-index: 28; background: rgba(5,8,20,.72); display: grid; place-items: center; padding: 16px; overflow: auto; }
-.sheet { position: relative; width: min(860px, 100%); background: #f6ecd2; color: #2b1d10; border: 4px solid #2b1d10; border-radius: 10px; box-shadow: 8px 8px 0 #000, inset 0 0 60px rgba(120,80,20,.25); padding: 22px 26px; font-family: Georgia, serif; }
-.sheet .close { position: absolute; top: 8px; right: 12px; border: 0; background: none; font-size: 30px; cursor: pointer; color: #2b1d10; }
-.sheet .kicker { font: 10px 'Press Start 2P', monospace; color: #8c2a2a; margin: 0; }
-.sheet h2 { margin: 6px 0; font-size: 30px; }
-.sheet header p { margin: 0 0 14px; }
-.sheet .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 16px; }
-.sheet .stat { display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto auto; column-gap: 8px; align-items: center; background: #fffaf0; border: 2px solid #2b1d10; border-radius: 8px; padding: 6px 10px; }
-.sheet .stat .v { font: bold 22px Georgia, serif; }
-.sheet .stat .bar { height: 10px; background: #e3d5b4; border-radius: 5px; overflow: hidden; }
-.sheet .stat .bar i { display: block; height: 100%; width: var(--w); background: linear-gradient(90deg, #5b2c8f, #ff4fd8); animation: grow 0.9s ease-out; }
-.sheet .stat .n { grid-column: 1 / -1; font-weight: bold; margin-top: 4px; }
-.sheet .stat .n em { font-weight: normal; }
-.sheet .stat small { grid-column: 1 / -1; color: #6b5a44; }
 @keyframes grow { from { width: 0; } }
-.sheet .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.sheet h3 { font: 11px 'Press Start 2P', monospace; color: #24467a; margin: 6px 0 8px; }
-.sheet ul { margin: 0 0 10px; padding-left: 18px; }
-.sheet li { margin-bottom: 4px; }
-.sheet em { color: #6b5a44; font-size: 13px; }
-#intro p, .sheet p, .sheet h2, .sheet h3 { margin: 0; }
-.sheet header { margin-bottom: 10px; }
+#intro p { margin: 0; }
 #intro.done #cv { display: none; }
