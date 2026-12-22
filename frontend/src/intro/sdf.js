@@ -112,12 +112,43 @@ export function noise(x, y, z) {
 const CORNERS = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]];
 const EDGES = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
 
+// Sculpting is slow, so the site does it once at build time (scripts/bake-hero.js).
+// The pieces are saved in the order they are made, and the page hands them back
+// in the same order instead of sculpting again.
+let saved = null;
+let ready = null;
+let detail = 1;
+
+/** Starts keeping every mesh that is made. k makes the cells bigger (less detail). */
+export function startSaving(k = 1) {
+  saved = [];
+  detail = k;
+  return saved;
+}
+
+export function stopSaving() {
+  saved = null;
+  detail = 1;
+}
+
+/** Meshes made at build time, used instead of sculpting. */
+export function useBaked(list) {
+  ready = list;
+}
+
 /**
  * Builds a smooth mesh of the surface where sdf is zero, inside the box min..max.
  * colorFn gives the colour of each point. scene, if given, darkens the vertices
  * that sit in folds and corners (ambient occlusion).
  */
 export function meshSdf(sdf, min, max, cell, colorFn, scene) {
+  if (ready?.length) return ready.shift();
+  const g = sculpt(sdf, min, max, cell * detail, colorFn, scene);
+  saved?.push(g);
+  return g;
+}
+
+function sculpt(sdf, min, max, cell, colorFn, scene) {
   const nx = Math.ceil((max[0] - min[0]) / cell) + 1;
   const ny = Math.ceil((max[1] - min[1]) / cell) + 1;
   const nz = Math.ceil((max[2] - min[2]) / cell) + 1;

@@ -15,6 +15,8 @@ hs_err_pid*
 # Frontend
 node_modules/
 dist/
+# Character meshes made at build time by frontend/scripts/bake-hero.js
+frontend/public/intro/
 
 # Generated site data
 site-data/

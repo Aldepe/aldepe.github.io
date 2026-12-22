@@ -40,10 +40,6 @@ export function loadFacePhoto() {
 
       // Which pixels to keep: skin inside the face, plus the eyes themselves.
       const mask = new Float32Array(W * H);
-      let sr = 0;
-      let sg = 0;
-      let sb = 0;
-      let n = 0;
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
           const i = (y * W + x) * 4;
@@ -52,12 +48,6 @@ export function loadFacePhoto() {
           const eye = EYES.some(([ex, ey]) => Math.hypot((x - ex * k) / 30, (y - ey * k) / 15) < 1);
           const skin = isSkin(px[i], px[i + 1], px[i + 2]);
           mask[y * W + x] = (eye ? 1 : skin ? 1 : 0) * face;
-          if (skin && !eye && face > 0.9) {
-            sr += px[i];
-            sg += px[i + 1];
-            sb += px[i + 2];
-            n++;
-          }
         }
       }
       // Soft edges, so the photo fades into the painted skin.
@@ -76,9 +66,7 @@ export function loadFacePhoto() {
       const texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = 8;
-      // Average skin colour of the photo, for the parts the photo does not cover.
-      const skin = new THREE.Color().setRGB(sr / n / 255, sg / n / 255, sb / n / 255, THREE.SRGBColorSpace);
-      resolve({ texture, xform: PHOTO_XFORM, skin });
+      resolve({ texture, xform: PHOTO_XFORM });
     };
     img.src = photoUrl;
   });

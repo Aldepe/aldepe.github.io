@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "bake": "node scripts/bake-hero.js",
+    "predev": "npm run bake",
     "dev": "vite",
+    "prebuild": "npm run bake",
     "build": "vite build",
     "preview": "vite preview"
   },

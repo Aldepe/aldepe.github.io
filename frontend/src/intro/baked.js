@@ -1,0 +1,101 @@
+import * as THREE from 'three';
+
+// The file with the meshes made at build time. Each mesh keeps its points,
+// normals, colours, shadows in folds (ao) and triangles. Numbers are stored
+// small (16 and 8 bits) and the whole file is gzipped.
+//
+// Layout: 4 bytes with the length of a JSON header, the header, then the data.
+
+const PARTS = [
+  ['position', Int16Array, 3],
+  ['normal', Int8Array, 3],
+  ['color', Uint8Array, 3],
+  ['ao', Uint8Array, 1],
+];
+
+const pad4 = (n) => (n + 3) & ~3;
+
+/** Turns a list of geometries into bytes. Runs at build time. */
+export function packMeshes(geometries) {
+  const chunks = [];
+  const header = [];
+  let offset = 0;
+  const add = (array) => {
+    const bytes = new Uint8Array(array.buffer, array.byteOffset, array.byteLength);
+    chunks.push({ bytes, offset });
+    const at = offset;
+    offset = pad4(offset + bytes.length);
+    return at;
+  };
+  for (const g of geometries) {
+    const pos = g.attributes.position.array;
+    g.computeBoundingBox();
+    const { min, max } = g.boundingBox;
+    const size = max.clone().sub(min).max(new THREE.Vector3(1e-6, 1e-6, 1e-6));
+    const n = pos.length / 3;
+    const position = new Int16Array(n * 3);
+    for (let i = 0; i < n * 3; i++) {
+      const axis = i % 3;
+      position[i] = Math.round(((pos[i] - min.getComponent(axis)) / size.getComponent(axis)) * 65535 - 32768);
+    }
+    const normal = Int8Array.from(g.attributes.normal.array, (v) => Math.round(v * 127));
+    const color = Uint8Array.from(g.attributes.color.array, (v) => Math.round(Math.min(1, Math.max(0, v)) * 255));
+    const ao = Uint8Array.from(g.attributes.ao.array, (v) => Math.round(Math.min(1, Math.max(0, v)) * 255));
+    // Triangles are stored as the difference from the previous index: small numbers pack well.
+    const index = g.index.array;
+    const delta = new Int32Array(index.length);
+    for (let i = 0; i < index.length; i++) delta[i] = index[i] - (i ? index[i - 1] : 0);
+    header.push({
+      count: n,
+      triangles: index.length,
+      min: min.toArray(),
+      size: size.toArray(),
+      at: [add(position), add(normal), add(color), add(ao), add(delta)],
+    });
+  }
+  const json = new TextEncoder().encode(JSON.stringify(header));
+  const start = pad4(4 + json.length);
+  const file = new Uint8Array(start + offset);
+  new DataView(file.buffer).setUint32(0, json.length, true);
+  file.set(json, 4);
+  for (const { bytes, offset: at } of chunks) file.set(bytes, start + at);
+  return file;
+}
+
+/** Turns the bytes back into geometries. Runs in the browser. */
+export function unpackMeshes(buffer) {
+  const view = new DataView(buffer);
+  const length = view.getUint32(0, true);
+  const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, length)));
+  const start = pad4(4 + length);
+  return header.map((mesh) => {
+    const g = new THREE.BufferGeometry();
+    const n = mesh.count;
+    PARTS.forEach(([name, Type, size], k) => {
+      const raw = new Type(buffer, start + mesh.at[k], n * size);
+      const values = new Float32Array(n * size);
+      for (let i = 0; i < raw.length; i++) {
+        if (name === 'position') {
+          const axis = i % 3;
+          values[i] = mesh.min[axis] + ((raw[i] + 32768) / 65535) * mesh.size[axis];
+        } else if (name === 'normal') values[i] = raw[i] / 127;
+        else values[i] = raw[i] / 255;
+      }
+      g.setAttribute(name, new THREE.BufferAttribute(values, size));
+    });
+    const delta = new Int32Array(buffer, start + mesh.at[4], mesh.triangles);
+    const index = new Uint32Array(mesh.triangles);
+    let last = 0;
+    for (let i = 0; i < delta.length; i++) index[i] = last = last + delta[i];
+    g.setIndex(new THREE.BufferAttribute(index, 1));
+    return g;
+  });
+}
+
+/** Downloads and opens a baked file. */
+export async function loadBaked(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+  return unpackMeshes(await new Response(stream).arrayBuffer());
+}

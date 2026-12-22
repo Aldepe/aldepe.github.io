@@ -14,8 +14,9 @@ const S = 1.12;
 
 const C = (hex) => new THREE.Color(hex);
 export const COLORS = {
-  skin: C(0xd9a58b),
-  blush: C(0xd88c7c),
+  // Average skin tone of the photo, so the painted skin meets it without a seam.
+  skin: C(0xa57866),
+  blush: C(0xa57866).lerp(C(0xd06a60), 0.2),
   lips: C(0xb07a70),
   skinShade: C(0xc4917c),
   hair: C(0x171315),
@@ -329,10 +330,6 @@ function eyes(photo) {
 /** Builds the whole character. Takes a few seconds: every surface is sculpted. */
 /** photo is optional: the face photo from loadFacePhoto. */
 export function createHero(photo) {
-  if (photo) {
-    COLORS.skin.copy(photo.skin);
-    COLORS.blush.copy(photo.skin).lerp(new THREE.Color(0xd06a60), 0.2);
-  }
   const root = new THREE.Group();
   const head = new THREE.Group();
   head.position.copy(HEAD_CENTER);
@@ -379,13 +376,18 @@ export function createHero(photo) {
     tip.position.set(s * 0.03, 0.28, 0.116);
     torso.add(tip);
   }
+  // The logo is drawn on a canvas, which only exists in the browser.
+  if (typeof document !== 'undefined') addLogo(torso);
+
+  return { root, head, torso, eyes: e.list, arms: armRig, glasses: head.children.find((c) => c.userData.isGlasses) };
+}
+
+function addLogo(torso) {
   const logo = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.025), new THREE.MeshBasicMaterial({ map: logoTexture(), transparent: true }));
   logo.position.set(0.085, 0.31, 0.095);
   logo.rotation.y = 0.45;
   logo.userData.noOutline = true;
   torso.add(logo);
-
-  return { root, head, torso, eyes: e.list, arms: armRig, glasses: head.children.find((c) => c.userData.isGlasses) };
 }
 
 function logoTexture() {
