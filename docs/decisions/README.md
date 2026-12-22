@@ -20,3 +20,4 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0014](0014-3d-intro-and-desktop-site.md) | 3D intro as the home page and a desktop look for the sections |
 | [0015](0015-frutiger-aero-visual-style.md) | One visual style for the whole site, in the Frutiger Aero manner |
 | [0016](0016-sections-as-floating-windows.md) | The sections open as floating windows on the desktop |
+| [0017](0017-sections-that-sell-the-developer.md) | New set of sections, named plainly |
