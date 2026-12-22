@@ -5,13 +5,13 @@ import { loadFacePhoto } from './facephoto.js';
 import { createDesk, DESK_TOP } from './desk.js';
 import { createDragon } from './dragon.js';
 import { drawSequence, GLITCH_END, TUNNEL_END, BOOT_END, POWER_END } from './transition.js';
-import { toggleSound, play } from './audio.js';
+import { toggleSound, play, armSound, sound } from './audio.js';
 import { say, placeBubble, hideBubble, shout, confetti } from './fx.js';
 import { createRoom, SCREEN, periodOf, lookOf } from './room.js';
 import { poseArm, restTargets } from './rig.js';
 import { style, addOutlines } from './ink.js';
 import { drawDesktop, createDesktopState, layout, CODE_LENGTH, ICONS } from './desktop.js';
-import { t as tr, lang } from './i18n.js';
+import { t as tr, lang, GREETINGS } from './i18n.js';
 import { PALETTE } from './theme.js';
 import './intro.css';
 
@@ -31,7 +31,7 @@ root.innerHTML = `
     <div class="note"><p class="hint">${tr('start.hint')}</p><p class="tip">${tr('start.tip')}</p></div>
   </div>
   <button id="cv" class="aero" type="button">${tr('cv')}</button>
-  <button id="sound" class="aero" type="button">${tr('sound.off')}</button>
+  <button id="sound" class="aero${sound.on ? ' green' : ''}" type="button">${tr(sound.on ? 'sound.on' : 'sound.off')}</button>
   <nav id="menu" aria-label="AldepeOS">
     <canvas id="desktop" aria-hidden="true"></canvas>
     ${ROUTES.map((route, i) => `<a href="#/${route}">${ICONS[i]}</a>`).join('')}
@@ -231,7 +231,7 @@ function beginZoom() {
   if (state !== 'idle' || !hero) return;
   burst();
   start.classList.add('pressed');
-  play('coin');
+  play('chime');
   state = 'zoom';
   seqStart = now() + 1.1;
   resetProps();
@@ -369,6 +369,7 @@ cvButton.addEventListener('click', () => {
   if (state === 'done') return skipSequence();
   showPage(true);
 });
+armSound();
 const soundButton = document.getElementById('sound');
 soundButton.addEventListener('click', () => {
   const on = toggleSound();
@@ -502,14 +503,10 @@ function revealRoll() {
     play('crit');
     shout(tr('shout.crit'), 'crit');
     confetti();
-    say(tr('roll.crit'), 3200);
   } else if (roll === 1) {
     play('fail');
     shout(tr('shout.fail'), 'fail');
-    say(tr('roll.fail'), 2600);
-  } else if (roll >= 14) say(tr('roll.high', { n: roll }));
-  else if (roll >= 8) say(tr('roll.mid', { n: roll }));
-  else say(tr('roll.low', { n: roll }));
+  }
 }
 
 const MUG_HOME = new V(0.32, DESK_TOP, 0.42);
@@ -591,10 +588,6 @@ function coffee(t) {
     coffee.sipped = true;
     play('sip');
   }
-  if (t > 0.62 && !coffee.said) {
-    coffee.said = true;
-    say(tr('coffee')[Math.floor(Math.random() * 3)]);
-  }
 }
 
 // Bug, the dragon, crosses the keyboard, stops, sneezes and goes away.
@@ -648,17 +641,19 @@ let order = 0;
 let nextAct = 0.8;
 let nextQuote = 9;
 
-const GREETING = tr(hour >= 6 && hour < 14 ? 'greet.morning' : hour >= 14 && hour < 21 ? 'greet.afternoon' : 'greet.night');
-let hellos = 0;
+// Each hello is in a different language.
+let greeting = Math.floor(Math.random() * GREETINGS.length);
 const seenAlone = new Set();
 function startAct(name, time, byVisitor = false) {
   act = { name, at: time, byVisitor };
-  coffee.said = false;
   coffee.sipped = false;
   dice.rolled = false;
   dragonWalk.said = false;
   dragonWalk.sneezed = false;
-  if (name === 'hello' && hellos++ === 0) setTimeout(() => state === 'idle' && say(GREETING), 1900);
+  if (name === 'hello') {
+    const word = GREETINGS[greeting++ % GREETINGS.length];
+    setTimeout(() => state === 'idle' && say(word), 1900);
+  }
   if (name === 'dice') prepareDice();
   dragon.group.visible = name === 'dragon';
 }
@@ -741,12 +736,12 @@ function frame() {
   }
 
   if (state === 'idle') {
-    // While waiting, the screen moves between the console, a chat and some music.
+    // While waiting, the screen moves between the console, a team chat, a podcast and music.
     if (time > nextScreen) {
-      const modes = ['console', 'chat', 'music'];
+      const modes = ['console', 'chat', 'podcast', 'music'];
       desktop.mode = modes[(modes.indexOf(desktop.mode) + 1) % modes.length];
       desktop.sceneAt = now();
-      nextScreen = time + (desktop.mode === 'chat' ? 9 : 8);
+      nextScreen = time + (desktop.mode === 'chat' ? 10 : 8);
     }
     camera.position.copy(startPos).add(new V(Math.sin(time * 0.5) * 0.008, Math.sin(time * 0.8) * 0.005, 0));
     camera.lookAt(startLook);

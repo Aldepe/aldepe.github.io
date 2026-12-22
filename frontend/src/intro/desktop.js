@@ -268,7 +268,7 @@ function taskbar(ctx, w, h, label, time) {
   ctx.fillText(`${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, w - 60, cy);
 }
 
-/** A chat window: Bug writes to him, he answers, and Bug ends with a nudge. */
+/** A team chat: a colleague and he plan the day, and she ends with a nudge. */
 function chatWindow(ctx, x, y, w, h, time, age) {
   const lines = tr('chat.lines');
   const nudgeAt = 1 + lines.length * 1.1;
@@ -282,15 +282,13 @@ function chatWindow(ctx, x, y, w, h, time, age) {
   rounded(ctx, x + 8, y + 38, w - 16, h - 46, 8);
   ctx.fillStyle = '#fff';
   ctx.fill();
-  // Avatars: a green dragon and a blue one for him.
-  const avatar = (ax, ay, color) => gloss(ctx, ax, ay, 28, 28, 14, '#ffffff', color);
-  avatar(x + 18, y + 48, P.leaf);
+  gloss(ctx, x + 18, y + 48, 28, 28, 14, '#ffffff', P.leaf);
   ctx.font = `600 13px ${FONT}`;
   ctx.textBaseline = 'middle';
   ctx.fillStyle = P.ink;
-  ctx.fillText('Bug', x + 54, y + 62);
+  ctx.fillText(tr('chat.name'), x + 54, y + 62);
   ctx.font = `13px ${FONT}`;
-  let ly = y + 96;
+  let ly = y + 92;
   lines.forEach(([who, text], i) => {
     if (age < 0.6 + i * 1.1) return;
     const mine = who === 1;
@@ -304,7 +302,7 @@ function chatWindow(ctx, x, y, w, h, time, age) {
     ctx.stroke();
     ctx.fillStyle = P.ink;
     ctx.fillText(text, bx + 11, ly);
-    ly += 32;
+    ly += 28;
   });
   ctx.font = `12px ${FONT}`;
   if (age > nudgeAt) {
@@ -382,6 +380,85 @@ function musicWindow(ctx, x, y, w, h, time, age) {
   ctx.fill();
 }
 
+/** A training podcast on video: two people talking, captions and a voice wave. */
+function podcastWindow(ctx, x, y, w, h, time, age) {
+  glossyWindow(ctx, x, y, w, h, tr('podcast.title'), time);
+  const vx = x + 8;
+  const vy = y + 38;
+  const vw = w - 16;
+  const vh = h - 100;
+  // The studio: a soft blue wall with a glowing circle behind them.
+  const wall = ctx.createLinearGradient(0, vy, 0, vy + vh);
+  wall.addColorStop(0, P.deep);
+  wall.addColorStop(1, P.ink);
+  rounded(ctx, vx, vy, vw, vh, 8);
+  ctx.fillStyle = wall;
+  ctx.fill();
+  ctx.save();
+  rounded(ctx, vx, vy, vw, vh, 8);
+  ctx.clip();
+  const glow = ctx.createRadialGradient(vx + vw / 2, vy + vh * 0.45, 4, vx + vw / 2, vy + vh * 0.45, vh * 0.6);
+  glow.addColorStop(0, 'rgba(95,208,242,0.6)');
+  glow.addColorStop(1, 'rgba(95,208,242,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(vx, vy, vw, vh);
+  // Two people at a table, nodding while they talk, each with a microphone.
+  const speaker = Math.floor(age / 2.5) % 2;
+  [0.3, 0.7].forEach((px, i) => {
+    const cx = vx + vw * px;
+    const nod = i === speaker ? Math.sin(age * 9) * 2 : 0;
+    const base = vy + vh * 0.82;
+    ctx.fillStyle = i === 0 ? P.sky : P.leaf;
+    ctx.beginPath();
+    ctx.ellipse(cx, base, vw * 0.11, vh * 0.2, 0, Math.PI, 0);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, base - vh * 0.3 + nod, vh * 0.11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#dbe5ec';
+    ctx.fillRect(cx + (i === 0 ? 18 : -22), base - vh * 0.22, 4, vh * 0.18);
+    ctx.beginPath();
+    ctx.arc(cx + (i === 0 ? 20 : -20), base - vh * 0.23, 6, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.fillRect(vx, vy + vh * 0.82, vw, vh * 0.18);
+  // Captions, one sentence at a time.
+  const captions = tr('podcast.captions');
+  const caption = captions[Math.floor(age / 2.5) % captions.length];
+  ctx.font = `13px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const cw = ctx.measureText(caption).width + 20;
+  rounded(ctx, vx + vw / 2 - cw / 2, vy + vh * 0.62, cw, 24, 6);
+  ctx.fillStyle = 'rgba(6,58,85,0.8)';
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.fillText(caption, vx + vw / 2, vy + vh * 0.62 + 12);
+  ctx.textAlign = 'left';
+  ctx.restore();
+  // Title, episode, the voice wave and the progress bar.
+  ctx.fillStyle = P.ink;
+  ctx.font = `600 14px ${FONT}`;
+  ctx.fillText(tr('podcast.show'), vx + 4, vy + vh + 16);
+  ctx.fillStyle = P.deep;
+  ctx.font = `12px ${FONT}`;
+  ctx.fillText(tr('podcast.episode'), vx + 4, vy + vh + 34);
+  for (let i = 0; i < 18; i++) {
+    const a = Math.abs(Math.sin(time * 6 + i * 0.9)) * Math.abs(Math.sin(time * 2.3 + i));
+    const bh = 3 + a * 16;
+    ctx.fillStyle = P.sky;
+    rounded(ctx, x + w - 110 + i * 5, vy + vh + 24 - bh / 2, 3, bh, 1.5);
+    ctx.fill();
+  }
+  rounded(ctx, vx + 4, vy + vh + 48, vw - 8, 6, 3);
+  ctx.fillStyle = '#e4f6fd';
+  ctx.fill();
+  rounded(ctx, vx + 4, vy + vh + 48, (vw - 8) * (0.35 + ((age / 60) % 0.6)), 6, 3);
+  ctx.fillStyle = P.blue;
+  ctx.fill();
+}
+
 function sparkles(ctx, cx, cy, age) {
   if (age < 0 || age > 0.9) return;
   for (let i = 0; i < 18; i++) {
@@ -401,6 +478,9 @@ function sparkles(ctx, cx, cy, age) {
     ctx.restore();
   }
 }
+
+// What the monitor can show while he works.
+const SCREENS = { chat: chatWindow, podcast: podcastWindow, music: musicWindow };
 
 /**
  * Draws the desktop. w and h are in CSS pixels; the canvas may be bigger by "scale"
@@ -433,8 +513,8 @@ export function drawDesktop(ctx, w, h, scale, time, state) {
   }
 
   const win = L.window;
-  if (state.mode === 'chat' || state.mode === 'music') {
-    const draw = state.mode === 'chat' ? chatWindow : musicWindow;
+  if (state.mode in SCREENS) {
+    const draw = SCREENS[state.mode];
     draw(ctx, win.x - 40, win.y - 30, win.w + 80, win.h + 60, time, time - state.sceneAt);
     taskbar(ctx, w, h, tr(`${state.mode}.title`), time);
   } else if (state.mode === 'console') {
