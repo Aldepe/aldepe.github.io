@@ -129,6 +129,8 @@ const TEXTS = {
     'projects.updated': 'Last change',
     'bar.intro': 'Intro',
     'bar.introTitle': 'Watch the opening animation again',
+    'contact.copy': 'Copy',
+    'contact.copied': 'Copied!',
   },
   ca: {
     'start.hint': 'Prem Enter o toca la pantalla',
@@ -224,6 +226,8 @@ const TEXTS = {
     'projects.updated': 'Últim canvi',
     'bar.intro': 'Intro',
     'bar.introTitle': 'Torna a veure l\'animació del principi',
+    'contact.copy': 'Copia',
+    'contact.copied': 'Copiat!',
   },
   es: {
     'start.hint': 'Pulsa Enter o toca la pantalla',
@@ -319,6 +323,8 @@ const TEXTS = {
     'projects.updated': 'Último cambio',
     'bar.intro': 'Intro',
     'bar.introTitle': 'Vuelve a ver la animación del principio',
+    'contact.copy': 'Copiar',
+    'contact.copied': '¡Copiado!',
   },
 };
 

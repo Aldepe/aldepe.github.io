@@ -82,9 +82,23 @@ async function renderContact(body) {
         <li ${rise(i + 1)}>
           <span class="contact-orb${c.main ? ' sun' : ''}">${glyph(c.shape)}</span>
           <span class="contact-text"><b>${escape(c.name)}</b><span>${escape(c.value)}</span></span>
-          ${c.href ? `<a class="aero${c.main ? ' sun' : ''}" href="${escape(c.href)}" rel="me">${escape(c.action)}</a>` : ''}
+          <span class="contact-actions">
+            ${c.href ? `<a class="aero${c.main ? ' sun' : ''}" href="${escape(c.href)}" rel="me">${escape(c.action)}</a>` : ''}
+            ${c.main ? `<button type="button" class="aero contact-copy" data-copy="${escape(c.value)}">${escape(tr('contact.copy'))}</button>` : ''}
+          </span>
         </li>`).join('')}
     </ul>`;
+  // Many people use webmail, where the mail link opens nothing: copying the address always works.
+  body.querySelector('.contact-copy').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    await navigator.clipboard?.writeText(button.dataset.copy).catch(() => {});
+    button.textContent = tr('contact.copied');
+    button.classList.add('done');
+    setTimeout(() => {
+      button.textContent = tr('contact.copy');
+      button.classList.remove('done');
+    }, 2000);
+  });
 }
 
 /** The whole CV, laid out like the paper one. */

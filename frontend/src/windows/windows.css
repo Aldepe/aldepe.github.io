@@ -151,11 +151,15 @@ a.aero.looking-go { display: inline-block; margin-top: 16px; padding: 8px 22px; 
 .contact-orb.sun svg { stroke: var(--ink); }
 .contact-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .contact-text span { color: var(--deep); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.contact-cards a.aero { flex: none; padding: 6px 16px; font-size: 14px; font-weight: 600; text-decoration: none; color: #fff; }
+.contact-actions { flex: none; display: flex; gap: 6px; }
+.contact-cards .aero { cursor: pointer; font-family: inherit; }
+.contact-copy.done { animation: win-pop .35s cubic-bezier(.2, .9, .3, 1.4); background: linear-gradient(#d6f9c2, var(--leaf) 48%, var(--green) 52%, var(--leaf)); }
+@keyframes win-pop { 50% { transform: scale(1.12); } }
+.contact-cards .aero { flex: none; padding: 6px 16px; font-size: 14px; font-weight: 600; text-decoration: none; color: #fff; }
 /* Narrow screens: the button goes under the text, so the whole address shows. */
 @media (max-width: 480px) {
   .contact-cards li { flex-wrap: wrap; row-gap: 8px; }
-  .contact-cards a.aero { margin-left: 60px; }
+  .contact-actions { margin-left: 60px; }
   .contact-text { flex-basis: calc(100% - 60px); }
   .contact-text span { white-space: normal; overflow-wrap: anywhere; }
 }
