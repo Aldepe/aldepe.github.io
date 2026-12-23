@@ -60,20 +60,21 @@ try {
   console.warn('No WebGL, the intro is skipped.', error);
 }
 
+// Day, sunset or night, from the visitor's clock (or ?hora=13 to try).
+const hour = params.has('hora') ? Number(params.get('hora')) : new Date().getHours();
+const period = periodOf(hour);
+
 // The monitor shows the same picture as the page that replaces it at the end.
 const screenCanvas = document.createElement('canvas');
 const screenCtx = screenCanvas.getContext('2d');
 const screenTexture = new THREE.CanvasTexture(screenCanvas);
 screenTexture.colorSpace = THREE.SRGBColorSpace;
 screenTexture.anisotropy = 8;
-const desktop = createDesktopState();
+const desktop = createDesktopState(period);
 desktop.typed = 40;
 let nextScreen = 10;
 
 const scene = new THREE.Scene();
-// Day, sunset or night, from the visitor's clock (or ?hora=13 to try).
-const hour = params.has('hora') ? Number(params.get('hora')) : new Date().getHours();
-const period = periodOf(hour);
 scene.background = new THREE.Color(lookOf(period).back);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.02, 20);
 

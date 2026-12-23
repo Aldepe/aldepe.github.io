@@ -45,6 +45,29 @@ export const LOOKS = {
   night: { sky: [PALETTE.ink, PALETTE.deep], city: '#04263a', lights: 0.5, sun: '#f4fbff', stars: 60, wall: 0x2f6f8c, side: 0x285f79, back: n(PALETTE.ink) },
 };
 
+// The desktop at each time of day (ADR-0024). Sky: colour and height of each stop. Light: the sun or
+// the moon, with its place, its glow and, if it has a sharp edge, its radius. Hills: far and near.
+export const WALLPAPERS = {
+  day: {
+    sky: [[PALETTE.blue, 0], [PALETTE.sky, 0.45], [PALETTE.aqua, 0.7]],
+    light: { x: 0.82, y: 0.14, radius: 0, color: '#ffffff', glow: ['rgba(255,255,255,0.95)', 'rgba(255,243,168,0.55)', 'rgba(255,255,255,0)'], reach: 0.45 },
+    stars: 0, ribbons: 1, cloud: 'rgba(255,255,255,0.9)', edge: 'rgba(255,255,255,0.6)',
+    hills: [[PALETTE.leaf, PALETTE.green], ['#b5f08f', PALETTE.leaf]],
+  },
+  sunset: {
+    sky: [[PALETTE.deep, 0], ['#5fb0c8', 0.3], [PALETTE.sunLight, 0.5], [PALETTE.sun, 0.66]],
+    light: { x: 0.8, y: 0.47, radius: 0.055, color: PALETTE.sunLight, glow: ['rgba(255,255,255,0.9)', 'rgba(255,210,58,0.6)', 'rgba(255,210,58,0)'], reach: 0.5 },
+    stars: 0, ribbons: 0.8, cloud: 'rgba(255,243,200,0.8)', edge: 'rgba(255,243,168,0.7)',
+    hills: [['#5aa84a', '#2c7a1c'], ['#86c25f', '#4a9a35']],
+  },
+  night: {
+    sky: [['#04263a', 0], [PALETTE.deep, 0.75]],
+    light: { x: 0.8, y: 0.22, radius: 0.045, color: '#f4fbff', glow: ['rgba(244,251,255,0.5)', 'rgba(191,241,255,0.2)', 'rgba(191,241,255,0)'], reach: 0.3 },
+    stars: 90, ribbons: 0.35, cloud: 'rgba(191,225,240,0.22)', edge: 'rgba(191,241,255,0.3)',
+    hills: [['#1f6b3a', '#0d3f24'], ['#2c8048', '#155c31']],
+  },
+};
+
 // Not in Node, where the character is built at build time.
 if (typeof document !== 'undefined') {
   const root = document.documentElement.style;

@@ -3,7 +3,7 @@
 // is exactly the same picture.
 
 import { t as tr } from './i18n.js';
-import { FONT, PALETTE } from './theme.js';
+import { FONT, PALETTE, WALLPAPERS } from './theme.js';
 
 // The desktop icons. The id is also the route (#/about) and names the label in i18n.js.
 export const ICONS = ['about', 'cv', 'projects', 'tech', 'recs', 'looking', 'contact'];
@@ -36,8 +36,9 @@ export function layout(w, h) {
   };
 }
 
-export function createDesktopState() {
-  return { mode: 'console', typed: 0, selected: -1, sceneAt: 0 };
+/** period is the time of day: day, sunset or night. */
+export function createDesktopState(period) {
+  return { period, mode: 'console', typed: 0, selected: -1, sceneAt: 0 };
 }
 
 function rounded(ctx, x, y, w, h, r) {
@@ -79,43 +80,60 @@ function bubble(ctx, x, y, r) {
   ctx.stroke();
 }
 
-function wallpaper(ctx, w, h, time) {
+function wallpaper(ctx, w, h, time, period) {
+  const look = WALLPAPERS[period];
   const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, P.blue);
-  sky.addColorStop(0.45, P.sky);
-  sky.addColorStop(0.7, P.aqua);
+  for (const [color, at] of look.sky) sky.addColorStop(at, color);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
-  // The sun, breathing slowly in the top corner.
-  const sx = w * 0.82;
-  const sy = h * 0.14;
-  const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, h * (0.45 + Math.sin(time * 0.8) * 0.03));
-  glow.addColorStop(0, 'rgba(255,255,255,0.95)');
-  glow.addColorStop(0.2, 'rgba(255,243,168,0.55)');
-  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  // Stars that twinkle, always in the same places.
+  ctx.fillStyle = '#fff';
+  for (let i = 0; i < look.stars; i++) {
+    ctx.globalAlpha = 0.45 + 0.4 * Math.sin(time * (0.6 + (i % 5) * 0.3) + i);
+    ctx.beginPath();
+    ctx.arc(((i * 61.8) % 100) / 100 * w, ((i * 37.3) % 62) / 100 * h, 0.8 + (i % 3) * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // The sun or the moon, with a glow that breathes slowly.
+  const { light } = look;
+  const sx = w * light.x;
+  const sy = h * light.y;
+  const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, h * (light.reach + Math.sin(time * 0.8) * 0.03));
+  glow.addColorStop(0, light.glow[0]);
+  glow.addColorStop(0.2, light.glow[1]);
+  glow.addColorStop(1, light.glow[2]);
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
+  if (light.radius) {
+    ctx.fillStyle = light.color;
+    ctx.beginPath();
+    ctx.arc(sx, sy, h * light.radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // Soft ribbons of light that wave across the sky.
   for (const [k, alpha] of [[0, 0.35], [1, 0.22]]) {
     ctx.beginPath();
-    for (let x = 0; x <= w; x += 20) {
+    for (let x = 0; x < w + 20; x += 20) {
       const y = h * (0.3 + k * 0.1) + Math.sin(x / 180 + time * 0.6 + k * 2) * 26;
       if (x === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+    ctx.strokeStyle = `rgba(255,255,255,${alpha * look.ribbons})`;
     ctx.lineWidth = 18 - k * 8;
     ctx.stroke();
   }
-  // Clouds that drift across.
-  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  // Clouds that drift across. Each one is a single shape, so see-through clouds have no seams.
+  ctx.fillStyle = look.cloud;
   for (const [speed, y, size, offset] of [[14, 0.13, 1, 0], [9, 0.24, 0.7, 400], [20, 0.08, 0.5, 800]]) {
     const x = ((time * speed + offset) % (w + 300)) - 150;
+    ctx.beginPath();
     for (const [dx, dy, r] of [[0, 0, 26], [30, -12, 32], [62, 0, 24], [30, 8, 28]]) {
-      ctx.beginPath();
-      ctx.ellipse(x + dx * size * 1.6, h * y + dy * size, r * size * 1.6, r * size, 0, 0, Math.PI * 2);
-      ctx.fill();
+      const cx = x + dx * size * 1.6;
+      ctx.moveTo(cx + r * size * 1.6, h * y + dy * size);
+      ctx.ellipse(cx, h * y + dy * size, r * size * 1.6, r * size, 0, 0, Math.PI * 2);
     }
+    ctx.fill();
   }
   // Green hills with a shine on top.
   const hill = (cx, cy, rx, ry, top, bottom) => {
@@ -128,14 +146,14 @@ function wallpaper(ctx, w, h, time) {
     ctx.lineTo(cx + rx, h);
     ctx.lineTo(cx - rx, h);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+    ctx.strokeStyle = look.edge;
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.ellipse(cx, cy + 4, rx * 0.97, ry * 0.95, 0, Math.PI * 1.15, Math.PI * 1.6);
+    ctx.ellipse(cx, cy + 4, rx * 0.97, ry - h * 0.01, 0, Math.PI * 1.15, Math.PI * 1.6);
     ctx.stroke();
   };
-  hill(w * 0.75, h * 0.74, w * 0.7, h * 0.2, P.leaf, P.green);
-  hill(w * 0.2, h * 0.7, w * 0.6, h * 0.16, '#b5f08f', P.leaf);
+  hill(w * 0.75, h * 0.74, w * 0.7, h * 0.2, ...look.hills[0]);
+  hill(w * 0.2, h, w * 0.7, h * 0.46, ...look.hills[1]);
   // Bubbles rising from the hills.
   for (let i = 0; i < 14; i++) {
     const speed = 18 + (i % 5) * 7;
@@ -525,7 +543,7 @@ export function drawDesktop(ctx, w, h, scale, time, state) {
   ctx.save();
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   const L = layout(w, h);
-  wallpaper(ctx, w, h, time);
+  wallpaper(ctx, w, h, time, state.period);
 
   for (const [i, ic] of L.icons.entries()) {
     const s = 38;
@@ -539,8 +557,11 @@ export function drawDesktop(ctx, w, h, scale, time, state) {
       ctx.fillStyle = 'rgba(13,147,212,0.85)';
       ctx.fill();
     } else {
-      ctx.fillStyle = 'rgba(6,58,85,0.7)';
-      ctx.fillText(ic.name, ic.x + ic.w / 2 + 1, ic.y + 50);
+      // A dark edge, so the name can be read on any sky.
+      ctx.strokeStyle = 'rgba(6,58,85,0.75)';
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.strokeText(ic.name, ic.x + ic.w / 2, ic.y + 49);
     }
     ctx.fillStyle = '#fff';
     ctx.fillText(ic.name, ic.x + ic.w / 2, ic.y + 49);

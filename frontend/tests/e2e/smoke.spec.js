@@ -1,6 +1,6 @@
 // What a visitor does with the window, and what happens when something fails.
 import { expect, test } from '@playwright/test';
-import { open } from './helpers.js';
+import { collectErrors, open } from './helpers.js';
 
 test('the window closes with Escape', async ({ page }) => {
   await open(page, 'cv');
@@ -12,6 +12,19 @@ test('pressing a step of the path shows its detail', async ({ page }) => {
   await open(page, 'cv');
   await page.getByRole('button', { name: /CaixaBank|NTT DATA/ }).click();
   await expect(page.locator('.path-detail')).toContainText('NTT DATA');
+});
+
+test('the desktop is drawn by day, at sunset and at night', async ({ page }) => {
+  const errors = collectErrors(page);
+  const seen = new Set();
+  for (const hour of [12, 19, 23]) {
+    await page.goto(`/?lang=en&hora=${hour}#/cv`);
+    await expect(page.locator('.cv-head')).toBeVisible({ timeout: 20_000 });
+    // A pixel of the sky, away from the icons and the clouds.
+    seen.add(await page.locator('#menu canvas').evaluate((c) => c.getContext('2d').getImageData(c.width / 2, 2, 1, 1).data.join()));
+  }
+  expect(errors).toEqual([]);
+  expect(seen.size).toBe(3);
 });
 
 test('a section that fails offers to try again', async ({ page }) => {
