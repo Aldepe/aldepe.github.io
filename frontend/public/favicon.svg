@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="orb" cx=".35" cy=".25" r=".85"><stop offset="0" stop-color="#d6f9c2"/><stop offset=".45" stop-color="#8ee067"/><stop offset="1" stop-color="#2f8f10"/></radialGradient>
+    <linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#orb)" stroke="#fff" stroke-width="3"/>
+  <ellipse cx="32" cy="18" rx="21" ry="12" fill="url(#shine)"/>
+  <path d="M19 48 32 16l13 32M24 38h16" fill="none" stroke="#063a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
