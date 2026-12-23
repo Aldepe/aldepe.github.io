@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { siteFiles } from './scripts/site-files.js';
 
 // Files written by the backend export (ADR-0012). Locally they are served as they are, so the site works
 // without the backend running.
@@ -22,7 +23,7 @@ const serveExported = {
 export default defineConfig({
   // Relative paths, so the build works from any folder.
   base: './',
-  plugins: [serveExported],
+  plugins: [serveExported, siteFiles()],
   server: {
     proxy: {
       // Files not exported yet go to the backend: api/v1/resume.es.json becomes /api/v1/resume?lang=es.
