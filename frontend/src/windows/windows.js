@@ -54,12 +54,19 @@ export async function openWindow(id) {
   if (swap) play(body, [{ opacity: 0 }, { opacity: 1 }], 160);
   else play(win, [{ transform: 'scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260);
 
+  await fill(id, ticket);
+}
+
+/** Loads the section into the open window. If it fails, it offers to try again. */
+async function fill(id, ticket) {
   const target = document.createElement('div');
   try {
     await VIEWS[id].render(target);
   } catch (error) {
     console.error(error);
-    target.innerHTML = `<p class="win-note">${escape(tr('win.error'))}</p>`;
+    target.innerHTML = `<p class="win-note" role="alert">${escape(tr('win.error'))}</p>
+      <p><button type="button" class="aero win-retry">${escape(tr('win.retry'))}</button></p>`;
+    target.querySelector('.win-retry').addEventListener('click', () => fill(id, ticket));
   }
   if (ticket === shown) body.replaceChildren(...target.childNodes);
 }

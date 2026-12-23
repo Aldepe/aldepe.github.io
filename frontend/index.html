@@ -21,12 +21,26 @@
   <meta property="og:image:alt" content="Álvaro Delgado, Java backend and BPM developer in Barcelona">
   <meta name="twitter:card" content="summary_large_image">
   <!-- structured data -->
-  <noscript><style>body { overflow: auto; max-width: 46em; margin: auto; padding: 1.5em; background: #fff; color: #063a55; font: 17px/1.5 'Segoe UI', system-ui, sans-serif; }</style></noscript>
+  <style>
+    /* Seen while the scripts arrive, which takes a few seconds on a slow network. */
+    #first { position: fixed; inset: 0; display: grid; place-content: center; gap: 10px; text-align: center; color: #063a55; font: 18px/1.4 'Segoe UI', system-ui, sans-serif; background: linear-gradient(#5fd0f2, #bff1ff); }
+    #first b { font-size: 32px; }
+    #first .problem, #first.failed .wait { display: none; }
+    #first.failed .problem { display: block; }
+    #first a { color: inherit; }
+  </style>
+  <noscript><style>#first { display: none !important; } body { overflow: auto; max-width: 46em; margin: auto; padding: 1.5em; background: #fff; color: #063a55; font: 17px/1.5 'Segoe UI', system-ui, sans-serif; }</style></noscript>
 </head>
 <body>
   <noscript>
     <!-- plain cv -->
   </noscript>
+  <div id="first">
+    <b>Álvaro Delgado Pérez</b>
+    <span>Java Backend &amp; BPM Developer</span>
+    <span class="wait" role="status">Loading...</span>
+    <span class="problem" role="alert">The site could not be loaded. <a href="">Try again</a> or write to <a href="mailto:alvarodepe10@gmail.com">alvarodepe10@gmail.com</a></span>
+  </div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

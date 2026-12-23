@@ -93,9 +93,14 @@ async function renderContact(body) {
   // Many people use webmail, where the mail link opens nothing: copying the address always works.
   body.querySelector('.contact-copy').addEventListener('click', async (event) => {
     const button = event.currentTarget;
-    await navigator.clipboard?.writeText(button.dataset.copy).catch(() => {});
-    button.textContent = tr('contact.copied');
-    button.classList.add('done');
+    let copied = true;
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy);
+    } catch {
+      copied = false;
+    }
+    button.textContent = tr(copied ? 'contact.copied' : 'contact.notCopied');
+    button.classList.toggle('done', copied);
     setTimeout(() => {
       button.textContent = tr('contact.copy');
       button.classList.remove('done');
@@ -137,6 +142,10 @@ async function renderCv(body) {
 /** My repositories: the main ones as cards with a picture, the university ones as a short list. */
 async function renderProjects(body) {
   const repos = await load(`code/repositories.${lang}`);
+  if (!repos.length) {
+    body.innerHTML = `<p class="win-note">${escape(tr('win.empty'))}</p>`;
+    return;
+  }
   const byName = new Map(repos.map((r) => [r.name, r]));
   const month = (iso) => new Date(iso).toLocaleDateString(lang, { month: 'short', year: 'numeric' });
   const featured = Object.keys(FEATURED).filter((name) => byName.has(name)).map((name) => byName.get(name));

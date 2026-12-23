@@ -35,6 +35,7 @@
 .win-body h4 { margin: 18px 0 6px; font: 600 13px var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--blue); }
 .win-body a { color: var(--blue); }
 .win-note { color: var(--deep); }
+.win-retry { margin-top: 12px; padding: 7px 20px; font: 600 15px var(--font); }
 .win-body .muted { display: block; font-size: 13px; color: #4b7a90; }
 .win-body .chip {
   display: inline-block; margin: 2px 4px 2px 0; padding: 2px 10px; border-radius: 999px; font-size: 13px;

@@ -11,7 +11,16 @@ onRouteChange(async (route) => {
   const from = previous;
   previous = route;
   const first = !intro;
-  if (first) intro = await import('./intro/scene.js');
+  if (first) {
+    try {
+      intro = await import('./intro/scene.js');
+    } catch (error) {
+      // The connection failed halfway: the first screen offers to load the page again.
+      document.getElementById('first')?.classList.add('failed');
+      throw error;
+    }
+    document.getElementById('first')?.remove();
+  }
   if (!first || isWindow(route)) intro.showDesktop();
   if (isWindow(route)) openWindow(route);
   // The back button from a window closes it.
