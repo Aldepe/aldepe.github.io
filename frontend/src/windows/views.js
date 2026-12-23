@@ -157,7 +157,7 @@ async function renderProjects(body) {
       const img = picture(r.name);
       return `
       <article ${rise(i + 1, 'project')}>
-        ${img ? `<a class="project-shot" href="${escape(live ?? r.url)}" target="_blank" rel="noopener"><img src="${img}" alt="" loading="lazy"></a>` : ''}
+        ${img ? `<a class="project-shot" tabindex="-1" aria-hidden="true" href="${escape(live ?? r.url)}" target="_blank" rel="noopener"><img src="${img}" alt="" loading="lazy"></a>` : ''}
         <div class="project-text">
           <h4>${escape(titleOf(r.name, lang))}</h4>
           <p>${escape(r.description ?? '')}</p>

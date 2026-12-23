@@ -390,6 +390,8 @@ stage.addEventListener('pointerdown', (e) => {
   beginZoom();
 });
 start.addEventListener('pointerdown', beginZoom);
+// Screen readers and other aids send only a click.
+start.addEventListener('click', beginZoom);
 cvButton.addEventListener('click', () => {
   if (state === 'done') return skipSequence();
   showPage(true);

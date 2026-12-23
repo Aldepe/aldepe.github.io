@@ -14,7 +14,7 @@ layer.innerHTML = `
       <h2></h2>
       <button class="win-close" type="button" aria-label="${escape(tr('win.close'))}"></button>
     </header>
-    <div class="win-body"></div>
+    <div class="win-body" tabindex="0"></div>
   </section>`;
 document.body.append(layer);
 

@@ -32,8 +32,9 @@
   flex: 0 1 auto; min-height: 0; overflow: auto; margin: 0 6px 6px; padding: 18px 22px 22px; border-radius: 10px;
   background: #fff; font-size: 15px; line-height: 1.5; scrollbar-width: thin; scrollbar-color: var(--sky) transparent;
 }
-.win-body h4 { margin: 18px 0 6px; font: 600 13px var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--blue); }
-.win-body a { color: var(--blue); }
+.win-body h4 { margin: 18px 0 6px; font: 600 13px var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--deep); }
+.win-body a { color: var(--deep); }
+.win-body:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
 .win-note { color: var(--deep); }
 .win-retry { margin-top: 12px; padding: 7px 20px; font: 600 15px var(--font); }
 .win-body .muted { display: block; font-size: 13px; color: #4b7a90; }
