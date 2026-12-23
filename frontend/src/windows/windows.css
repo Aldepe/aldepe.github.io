@@ -57,6 +57,43 @@
 .about-text:first-of-type { font-size: 18px; }
 .about-links a.aero { display: inline-block; margin: 8px 8px 0 0; padding: 7px 18px; font-weight: 600; text-decoration: none; color: #fff; }
 
+/* The path up the hill, inside the CV */
+.path { position: relative; height: 270px; overflow: hidden; border-radius: 12px; border: 1px solid #b9e3f5; background: radial-gradient(circle at 78% 12%, #fff, rgb(255 255 255 / 0%) 26%), linear-gradient(var(--sky), var(--aqua) 70%); }
+.path svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.path-hill { fill: var(--leaf); }
+.path-line path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.path ol { list-style: none; margin: 0; padding: 0; }
+.path li { position: absolute; left: var(--x); top: var(--y); width: 116px; margin: -14px 0 0 -58px; text-align: center; font-size: 13px; line-height: 1.25; animation: path-pop .5s cubic-bezier(.2, .9, .3, 1.5) both; animation-delay: calc(var(--i) * 300ms + 500ms); transform-origin: 50% 14px; }
+.path li b, .path-year { display: block; }
+.path-title { display: none; }
+.path button { display: block; width: 28px; height: 28px; margin: 0 auto 8px; cursor: pointer; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 3px 8px rgb(6 58 85 / 35%); transition: transform .2s; }
+/* The name under the dot can be pressed too. */
+.path button::after { content: ''; position: absolute; inset: 0; }
+.path li:hover button, .path button[aria-pressed='true'] { transform: scale(1.25); }
+.path button[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--ink); }
+.path-study button, .path-key .path-study::before { background: radial-gradient(circle at 35% 30%, #fff, var(--sky) 45%, var(--blue)); }
+.path-work button, .path-key .path-work::before { background: radial-gradient(circle at 35% 30%, #fff, var(--sunLight) 35%, var(--sun)); }
+.win-body .path-detail { margin-top: 10px; padding: 8px 14px; border-radius: 10px; border: 1px solid #cdeefa; background: linear-gradient(#f4fcff, #e2f6fd); }
+.path-detail b, .path-detail span { display: block; }
+.path-key { display: flex; gap: 16px; font-size: 13px; }
+.win-body .path-key { margin-top: 8px; }
+.path-key span::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; border: 1px solid #b9e3f5; vertical-align: -1px; }
+@keyframes path-pop { from { opacity: 0; transform: scale(.2); } }
+@keyframes path-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.path-line { animation: path-draw 1.7s .5s ease-out both; }
+@media (max-width: 600px) {
+  /* A list, the latest first. Everything is in sight, so there is nothing to press. */
+  .path { height: auto; padding: 12px; }
+  .path svg, .path button, .path-detail { display: none; }
+  .path ol { display: flex; flex-direction: column-reverse; gap: 8px; }
+  .path li { position: relative; left: auto; top: auto; width: auto; margin: 0; padding: 8px 12px 8px 40px; border-radius: 10px; text-align: left; background: rgb(255 255 255 / 88%); }
+  .path li::before { content: ''; position: absolute; left: 12px; top: 12px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgb(6 58 85 / 35%); }
+  .path li.path-study::before { background: radial-gradient(circle at 35% 30%, #fff, var(--sky) 45%, var(--blue)); }
+  .path li.path-work::before { background: radial-gradient(circle at 35% 30%, #fff, var(--sunLight) 35%, var(--sun)); }
+  .path-year { float: right; font-weight: 600; color: var(--deep); }
+  .path-title { display: block; }
+}
+
 /* What I'm looking for */
 .looking-now { display: inline-flex; align-items: center; gap: 10px; padding: 6px 16px; border-radius: 999px; font-weight: 600; color: var(--ink); background: linear-gradient(var(--sunLight), var(--sun)); border: 2px solid #fff; box-shadow: 0 4px 12px rgb(6 58 85 / 20%); }
 .looking-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); animation: pulse 1.6s ease-out infinite; }

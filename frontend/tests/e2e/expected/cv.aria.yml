@@ -11,6 +11,28 @@
     - text: ·
     - link "LinkedIn":
       - /url: https://www.linkedin.com/in/%C3%A1lvaro-delgado-p%C3%A9rez
+- heading "My path" [level=4]
+- list:
+  - listitem:
+    - button /Technical Baccalaureate, La Salle TGN, \d+ - \d+/
+    - text: /\d+ La Salle TGN/
+  - listitem:
+    - button /Bachelor's degree · Computer Engineering, La Salle BCN, \d+ - \d+/
+    - text: /\d+ La Salle BCN/
+  - listitem:
+    - button /Teaching Assistant, La Salle BCN, \d+ - \d+/
+    - text: /\d+ La Salle BCN/
+  - listitem:
+    - button /Master's degree · Software Development and Architecture, La Salle BCN, \d+ - \d+/
+    - text: /\d+ La Salle BCN/
+  - listitem:
+    - button /Software Engineer, Java & BPM Developer, NTT DATA, \d+-\d+ - \d+-\d+/
+    - text: /\d+ NTT DATA/
+  - listitem:
+    - button /Software Developer \(BPM & JavaScript\), Babel, \d+-\d+ - \d+-\d+/ [pressed]
+    - text: /\d+ Babel/
+- paragraph: /Software Developer \(BPM & JavaScript\) Babel · Unicaja Bank project · \d+-\d+ - \d+-\d+/
+- paragraph: Studies Work
 - heading "Profile" [level=4]
 - paragraph: Software Engineer with experience in banking projects, building and maintaining enterprise applications with Java, Spring Boot, IBM BPM and JavaScript. Background in incident analysis, monitoring, batch processing and production support for critical banking systems. Used to owning features from start to finish and working directly with the client to define requirements, in Agile teams with CI/CD and high-availability environments.
 - heading "Experience" [level=4]

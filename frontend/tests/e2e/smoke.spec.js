@@ -8,6 +8,12 @@ test('the window closes with Escape', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeHidden();
 });
 
+test('pressing a step of the path shows its detail', async ({ page }) => {
+  await open(page, 'cv');
+  await page.getByRole('button', { name: /CaixaBank|NTT DATA/ }).click();
+  await expect(page.locator('.path-detail')).toContainText('NTT DATA');
+});
+
 test('a section that fails offers to try again', async ({ page }) => {
   let broken = true;
   await page.route('**/resume.en.json', (route) => (broken ? route.abort() : route.continue()));

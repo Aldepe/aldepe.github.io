@@ -2,6 +2,7 @@
 import aboutPhoto from './assets/about.webp';
 import { content, RECOMMENDATIONS } from './content.js';
 import { FEATURED, UNIVERSITY, picture, titleOf } from './projects.js';
+import { pathHtml, wirePath } from './path.js';
 import { load } from '../api.js';
 import { lang, t as tr } from '../intro/i18n.js';
 import { escape } from '../ui/html.js';
@@ -120,8 +121,9 @@ async function renderCv(body) {
       <p class="cv-reach">${escape(basics.city)} · <a href="mailto:${escape(basics.email)}">${escape(basics.email)}</a>
         ${basics.profiles.map((p) => ` · <a href="${escape(p.url)}" target="_blank" rel="noopener me">${escape(p.network)}</a>`).join('')}</p>
     </header>
-    ${section(1, 'cv.summary', `<p>${escape(basics.summary)}</p>`)}
-    ${section(2, 'cv.experience', cv.work.map((job) => `
+    ${section(1, 'cv.path', pathHtml(cv))}
+    ${section(2, 'cv.summary', `<p>${escape(basics.summary)}</p>`)}
+    ${section(3, 'cv.experience', cv.work.map((job) => `
       <article class="cv-job">
         <div class="cv-job-top">
           <span><b>${escape(job.position)}</b><span class="muted">${escape(job.company)}${job.context ? ` · ${escape(job.context)}` : ''}</span></span>
@@ -129,14 +131,15 @@ async function renderCv(body) {
         </div>
         <ul>${job.highlights.map((h) => `<li>${escape(h)}</li>`).join('')}</ul>
       </article>`).join(''))}
-    ${section(3, 'cv.education', `<ul class="timeline">${cv.education.map((e) => `
+    ${section(4, 'cv.education', `<ul class="timeline">${cv.education.map((e) => `
       <li><b>${escape(e.studyType)}</b> · ${escape(e.area)}
         <span class="muted">${escape(e.institution)} · ${escape(when(e.period))}</span></li>`).join('')}</ul>`)}
-    ${section(4, 'cv.skills', `<dl class="cv-skills">${cv.skills.map((g) => `
+    ${section(5, 'cv.skills', `<dl class="cv-skills">${cv.skills.map((g) => `
       <dt>${escape(g.name)}</dt><dd>${g.keywords.map((k) => `<span class="chip">${escape(k)}</span>`).join('')}</dd>`).join('')}</dl>`)}
-    ${section(5, 'cv.projects', `<ul class="cv-projects">${cv.projects.map((p) => `
+    ${section(6, 'cv.projects', `<ul class="cv-projects">${cv.projects.map((p) => `
       <li><a href="${escape(p.url)}" target="_blank" rel="noopener">${escape(p.name)}</a> · ${escape(p.description)}</li>`).join('')}</ul>`)}
-    ${section(6, 'win.languages', `<p>${cv.languages.map((l) => `<span class="chip">${escape(l.language)} · ${escape(l.fluency)}</span>`).join(' ')}</p>`)}`;
+    ${section(7, 'win.languages', `<p>${cv.languages.map((l) => `<span class="chip">${escape(l.language)} · ${escape(l.fluency)}</span>`).join(' ')}</p>`)}`;
+  wirePath(body, cv);
 }
 
 /** My repositories: the main ones as cards with a picture, the university ones as a short list. */
