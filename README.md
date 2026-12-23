@@ -20,7 +20,8 @@ That keeps the site free, always online and up to date every few hours.
 backend/    Spring Boot application (Java 21, Maven)
 frontend/   Static site (HTML, CSS, JavaScript)
 data/       My CV in JSON Resume format and the project descriptions, in three languages
-docs/       Architecture decision records and problems solved
+scripts/    Checks of the live site and of the libraries
+docs/       Architecture decision records, operations and problems solved
 ```
 
 ## Run it
@@ -40,6 +41,21 @@ Set `GITHUB_TOKEN` to get the contribution calendar too.
 
 The API is documented at https://aldepe.github.io/docs/ and the design decisions in
 [docs/decisions](docs/decisions).
+
+## Test it
+
+```
+cd backend && ./mvnw verify
+
+cd frontend
+npm test                  # units
+npm run build && cp -r dist/. ../build/site/
+npx playwright install    # only the first time
+npm run test:e2e          # browsers, phones, accessibility and slow network
+```
+
+The browser tests need the data that the export writes to `build/site`. Nothing is published until
+all of them pass. How the site is watched, rolled back and restored is in [docs/operations.md](docs/operations.md).
 
 ## About the use of AI
 
