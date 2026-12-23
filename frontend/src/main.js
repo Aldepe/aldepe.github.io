@@ -1,4 +1,5 @@
 import './styles/base.css';
+import { countSection } from './stats.js';
 import { onRouteChange } from './router.js';
 import { isWindow, openWindow, closeWindow } from './windows/windows.js';
 import './windows/taskbar.js';
@@ -10,6 +11,7 @@ let previous = '';
 onRouteChange(async (route) => {
   const from = previous;
   previous = route;
+  countSection(route);
   const first = !intro;
   if (first) {
     try {
