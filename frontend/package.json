@@ -8,12 +8,17 @@
     "dev": "vite",
     "prebuild": "npm run bake",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "three": "^0.188.0"
   },
   "devDependencies": {
-    "vite": "^8.4.5"
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }
