@@ -1,0 +1,19 @@
+- paragraph: Shall we talk? Email is the quickest way to reach me.
+- list:
+  - listitem:
+    - text: Email alvarodepe10@gmail.com
+    - link "Write an email":
+      - /url: mailto:alvarodepe10@gmail.com
+    - button "Copy"
+  - listitem:
+    - text: LinkedIn álvaro-delgado-pérez
+    - link "See profile":
+      - /url: https://www.linkedin.com/in/%C3%A1lvaro-delgado-p%C3%A9rez
+  - listitem:
+    - text: GitHub Aldepe
+    - link "See my code":
+      - /url: https://github.com/Aldepe
+  - listitem: Where I live Barcelona
+- paragraph:
+  - link "Privacy and terms":
+    - /url: privacy/#en

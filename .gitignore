@@ -31,3 +31,7 @@ application-local.yml
 
 # Static site built by the export
 build/
+
+# Test results
+frontend/test-results/
+frontend/playwright-report/

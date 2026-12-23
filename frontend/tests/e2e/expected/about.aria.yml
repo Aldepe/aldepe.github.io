@@ -1,0 +1,14 @@
+- figure
+- heading "Álvaro Delgado Pérez" [level=3]
+- paragraph: Software Engineer | Java Backend & BPM Developer
+- paragraph: Barcelona
+- paragraph: "Hi, I'm Álvaro. I'm a computer engineer: I studied Computer Engineering at La Salle Barcelona and then did a master's in Software Development and Architecture there."
+- paragraph: "/Since \\d+ I have been building software for banks, on projects for CaixaBank and Unicaja\\. It is a demanding place to work: things have to work all the time, and when something breaks you have to find out why, fast\\./"
+- paragraph: "What sets me apart is that I enjoy working with the business side. I sit down with the people who will use what I build, understand what they really need and turn it into something that works. On my last project I was the main technical contact with the client: I gathered what they asked for, shaped it and saw it through to the end."
+- paragraph: I like to own things from start to finish, to learn quickly and to leave the work better than I found it.
+- paragraph: Catalan · Native speaker Spanish · Native speaker English · Advanced (C1)
+- paragraph:
+  - link "See my CV":
+    - /url: "#/cv"
+  - link "Contact me":
+    - /url: "#/contact"

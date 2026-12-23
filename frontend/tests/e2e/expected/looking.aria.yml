@@ -1,0 +1,11 @@
+- paragraph: Available now
+- paragraph: I am looking for my next team. If you think I could fit in yours, let's talk.
+- heading "Role" [level=4]
+- paragraph: Java backend BPM / IBM BAW Open to other development roles
+- heading "How" [level=4]
+- paragraph: Remote Hybrid On site
+- heading "Where" [level=4]
+- paragraph: Barcelona Anywhere in Spain Abroad Happy to relocate
+- paragraph:
+  - link "Contact me":
+    - /url: "#/contact"

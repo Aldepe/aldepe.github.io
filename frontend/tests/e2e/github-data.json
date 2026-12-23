@@ -1,0 +1,191 @@
+{
+ "repositories": [
+  {
+   "name": "aldepe.github.io",
+   "description": "This website. A Spring Boot backend with hexagonal architecture gathers my CV and my GitHub projects and exports them; the front end opens with a hand-made 3D intro and turns into a 2000s-style desktop.",
+   "url": "https://github.com/Aldepe/aldepe.github.io",
+   "language": "JavaScript",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2026-12-22T07:29:42Z",
+   "topics": []
+  },
+  {
+   "name": "workout-api",
+   "description": "An API to log workouts, built with Django REST Framework, PostgreSQL, Redis and Celery. It is ready for real traffic: repeated requests never save a workout twice, there are request limits and the slow answers are cached.",
+   "url": "https://github.com/Aldepe/workout-api",
+   "language": "Python",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2026-12-18T17:09:14Z",
+   "topics": []
+  },
+  {
+   "name": "workout-web",
+   "description": "The web app for workout-api, made with Flutter Web: workout history, a form to log new ones safely even if you press twice, and statistics.",
+   "url": "https://github.com/Aldepe/workout-web",
+   "language": "Dart",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2026-12-18T17:09:17Z",
+   "topics": []
+  },
+  {
+   "name": "workout-lab",
+   "description": "A visual lab that puts workout-api under pressure and shows, live, how its request limits, duplicate protection, cache and retries behave.",
+   "url": "https://github.com/Aldepe/workout-lab",
+   "language": "Dart",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2026-12-18T17:09:20Z",
+   "topics": []
+  },
+  {
+   "name": "ALDEPE-VTT",
+   "description": "A virtual tabletop for fantasy role-playing campaigns, made with React, TypeScript and Supabase. Character sheets, lore wiki, notes, inventory and a tactical battle map with zoom, grid and tokens, with separate permissions for the game master and the players.",
+   "url": "https://github.com/Aldepe/ALDEPE-VTT",
+   "language": "TypeScript",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2026-06-17T18:48:21Z",
+   "topics": []
+  },
+  {
+   "name": "Archivo-Infernal",
+   "description": "The archive of a role-playing campaign: a timeline of events, a lore library, notes, character stats and a battlefield, with Supabase for accounts and data. It imports everything the group had written in Notion and spreadsheets.",
+   "url": "https://github.com/Aldepe/Archivo-Infernal",
+   "language": "JavaScript",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2026-06-01T20:38:39Z",
+   "topics": []
+  },
+  {
+   "name": "P-to-Calendario",
+   "description": "A calendar for a group of friends to find the day to play: everyone marks when they are free and the app suggests the best sessions. It sends email reminders and Discord messages through Supabase functions.",
+   "url": "https://github.com/Aldepe/P-to-Calendario",
+   "language": "JavaScript",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2026-06-13T17:14:05Z",
+   "topics": []
+  },
+  {
+   "name": "Aldepe-Cards",
+   "description": "A collectible card game for friends: open packs with an animated reveal, build a collection and trade cards. Admins create their own cards and packs; it runs on Supabase or in a local demo mode.",
+   "url": "https://github.com/Aldepe/Aldepe-Cards",
+   "language": "JavaScript",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2026-05-30T13:15:17Z",
+   "topics": []
+  },
+  {
+   "name": "alea-pokemon",
+   "description": "A technical test: a Spring Boot WebFlux API that reads the public PokéAPI and returns the heaviest, tallest and most experienced Pokémon. It validates its input, explains its errors clearly and has tests that cover over 90% of the code.",
+   "url": "https://github.com/Aldepe/alea-pokemon",
+   "language": "Java",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2026-03-02T14:11:21Z",
+   "topics": []
+  },
+  {
+   "name": "Habit-Tracker",
+   "description": "A habit tracker made in the master's System Design course, with NestJS and TypeScript. The code is split into modules (habits and social) with hexagonal architecture and its own tests.",
+   "url": "https://github.com/Aldepe/Habit-Tracker",
+   "language": "TypeScript",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2024-04-21T20:38:28Z",
+   "topics": []
+  },
+  {
+   "name": "car_app",
+   "description": "A Flutter mobile app with Firebase sign-up, sign-in, email verification and password recovery, and a catalogue of car models.",
+   "url": "https://github.com/Aldepe/car_app",
+   "language": "Dart",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2023-01-29T20:00:28Z",
+   "topics": []
+  },
+  {
+   "name": "cucumber-lasalle-cantame",
+   "description": "Behaviour tests with Cucumber and Java for an app where people hear messages from others nearby, written as readable scenarios in Spanish.",
+   "url": "https://github.com/Aldepe/cucumber-lasalle-cantame",
+   "language": "Java",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2024-03-07T15:32:16Z",
+   "topics": []
+  },
+  {
+   "name": "Practice_P1",
+   "description": "A Linux kernel module in C that controls LEDs with buttons on a single-board computer, using hardware interrupts, plus the shell scripts it runs.",
+   "url": "https://github.com/Aldepe/Practice_P1",
+   "language": "C",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2021-11-13T23:46:33Z",
+   "topics": []
+  },
+  {
+   "name": "Modelos_de_Desarrollo_Software",
+   "description": "A small Spring Boot service with a full delivery pipeline: GitHub Actions builds and tests it, tags a new version and publishes it as a Docker image, with the Kubernetes deployment ready.",
+   "url": "https://github.com/Aldepe/Modelos_de_Desarrollo_Software",
+   "language": "Java",
+   "stars": 1,
+   "forks": 0,
+   "lastPush": "2024-03-04T16:38:37Z",
+   "topics": []
+  }
+ ],
+ "languages": [
+  {
+   "language": "JavaScript",
+   "bytes": 850471,
+   "percent": 28.4
+  },
+  {
+   "language": "TypeScript",
+   "bytes": 820512,
+   "percent": 27.4
+  },
+  {
+   "language": "PLpgSQL",
+   "bytes": 377471,
+   "percent": 12.6
+  },
+  {
+   "language": "CSS",
+   "bytes": 296081,
+   "percent": 9.9
+  },
+  {
+   "language": "Dart",
+   "bytes": 265995,
+   "percent": 8.9
+  },
+  {
+   "language": "Java",
+   "bytes": 214642,
+   "percent": 7.2
+  },
+  {
+   "language": "Python",
+   "bytes": 75824,
+   "percent": 2.5
+  },
+  {
+   "language": "HTML",
+   "bytes": 31948,
+   "percent": 1.1
+  },
+  {
+   "language": "Other",
+   "bytes": 65766,
+   "percent": 2.2
+  }
+ ]
+}

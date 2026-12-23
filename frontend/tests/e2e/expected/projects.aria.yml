@@ -1,0 +1,93 @@
+- paragraph: "What I build when nobody asks me to: things for my friends, tests I was given and practice from the master's degree. Everything is on my GitHub."
+- article:
+  - heading "aldepe.github.io" [level=4]
+  - paragraph: /This website\. A Spring Boot backend with hexagonal architecture gathers my CV and my GitHub projects and exports them; the front end opens with a hand-made 3D intro and turns into a \d+[hmsp]+-style desktop\./
+  - paragraph: "/JavaScript Last change: Dec \\d+/"
+  - paragraph:
+    - link "Code":
+      - /url: https://github.com/Aldepe/aldepe.github.io
+- article:
+  - heading "workout-api" [level=4]
+  - paragraph: "An API to log workouts, built with Django REST Framework, PostgreSQL, Redis and Celery. It is ready for real traffic: repeated requests never save a workout twice, there are request limits and the slow answers are cached."
+  - paragraph: "/Python Last change: Dec \\d+/"
+  - paragraph:
+    - link "Code":
+      - /url: https://github.com/Aldepe/workout-api
+- article:
+  - heading "workout-web" [level=4]
+  - paragraph: "The web app for workout-api, made with Flutter Web: workout history, a form to log new ones safely even if you press twice, and statistics."
+  - paragraph: "/Dart Last change: Dec \\d+/"
+  - paragraph:
+    - link "Code":
+      - /url: https://github.com/Aldepe/workout-web
+- article:
+  - heading "workout-lab" [level=4]
+  - paragraph: A visual lab that puts workout-api under pressure and shows, live, how its request limits, duplicate protection, cache and retries behave.
+  - paragraph: "/Dart Last change: Dec \\d+/"
+  - paragraph:
+    - link "Code":
+      - /url: https://github.com/Aldepe/workout-lab
+- article:
+  - heading "Aldepe VTT" [level=4]
+  - paragraph: A virtual tabletop for fantasy role-playing campaigns, made with React, TypeScript and Supabase. Character sheets, lore wiki, notes, inventory and a tactical battle map with zoom, grid and tokens, with separate permissions for the game master and the players.
+  - paragraph: "/TypeScript Last change: Jun \\d+/"
+  - paragraph:
+    - link "See it live":
+      - /url: https://aldepe.github.io/ALDEPE-VTT/
+    - link "Code":
+      - /url: https://github.com/Aldepe/ALDEPE-VTT
+- article:
+  - heading "Archivo Infernal" [level=4]
+  - paragraph: "The archive of a role-playing campaign: a timeline of events, a lore library, notes, character stats and a battlefield, with Supabase for accounts and data. It imports everything the group had written in Notion and spreadsheets."
+  - paragraph: "/JavaScript Last change: Jun \\d+/"
+  - paragraph:
+    - link "Code":
+      - /url: https://github.com/Aldepe/Archivo-Infernal
+- article:
+  - heading "Game night calendar" [level=4]
+  - paragraph: "A calendar for a group of friends to find the day to play: everyone marks when they are free and the app suggests the best sessions. It sends email reminders and Discord messages through Supabase functions."
+  - paragraph: "/JavaScript Last change: Jun \\d+/"
+  - paragraph:
+    - link "Code":
+      - /url: https://github.com/Aldepe/P-to-Calendario
+- article:
+  - heading "Aldepe Cards" [level=4]
+  - paragraph: "A collectible card game for friends: open packs with an animated reveal, build a collection and trade cards. Admins create their own cards and packs; it runs on Supabase or in a local demo mode."
+  - paragraph: "/JavaScript Last change: May \\d+/"
+  - paragraph:
+    - link "See it live":
+      - /url: https://aldepe.github.io/Aldepe-Cards/
+    - link "Code":
+      - /url: https://github.com/Aldepe/Aldepe-Cards
+- article:
+  - heading "alea-pokemon" [level=4]
+  - paragraph: "/A technical test: a Spring Boot WebFlux API that reads the public PokéAPI and returns the heaviest, tallest and most experienced Pokémon\\. It validates its input, explains its errors clearly and has tests that cover over \\d+% of the code\\./"
+  - paragraph: "/Java Last change: Mar \\d+/"
+  - paragraph:
+    - link "Code":
+      - /url: https://github.com/Aldepe/alea-pokemon
+- article:
+  - heading "Habit-Tracker" [level=4]
+  - paragraph: A habit tracker made in the master's System Design course, with NestJS and TypeScript. The code is split into modules (habits and social) with hexagonal architecture and its own tests.
+  - paragraph: "/TypeScript Last change: Apr \\d+/"
+  - paragraph:
+    - link "Code":
+      - /url: https://github.com/Aldepe/Habit-Tracker
+- heading "From university" [level=4]
+- list:
+  - listitem:
+    - link "car app":
+      - /url: https://github.com/Aldepe/car_app
+    - text: Dart A Flutter mobile app with Firebase sign-up, sign-in, email verification and password recovery, and a catalogue of car models.
+  - listitem:
+    - link "cucumber-lasalle-cantame":
+      - /url: https://github.com/Aldepe/cucumber-lasalle-cantame
+    - text: Java Behaviour tests with Cucumber and Java for an app where people hear messages from others nearby, written as readable scenarios in Spanish.
+  - listitem:
+    - link "Practice P1":
+      - /url: https://github.com/Aldepe/Practice_P1
+    - text: C A Linux kernel module in C that controls LEDs with buttons on a single-board computer, using hardware interrupts, plus the shell scripts it runs.
+  - listitem:
+    - link "Modelos de Desarrollo Software":
+      - /url: https://github.com/Aldepe/Modelos_de_Desarrollo_Software
+    - text: "Java A small Spring Boot service with a full delivery pipeline: GitHub Actions builds and tests it, tags a new version and publishes it as a Docker image, with the Kubernetes deployment ready."

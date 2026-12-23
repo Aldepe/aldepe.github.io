@@ -1,0 +1,76 @@
+- banner:
+  - heading "Álvaro Delgado Pérez" [level=3]
+  - paragraph: Software Engineer | Java Backend & BPM Developer
+  - paragraph:
+    - text: Barcelona ·
+    - link "alvarodepe10@gmail.com":
+      - /url: mailto:alvarodepe10@gmail.com
+    - text: ·
+    - link "GitHub":
+      - /url: https://github.com/Aldepe
+    - text: ·
+    - link "LinkedIn":
+      - /url: https://www.linkedin.com/in/%C3%A1lvaro-delgado-p%C3%A9rez
+- heading "Profile" [level=4]
+- paragraph: Software Engineer with experience in banking projects, building and maintaining enterprise applications with Java, Spring Boot, IBM BPM and JavaScript. Background in incident analysis, monitoring, batch processing and production support for critical banking systems. Used to owning features from start to finish and working directly with the client to define requirements, in Agile teams with CI/CD and high-availability environments.
+- heading "Experience" [level=4]
+- article:
+  - text: /Software Developer \(BPM & JavaScript\) Babel · Unicaja Bank project \d+-\d+ - \d+-\d+/
+  - list:
+    - listitem: Led the end-to-end development of key business features in BPM, working with a high degree of autonomy.
+    - listitem: "Main technical contact for Unicaja: ran meetings with the client to gather requirements, agree on the technical design and keep development aligned with business needs."
+    - listitem: Built and improved BPM workflows and JavaScript solutions to simplify and modernise banking processes.
+    - listitem: Designed PostgreSQL database schemas and wrote and optimised SQL queries for backend integrations.
+- article:
+  - text: /Software Engineer, Java & BPM Developer NTT DATA · CaixaBank project \d+-\d+ - \d+-\d+/
+  - list:
+    - listitem: Developed and maintained backend services and microservices with Java and Spring Boot, including batch processes and REST APIs integrated with the bank's host systems.
+    - listitem: Delivered functional improvements to core IBM BPM processes using JavaScript, and maintained and evolved the frontend with Angular and TypeScript.
+    - listitem: "Provided level 2 and 3 production support for critical banking systems: incident analysis, troubleshooting and on-call rotations."
+    - listitem: Monitored applications with Grafana and Kibana and analysed data in PostgreSQL to detect issues before they reached users.
+    - listitem: Worked with CI/CD pipelines (GitLab, Jenkins, Docker, Kubernetes), applying Clean Code and SOLID in Scrum and Kanban teams.
+- article:
+  - text: /Teaching Assistant La Salle BCN \d+ - \d+/
+  - list:
+    - listitem: Prepared practical exercises and helped students with computer hardware and systems fundamentals.
+    - listitem: Supported lecturers in introductory computer science classes and in reviewing student projects.
+- heading "Education" [level=4]
+- list:
+  - listitem: /Master's degree · Software Development and Architecture La Salle BCN · \d+ - \d+/
+  - listitem: /Bachelor's degree · Computer Engineering La Salle BCN · \d+ - \d+/
+  - listitem: /Baccalaureate · Technical Baccalaureate La Salle TGN · \d+ - \d+/
+- heading "Technologies" [level=4]
+- term: Programming languages
+- definition: Java JavaScript TypeScript Python SQL
+- term: Backend and architecture
+- definition: Spring Boot REST APIs Microservices Hexagonal Architecture Clean Code SOLID Batch Processing Maven
+- term: Frontend and testing
+- definition: Angular JUnit Unit Testing Integration Testing
+- term: BPM and enterprise tools
+- definition: IBM BPM Maximo Jaspersoft Workflow Automation
+- term: Databases
+- definition: PostgreSQL MongoDB Neo4j
+- term: DevOps, cloud and observability
+- definition: Git GitLab Jenkins CI/CD Docker Kubernetes AWS Linux Grafana Kibana
+- term: Ways of working
+- definition: Scrum Kanban ITIL DevOps Incident Management Production Support
+- heading "Projects" [level=4]
+- list:
+  - listitem:
+    - link "aldepe.github.io":
+      - /url: https://github.com/Aldepe/aldepe.github.io
+    - text: · This site. A Spring Boot backend with hexagonal architecture that builds my CV site from several data sources.
+  - listitem:
+    - link "workout-api":
+      - /url: https://github.com/Aldepe/workout-api
+    - text: · Workout tracking API with idempotent writes, rate limiting and caching.
+  - listitem:
+    - link "workout-web":
+      - /url: https://github.com/Aldepe/workout-web
+    - text: · Flutter Web client for workout-api.
+  - listitem:
+    - link "workout-lab":
+      - /url: https://github.com/Aldepe/workout-lab
+    - text: · Visual lab that measures rate limiting, idempotency, caching and retries against the real API.
+- heading "Languages" [level=4]
+- paragraph: Catalan · Native speaker Spanish · Native speaker English · Advanced (C1)

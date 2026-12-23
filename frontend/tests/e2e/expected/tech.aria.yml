@@ -1,0 +1,40 @@
+- heading "Programming languages" [level=4]
+- text: Expert
+- paragraph: Java JavaScript TypeScript Python SQL
+- paragraph: "Used at: Babel, NTT DATA"
+- heading "Backend and architecture" [level=4]
+- text: Expert
+- paragraph: Spring Boot REST APIs Microservices Hexagonal Architecture Clean Code SOLID Batch Processing Maven
+- paragraph: "Used at: NTT DATA"
+- heading "Frontend and testing" [level=4]
+- text: Intermediate
+- paragraph: Angular JUnit Unit Testing Integration Testing
+- paragraph: "Used at: NTT DATA"
+- heading "BPM and enterprise tools" [level=4]
+- text: Advanced
+- paragraph: IBM BPM Maximo Jaspersoft Workflow Automation
+- paragraph: "Used at: NTT DATA"
+- heading "Databases" [level=4]
+- text: Advanced
+- paragraph: PostgreSQL MongoDB Neo4j
+- paragraph: "Used at: Babel, NTT DATA"
+- heading "DevOps, cloud and observability" [level=4]
+- text: Intermediate
+- paragraph: Git GitLab Jenkins CI/CD Docker Kubernetes AWS Linux Grafana Kibana
+- paragraph: "Used at: NTT DATA"
+- heading "Ways of working" [level=4]
+- text: Advanced
+- paragraph: Scrum Kanban ITIL DevOps Incident Management Production Support
+- paragraph: "Used at: NTT DATA"
+- heading "My public code on GitHub" [level=4]
+- paragraph: Share of each language in my public repositories. Most of the code I write at work is private.
+- list:
+  - listitem: /JavaScript \d+\.\d+%/
+  - listitem: /TypeScript \d+\.\d+%/
+  - listitem: /PLpgSQL \d+\.\d+%/
+  - listitem: CSS 9.9%
+  - listitem: Dart 8.9%
+  - listitem: Java 7.2%
+  - listitem: Python 2.5%
+  - listitem: HTML 1.1%
+  - listitem: Other 2.2%
