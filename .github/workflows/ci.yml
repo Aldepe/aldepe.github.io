@@ -1,9 +1,9 @@
 name: CI
 
+# Runs on every pull request, and as the first step of a publish: nothing goes online without passing.
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
@@ -26,13 +26,57 @@ jobs:
       - name: Build and test
         run: ./mvnw -B verify
 
-  frontend:
+  dependencies:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Audit frontend
+        working-directory: frontend
+        run: npm audit --audit-level=high
+
+      - name: Audit backend
+        run: |
+          (cd backend && ./mvnw -B -q dependency:list -DoutputFile=target/dependencies.txt)
+          node scripts/audit-java.js backend/target/dependencies.txt
+
+  # The complete site, built like the published one and tested in several browsers and devices.
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # Last good copy of the GitHub data (ADR-0009). Each run saves a new one.
+      - name: Restore last good copy
+        uses: actions/cache@v6
+        with:
+          path: site-data
+          key: github-snapshot-${{ github.run_id }}
+          restore-keys: github-snapshot-
+
+      - name: Export API to static files
+        working-directory: backend
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ./mvnw -B -DskipTests package
+          java -jar target/portfolio-*.jar --spring.profiles.active=export
 
       - uses: actions/setup-node@v7
         with:
@@ -40,7 +84,46 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Build
+      - name: Test and build frontend
+        working-directory: frontend
+        env:
+          # Name of the GoatCounter account. Without it no visits are counted (ADR-0022).
+          VITE_GOATCOUNTER: ${{ github.event_name != 'pull_request' && vars.GOATCOUNTER || '' }}
         run: |
           npm ci
+          npm test
           npm run build
+          cp -r dist/. ../build/site/
+          node scripts/check-weight.js
+
+      # A scheduled run only brings new data, so one browser is enough.
+      - name: Test the site in browsers
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps ${{ github.event_name == 'schedule' && 'chromium' || '' }}
+          npx playwright test ${{ github.event_name == 'schedule' && '--project=desktop' || '' }}
+
+      - name: Keep the report of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7
+
+      # On a pull request the site is kept to be downloaded and looked at before merging.
+      - name: Keep the site for review
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: build/site
+          retention-days: 7
+
+      # Kept for a month, so that Rollback can publish it again.
+      - name: Keep the site for publishing
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+          retention-days: 30
