@@ -96,7 +96,7 @@ export const robots = () => `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.
 // The sections live after the # of the address, so for a search engine they are all one page.
 export const sitemap = (day) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['', 'docs/'].map((path) => `  <url><loc>${SITE}${path}</loc><lastmod>${day}</lastmod></url>`).join('\n')}
+${['', 'docs/', 'privacy/'].map((path) => `  <url><loc>${SITE}${path}</loc><lastmod>${day}</lastmod></url>`).join('\n')}
 </urlset>
 `;
 

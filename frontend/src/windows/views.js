@@ -88,7 +88,8 @@ async function renderContact(body) {
             ${c.main ? `<button type="button" class="aero contact-copy" data-copy="${escape(c.value)}">${escape(tr('contact.copy'))}</button>` : ''}
           </span>
         </li>`).join('')}
-    </ul>`;
+    </ul>
+    <p class="contact-privacy"><a href="privacy/#${lang}">${escape(tr('contact.privacy'))}</a></p>`;
   // Many people use webmail, where the mail link opens nothing: copying the address always works.
   body.querySelector('.contact-copy').addEventListener('click', async (event) => {
     const button = event.currentTarget;

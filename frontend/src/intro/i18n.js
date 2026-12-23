@@ -129,6 +129,7 @@ const TEXTS = {
     'bar.introTitle': 'Watch the opening animation again',
     'contact.copy': 'Copy',
     'contact.copied': 'Copied!',
+    'contact.privacy': 'Privacy and terms',
   },
   ca: {
     'start.hint': 'Prem Enter o toca la pantalla',
@@ -220,6 +221,7 @@ const TEXTS = {
     'bar.introTitle': 'Torna a veure l\'animació del principi',
     'contact.copy': 'Copia',
     'contact.copied': 'Copiat!',
+    'contact.privacy': 'Privacitat i condicions',
   },
   es: {
     'start.hint': 'Pulsa Enter o toca la pantalla',
@@ -311,6 +313,7 @@ const TEXTS = {
     'bar.introTitle': 'Vuelve a ver la animación del principio',
     'contact.copy': 'Copiar',
     'contact.copied': '¡Copiado!',
+    'contact.privacy': 'Privacidad y condiciones',
   },
 };
 
