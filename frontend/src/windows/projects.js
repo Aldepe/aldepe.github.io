@@ -1,7 +1,7 @@
 // How each repository is shown in the Projects window. The text comes from the API;
 // this only adds what the API does not know: the group, a nicer title, a live link and a picture.
-const pictures = import.meta.glob('./assets/projects/*.jpg', { eager: true, import: 'default' });
-const picture = (name) => pictures[`./assets/projects/${name}.jpg`];
+const pictures = import.meta.glob('./assets/projects/*.webp', { eager: true, import: 'default' });
+const picture = (name) => pictures[`./assets/projects/${name}.webp`];
 
 export const FEATURED = {
   'aldepe.github.io': {},
