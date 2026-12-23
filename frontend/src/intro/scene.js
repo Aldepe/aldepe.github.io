@@ -46,8 +46,9 @@ const cvButton = document.getElementById('cv');
 const languages = document.getElementById('languages');
 const boot = document.getElementById('boot');
 
-// Phones and small machines get the light version: less detail and fewer pixels.
-const light = params.has('light') || matchMedia('(max-width: 820px), (pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4;
+// Phones, small machines and slow networks get the light version: less detail and fewer pixels.
+const slow = navigator.connection?.saveData || /2g|3g/.test(navigator.connection?.effectiveType ?? '');
+const light = params.has('light') || slow || matchMedia('(max-width: 820px), (pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4;
 const dpr = Math.min(window.devicePixelRatio || 1, light ? 1.25 : 2);
 // Without WebGL there is no scene, and the site starts on the desktop.
 let renderer = null;
