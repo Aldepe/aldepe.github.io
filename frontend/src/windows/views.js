@@ -8,7 +8,7 @@ import { escape } from '../ui/html.js';
 
 const when = ({ start, end, current }) => `${start} - ${current ? tr('win.now') : end}`;
 // Each block rises in a little after the one before.
-const rise = (i) => `class="rise" style="--i:${i}"`;
+const rise = (i, name = '') => `class="${name} rise" style="--i:${i}"`;
 
 // Small line drawings for the contact cards.
 const SHAPES = {
@@ -22,15 +22,15 @@ const glyph = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SHAPES[na
 async function renderAbout(body) {
   const { basics, languages } = await load(`resume.${lang}`);
   body.innerHTML = `
-    <figure class="about-photo" ${rise(0)}><img src="${aboutPhoto}" alt=""></figure>
-    <div class="about-head" ${rise(1)}>
+    <figure ${rise(0, 'about-photo')}><img src="${aboutPhoto}" alt=""></figure>
+    <div ${rise(1, 'about-head')}>
       <h3>${escape(basics.name)}</h3>
       <p class="about-role">${escape(basics.headline)}</p>
       <p class="about-city">${escape(basics.city)}</p>
     </div>
-    ${content.about.map((text, i) => `<p class="about-text" ${rise(i + 2)}>${escape(text)}</p>`).join('')}
+    ${content.about.map((text, i) => `<p ${rise(i + 2, 'about-text')}>${escape(text)}</p>`).join('')}
     <p ${rise(content.about.length + 2)}>${languages.map((l) => `<span class="chip">${escape(l.language)} · ${escape(l.fluency)}</span>`).join(' ')}</p>
-    <p class="about-links" ${rise(content.about.length + 3)}>
+    <p ${rise(content.about.length + 3, 'about-links')}>
       <a class="aero" href="#/cv">${escape(tr('about.more'))}</a>
       <a class="aero sun" href="#/contact">${escape(tr('bar.contact'))}</a>
     </p>`;
@@ -40,11 +40,11 @@ async function renderAbout(body) {
 async function renderLooking(body) {
   const { lead, available, roles, modes, places } = content.looking;
   const group = (i, key, items) => `
-    <section class="looking-group" ${rise(i)}><h4>${escape(tr(key))}</h4>
+    <section ${rise(i, 'looking-group')}><h4>${escape(tr(key))}</h4>
       <p>${items.map((x) => `<span class="chip">${escape(x)}</span>`).join('')}</p></section>`;
   body.innerHTML = `
-    <p class="looking-now" ${rise(0)}><span class="looking-dot"></span>${escape(available)}</p>
-    <p class="contact-lead" ${rise(1)}>${escape(lead)}</p>
+    <p ${rise(0, 'looking-now')}><span class="looking-dot"></span>${escape(available)}</p>
+    <p ${rise(1, 'contact-lead')}>${escape(lead)}</p>
     ${group(2, 'looking.roles', roles)}
     ${group(3, 'looking.modes', modes)}
     ${group(4, 'looking.places', places)}
@@ -54,7 +54,7 @@ async function renderLooking(body) {
 /** What others say, with a link to the full letter. */
 async function renderRecs(body) {
   body.innerHTML = RECOMMENDATIONS.map((r, i) => `
-    <article class="rec" ${rise(i)}>
+    <article ${rise(i, 'rec')}>
       ${r.quotes[lang].map((q, n) => `<blockquote class="rise" style="--i:${i + n + 1}">${escape(q)}</blockquote>`).join('')}
       <footer>
         <span class="contact-orb">${glyph('person')}</span>
@@ -77,7 +77,7 @@ async function renderContact(body) {
     { shape: 'pin', name: tr('contact.city'), value: basics.city },
   ];
   body.innerHTML = `
-    <p class="contact-lead" ${rise(0)}>${escape(tr('contact.lead'))}</p>
+    <p ${rise(0, 'contact-lead')}>${escape(tr('contact.lead'))}</p>
     <ul class="contact-cards">
       ${cards.map((c, i) => `
         <li ${rise(i + 1)}>
@@ -112,9 +112,9 @@ async function renderContact(body) {
 async function renderCv(body) {
   const cv = await load(`resume.${lang}`);
   const { basics } = cv;
-  const section = (i, key, html) => `<section class="cv-part" ${rise(i)}><h4>${escape(tr(key))}</h4>${html}</section>`;
+  const section = (i, key, html) => `<section ${rise(i, 'cv-part')}><h4>${escape(tr(key))}</h4>${html}</section>`;
   body.innerHTML = `
-    <header class="cv-head" ${rise(0)}>
+    <header ${rise(0, 'cv-head')}>
       <h3>${escape(basics.name)}</h3>
       <p class="cv-role">${escape(basics.headline)}</p>
       <p class="cv-reach">${escape(basics.city)} · <a href="mailto:${escape(basics.email)}">${escape(basics.email)}</a>
@@ -151,12 +151,12 @@ async function renderProjects(body) {
   const featured = Object.keys(FEATURED).filter((name) => byName.has(name)).map((name) => byName.get(name));
   const university = UNIVERSITY.filter((name) => byName.has(name)).map((name) => byName.get(name));
   body.innerHTML = `
-    <p class="contact-lead" ${rise(0)}>${escape(tr('projects.lead'))}</p>
+    <p ${rise(0, 'contact-lead')}>${escape(tr('projects.lead'))}</p>
     ${featured.map((r, i) => {
       const live = FEATURED[r.name].live;
       const img = picture(r.name);
       return `
-      <article class="project" ${rise(i + 1)}>
+      <article ${rise(i + 1, 'project')}>
         ${img ? `<a class="project-shot" href="${escape(live ?? r.url)}" target="_blank" rel="noopener"><img src="${img}" alt="" loading="lazy"></a>` : ''}
         <div class="project-text">
           <h4>${escape(titleOf(r.name, lang))}</h4>
@@ -173,7 +173,7 @@ async function renderProjects(body) {
       </article>`;
     }).join('')}
     ${university.length ? `
-    <section class="project-uni" ${rise(featured.length + 1)}>
+    <section ${rise(featured.length + 1, 'project-uni')}>
       <h4>${escape(tr('projects.uni'))}</h4>
       <ul>${university.map((r) => `
         <li><a href="${escape(r.url)}" target="_blank" rel="noopener">${escape(r.name.replace(/_/g, ' '))}</a>
@@ -199,7 +199,7 @@ async function renderTech(body) {
         const rank = LEVELS.indexOf(g.level) + 1;
         const where = usedAt(g);
         return `
-        <section class="tech-group" ${rise(i)}>
+        <section ${rise(i, 'tech-group')}>
           <div class="tech-top">
             <h4>${escape(g.name)}</h4>
             ${rank ? `<span class="tech-level" title="${escape(tr('tech.level')[rank - 1])}">
@@ -213,8 +213,8 @@ async function renderTech(body) {
     </div>
     ${code.length ? `
     <h4 ${rise(cv.skills.length)}>${escape(tr('tech.code'))}</h4>
-    <p class="muted" ${rise(cv.skills.length)}>${escape(tr('tech.codeNote'))}</p>
-    <ul class="tech-code" ${rise(cv.skills.length + 1)}>
+    <p ${rise(cv.skills.length, 'muted')}>${escape(tr('tech.codeNote'))}</p>
+    <ul ${rise(cv.skills.length + 1, 'tech-code')}>
       ${code.map((l, i) => `
         <li><span>${escape(l.language)}</span><span class="tech-bar"><i style="--w:${Math.max(2, l.percent)}%;--d:${i * 0.1}s"></i></span><span class="muted">${l.percent}%</span></li>`).join('')}
     </ul>` : ''}`;
