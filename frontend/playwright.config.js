@@ -14,6 +14,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   // The same expected text on every system and browser.
   snapshotPathTemplate: '{testDir}/expected/{arg}{ext}',
+  // Something new in a section counts as a change too, not only what is missing.
+  expect: { toMatchAriaSnapshot: { children: 'deep-equal' } },
   retries: process.env.CI ? 1 : 0,
   workers: 2,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
