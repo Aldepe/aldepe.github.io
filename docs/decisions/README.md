@@ -25,3 +25,4 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0019](0019-which-projects-and-how.md) | Which projects are shown, and with what picture |
 | [0020](0020-one-centered-window.md) | One window, always in the middle, and a button back to the intro |
 | [0021](0021-no-linkedin-section.md) | No LinkedIn section |
+| [0022](0022-quality-gates-and-measuring.md) | Publish only what passes the tests, hourly check with alerts, and visit counts without cookies |

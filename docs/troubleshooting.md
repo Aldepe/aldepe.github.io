@@ -15,8 +15,7 @@ creates `RestClient.Builder` is no longer part of the web MVC starter.
 - Build the client by hand with `RestClient.builder()`.
 
 **Chosen.** The starter. The builder comes configured with the app's Jackson setup and records
-metrics for every HTTP call, which the status panel will use later. Building it by hand would
-lose both.
+metrics for every HTTP call. Building it by hand would lose both.
 
 ## The packaged app cannot find the CV file
 
