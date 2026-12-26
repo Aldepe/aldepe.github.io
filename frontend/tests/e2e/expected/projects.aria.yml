@@ -1,4 +1,4 @@
-- paragraph: "What I build when nobody asks me to: things for my friends, tests I was given and practice from the master's degree. Everything is on my GitHub."
+- paragraph: "What I build when nobody asks me to: things for my family and friends, tests I was given and practice from the master's degree. Almost everything is on my GitHub."
 - article:
   - heading "aldepe.github.io" [level=4]
   - paragraph: /This website\. A Spring Boot backend with hexagonal architecture gathers my CV and my GitHub projects and exports them; the front end opens with a hand-made 3D intro and turns into a \d+[hmsp]+-style desktop\./
@@ -6,6 +6,10 @@
   - paragraph:
     - link "Code":
       - /url: https://github.com/Aldepe/aldepe.github.io
+- article:
+  - heading "Poultry shop accounts" [level=4]
+  - paragraph: An app to help my parents with the accounts of their poultry shop. Each sale and expense is written down on a big keypad, from the computer or the phone, and the total of the day is always in sight. It has a Spring Boot API with hexagonal architecture, an Angular website and sign-in with a code from the phone.
+  - paragraph: Java Angular PostgreSQL Private code
 - article:
   - heading "workout-api" [level=4]
   - paragraph: "An API to log workouts, built with Django REST Framework, PostgreSQL, Redis and Celery. It is ready for real traffic: repeated requests never save a workout twice, there are request limits and the slow answers are cached."

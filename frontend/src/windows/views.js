@@ -1,7 +1,7 @@
 // What each window shows. The key is also the route (#/about) and names the title in i18n.js.
 import aboutPhoto from './assets/about.webp';
 import { content, RECOMMENDATIONS } from './content.js';
-import { FEATURED, UNIVERSITY, picture, titleOf } from './projects.js';
+import { FEATURED, PRIVATE, UNIVERSITY, picture, titleOf } from './projects.js';
 import { pathHtml, wirePath } from './path.js';
 import { load } from '../api.js';
 import { lang, t as tr } from '../intro/i18n.js';
@@ -142,7 +142,32 @@ async function renderCv(body) {
   wirePath(body, cv);
 }
 
-/** My repositories: the main ones as cards with a picture, the university ones as a short list. */
+/** One project as a card. Without links when its code is private. */
+function projectCard({ name, title, description, chips, note, live, url }, i) {
+  const img = picture(name);
+  const image = `<img src="${img}" alt="" loading="lazy">`;
+  const link = live ?? url;
+  return `
+    <article ${rise(i, 'project')}>
+      ${!img ? '' : link
+        ? `<a class="project-shot" tabindex="-1" aria-hidden="true" href="${escape(link)}" target="_blank" rel="noopener">${image}</a>`
+        : `<span class="project-shot">${image}</span>`}
+      <div class="project-text">
+        <h4>${escape(title)}</h4>
+        <p>${escape(description ?? '')}</p>
+        <p class="project-foot">
+          ${chips.map((chip) => `<span class="chip">${escape(chip)}</span>`).join(' ')}
+          <span class="muted">${escape(note)}</span>
+        </p>
+        ${link ? `<p class="project-links">
+          ${live ? `<a class="aero sun" href="${escape(live)}" target="_blank" rel="noopener">${escape(tr('projects.live'))}</a>` : ''}
+          <a class="aero" href="${escape(url)}" target="_blank" rel="noopener">${escape(tr('projects.code'))}</a>
+        </p>` : ''}
+      </div>
+    </article>`;
+}
+
+/** My projects: the main ones as cards with a picture, the university ones as a short list. */
 async function renderProjects(body) {
   const repos = await load(`code/repositories.${lang}`);
   if (!repos.length) {
@@ -151,32 +176,24 @@ async function renderProjects(body) {
   }
   const byName = new Map(repos.map((r) => [r.name, r]));
   const month = (iso) => new Date(iso).toLocaleDateString(lang, { month: 'short', year: 'numeric' });
-  const featured = Object.keys(FEATURED).filter((name) => byName.has(name)).map((name) => byName.get(name));
+  const cards = Object.keys(FEATURED).filter((name) => byName.has(name)).flatMap((name) => {
+    const r = byName.get(name);
+    return [
+      {
+        name, title: titleOf(name, lang), description: r.description, chips: r.language ? [r.language] : [],
+        note: `${tr('projects.updated')}: ${month(r.lastPush)}`, live: FEATURED[name].live, url: r.url,
+      },
+      ...PRIVATE.filter((p) => p.after === name).map((p) => ({
+        name: p.name, title: p.title[lang], description: p.description[lang], chips: p.tech, note: tr('projects.private'),
+      })),
+    ];
+  });
   const university = UNIVERSITY.filter((name) => byName.has(name)).map((name) => byName.get(name));
   body.innerHTML = `
     <p ${rise(0, 'contact-lead')}>${escape(tr('projects.lead'))}</p>
-    ${featured.map((r, i) => {
-      const live = FEATURED[r.name].live;
-      const img = picture(r.name);
-      return `
-      <article ${rise(i + 1, 'project')}>
-        ${img ? `<a class="project-shot" tabindex="-1" aria-hidden="true" href="${escape(live ?? r.url)}" target="_blank" rel="noopener"><img src="${img}" alt="" loading="lazy"></a>` : ''}
-        <div class="project-text">
-          <h4>${escape(titleOf(r.name, lang))}</h4>
-          <p>${escape(r.description ?? '')}</p>
-          <p class="project-foot">
-            ${r.language ? `<span class="chip">${escape(r.language)}</span>` : ''}
-            <span class="muted">${escape(tr('projects.updated'))}: ${escape(month(r.lastPush))}</span>
-          </p>
-          <p class="project-links">
-            ${live ? `<a class="aero sun" href="${escape(live)}" target="_blank" rel="noopener">${escape(tr('projects.live'))}</a>` : ''}
-            <a class="aero" href="${escape(r.url)}" target="_blank" rel="noopener">${escape(tr('projects.code'))}</a>
-          </p>
-        </div>
-      </article>`;
-    }).join('')}
+    ${cards.map((card, i) => projectCard(card, i + 1)).join('')}
     ${university.length ? `
-    <section ${rise(featured.length + 1, 'project-uni')}>
+    <section ${rise(cards.length + 1, 'project-uni')}>
       <h4>${escape(tr('projects.uni'))}</h4>
       <ul>${university.map((r) => `
         <li><a href="${escape(r.url)}" target="_blank" rel="noopener">${escape(r.name.replace(/_/g, ' '))}</a>

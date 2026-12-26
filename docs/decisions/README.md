@@ -28,3 +28,4 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0022](0022-quality-gates-and-measuring.md) | Publish only what passes the tests, hourly check with alerts, and visit counts without cookies |
 | [0023](0023-career-path-in-the-cv.md) | The career path as a climb up a hill, inside the CV |
 | [0024](0024-desktop-by-time-of-day.md) | The desktop follows the time of day |
+| [0025](0025-projects-with-private-code.md) | Projects with private code are written by hand |
