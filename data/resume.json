@@ -144,6 +144,11 @@
       "keywords": ["Java", "Spring Boot", "GitHub Actions"]
     },
     {
+      "name": "Poultry shop accounts",
+      "description": "Web app for my parents to keep the accounts of their shop, with sales, expenses and two-step sign-in. A Spring Boot API with hexagonal architecture and an Angular front end. Private code.",
+      "keywords": ["Java", "Spring Boot", "Angular", "PostgreSQL"]
+    },
+    {
       "name": "workout-api",
       "description": "Workout tracking API with idempotent writes, rate limiting and caching.",
       "url": "https://github.com/Aldepe/workout-api",

@@ -57,7 +57,7 @@ export function plainCv({ basics, work, education, skills, languages, projects }
     <h2>Skills</h2>
     ${list(skills.map((g) => escape(`${g.name}: ${g.keywords.join(', ')}`)))}
     <h2>Projects</h2>
-    ${list(projects.map((p) => `${link(p.url, p.name)}: ${escape(p.description)}`))}
+    ${list(projects.map((p) => `${p.url ? link(p.url, p.name) : escape(p.name)}: ${escape(p.description)}`))}
     <h2>Languages</h2>
     ${list(languages.map((l) => escape(`${l.language}: ${l.fluency}`)))}
   </main>`;
@@ -75,7 +75,7 @@ ${work.map((job) => `- ${job.position}, ${job.name} (${period(job)})`).join('\n'
 
 ## Projects
 
-${projects.map((p) => `- [${p.name}](${p.url}): ${p.description}`).join('\n')}
+${projects.map((p) => `- ${p.url ? `[${p.name}](${p.url})` : p.name}: ${p.description}`).join('\n')}
 
 ## Data
 

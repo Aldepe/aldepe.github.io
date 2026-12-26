@@ -137,7 +137,7 @@ async function renderCv(body) {
     ${section(5, 'cv.skills', `<dl class="cv-skills">${cv.skills.map((g) => `
       <dt>${escape(g.name)}</dt><dd>${g.keywords.map((k) => `<span class="chip">${escape(k)}</span>`).join('')}</dd>`).join('')}</dl>`)}
     ${section(6, 'cv.projects', `<ul class="cv-projects">${cv.projects.map((p) => `
-      <li><a href="${escape(p.url)}" target="_blank" rel="noopener">${escape(p.name)}</a> · ${escape(p.description)}</li>`).join('')}</ul>`)}
+      <li>${p.url ? `<a href="${escape(p.url)}" target="_blank" rel="noopener">${escape(p.name)}</a>` : `<b>${escape(p.name)}</b>`} · ${escape(p.description)}</li>`).join('')}</ul>`)}
     ${section(7, 'win.languages', `<p>${cv.languages.map((l) => `<span class="chip">${escape(l.language)} · ${escape(l.fluency)}</span>`).join(' ')}</p>`)}`;
   wirePath(body, cv);
 }

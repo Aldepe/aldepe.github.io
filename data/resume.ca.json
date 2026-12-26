@@ -144,6 +144,11 @@
       "keywords": ["Java", "Spring Boot", "GitHub Actions"]
     },
     {
+      "name": "Comptes de la polleria",
+      "description": "Aplicació web perquè els meus pares portin els comptes de la seva botiga, amb vendes, despeses i inici de sessió en dos passos. Una API Spring Boot amb arquitectura hexagonal i un frontend en Angular. Codi privat.",
+      "keywords": ["Java", "Spring Boot", "Angular", "PostgreSQL"]
+    },
+    {
       "name": "workout-api",
       "description": "API per registrar entrenaments amb escriptures idempotents, limitació de peticions i memòria cau.",
       "url": "https://github.com/Aldepe/workout-api",

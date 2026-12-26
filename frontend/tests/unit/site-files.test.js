@@ -17,6 +17,12 @@ test('the plain CV has every job and escapes the text', () => {
   expect(html).toContain('&lt;b&gt;bold&lt;/b&gt;');
 });
 
+test('a project without a link shows only its name', () => {
+  const projects = [{ name: 'Private one', description: 'Text' }];
+  expect(plainCv({ ...resume, projects })).toContain('<li>Private one: Text</li>');
+  expect(llms({ ...resume, projects })).toContain('- Private one: Text');
+});
+
 test('no public text has a phone number', () => {
   const all = [JSON.stringify(structuredData(resume)), plainCv(resume), llms(resume)].join('\n');
   expect(all).not.toMatch(/\+34|\b\d{3}[ .-]?\d{2,3}[ .-]?\d{2,3}[ .-]?\d{2,3}\b/);
