@@ -59,6 +59,7 @@ let renderer = null;
 try {
   renderer = new THREE.WebGLRenderer({ antialias: true, failIfMajorPerformanceCaveat: true, preserveDrawingBuffer: import.meta.env.DEV && params.has('debug') });
   renderer.setPixelRatio(dpr);
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   stage.append(renderer.domElement);
 } catch (error) {
   console.warn('No WebGL, the intro is skipped.', error);
@@ -129,14 +130,14 @@ function build(pieces, photo) {
     ...['-', '+'].flatMap((side) => [[hero.bones[`hand${side}`], 0, -0.004, 0.045, 0.034], [hero.bones[`hand${side}`], 0, -0.03, 0.105, 0.028]]),
   ];
   if (light) for (const part of [swivel, dragon.group, desk.mug, desk.die]) part.traverse((o) => { o.castShadow = false; });
-  const lights = createLight(renderer, scene, period, light);
+  createLight(renderer, scene, period, light);
   // What the glossy desk reflects: the things on it, his arms and the lights they need.
   if (!light) {
     mirror = createMirror(DESK_TOP);
     mirror.apply(desk.top.material);
     const reflected = [desk.things, monitor.group, dragon.group, hero.hoodie, ...hero.hands];
     for (const part of reflected) part.traverse((o) => !o.userData.isOutline && o.layers.enable(MIRRORED));
-    for (const lamp of [lights.sun, lights.fill, lights.screen]) lamp.layers.enable(MIRRORED);
+    scene.traverse((o) => o.isLight && o.layers.enable(MIRRORED));
   }
 }
 
@@ -189,8 +190,8 @@ const now = () => performance.now() / 1000;
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const smooth01 = (t, a, b) => THREE.MathUtils.smoothstep(t, a, b);
 
-// "idle": typing, with a hello now and then. "zoom": into the screen. "done": the page.
-let state = 'idle';
+// "loading". "idle": typing, with a hello now and then. "zoom": into the screen. "done": the page.
+let state = 'loading';
 let zoomStart = 0;
 const clock = new THREE.Timer();
 
@@ -282,7 +283,7 @@ function burst() {
 }
 
 function beginZoom() {
-  if (state !== 'idle' || !hero) return;
+  if (state !== 'idle') return;
   burst();
   start.classList.add('pressed');
   languages.classList.add('gone');
@@ -337,7 +338,7 @@ window.addEventListener('keydown', (e) => {
 
 /** Starts a scene now, if he is not busy with another one. */
 function tryAct(name) {
-  if (state !== 'idle' || !hero) return;
+  if (state !== 'idle') return;
   if (act && act.name !== 'hello') return;
   resetProps();
   startAct(name, clock.getElapsed());
@@ -396,14 +397,14 @@ function pick(e) {
 const TIPS = Object.fromEntries(['die', 'mug', 'dragon', 'window', 'hero'].map((k) => [k, tr(`tip.${k}`)]));
 let lastHover = 0;
 stage.addEventListener('pointermove', (e) => {
-  if (!hero || state !== 'idle' || performance.now() - lastHover < 90) return;
+  if (state !== 'idle' || performance.now() - lastHover < 90) return;
   lastHover = performance.now();
   const name = pick(e);
   stage.style.cursor = name ? 'pointer' : 'default';
   stage.title = name ? TIPS[name] : '';
 });
 stage.addEventListener('pointerdown', (e) => {
-  if (hero && state === 'idle') {
+  if (state === 'idle') {
     const name = pick(e);
     if (name === 'die') {
       return tryAct('dice');
@@ -893,17 +894,22 @@ console.log('Curious? Everything in this room is made in code with three.js, wit
 /** Loads the photo and the character made at build time, then starts the scene. */
 async function loadScene() {
   try {
-    // Without the photo he gets a sculpted face.
-    const photo = await loadFacePhoto().catch(() => null);
-    // A link straight to a section is already on the desktop: the character is not needed.
+    // A link straight to a section goes to the desktop at once: the character is not needed.
+    await new Promise((resolve) => setTimeout(resolve));
     if (state === 'done') return;
-    const pieces = await loadBaked(`./intro/${light ? 'hero-lite' : 'hero'}.bin`);
+    // Without the photo he gets a sculpted face.
+    const [pieces, photo] = await Promise.all([loadBaked(`./intro/${light ? 'hero-lite' : 'hero'}.bin`), loadFacePhoto().catch(() => null)]);
     if (state === 'done') return;
     build(pieces, photo);
     resize();
+    // The graphics card gets everything ready at once, while the page still answers.
+    await renderer.compileAsync(scene, camera);
+    if (state === 'done') return;
+    state = 'idle';
+    clock.reset();
+    frame();
     boot.classList.add('gone');
     start.classList.add('on');
-    clock.reset();
     renderer.setAnimationLoop(frame);
   } catch (error) {
     console.error(error);

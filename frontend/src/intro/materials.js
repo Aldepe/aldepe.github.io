@@ -263,7 +263,9 @@ export function material(kind, { photo = null, beard = 0x1b1412, glow = 0.25, un
     ...(clear ? { transparent: true, opacity: 0.4, depthWrite: false } : {}),
     ...options,
   });
-  const defines = { [kind.toUpperCase()]: 1, ...(photo && { PHOTO: 1 }), ...(under && { UNDER: 1 }), ...(kind === 'skin' && !simple && { GLOW: 1 }), ...(RIM[kind] && { RIM: `vec2(${RIM[kind].map((v) => v.toFixed(2))})` }) };
+  // Only what the code above asks for: each different set is one more program to prepare at the start.
+  const own = ['skin', 'hair'].includes(kind);
+  const defines = { ...(own && { [kind.toUpperCase()]: 1 }), ...(photo && { PHOTO: 1 }), ...(under && { UNDER: 1 }), ...(kind === 'skin' && !simple && { GLOW: 1 }), ...(RIM[kind] && { RIM: `vec2(${RIM[kind].map((v) => v.toFixed(2))})` }) };
   Object.assign(m.defines, defines);
   const uniforms = {
     ...SHARED,
@@ -294,7 +296,7 @@ export function material(kind, { photo = null, beard = 0x1b1412, glow = 0.25, un
     if (clear) f = f.replace('#include <opaque_fragment>', `${CLEAR_ALPHA}\n#include <opaque_fragment>`);
     shader.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => `${kind}${photo ? '-photo' : ''}${under ? '-under' : ''}`;
+  m.customProgramCacheKey = () => (own || clear || kind === 'cloth' ? kind : '');
   return m;
 }
 

@@ -29,12 +29,15 @@ const BLEND = /* glsl */ `
     seen /= 6.0;
     float facing = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 1.5);
     float amount = seen.a * exp(-high * 3.4) * mix(0.3, 0.78, facing) * uMirrorOn;
-    outgoingLight = mix(outgoingLight, seen.rgb / max(seen.a, 0.001), amount);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, seen.rgb / max(seen.a, 0.001), amount);
   }
 `;
 
 export function createMirror(height, amount = 1) {
-  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  const target = new THREE.WebGLRenderTarget(4, 4, { colorSpace: THREE.SRGBColorSpace, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  // Painted with the final colours, like the canvas. Otherwise three.js makes every material twice, and
+  // the page takes much longer to start.
+  target.isXRRenderTarget = true;
   target.depthTexture = new THREE.DepthTexture(4, 4);
   const camera = new THREE.PerspectiveCamera();
   camera.layers.set(MIRRORED);
@@ -63,7 +66,7 @@ export function createMirror(height, amount = 1) {
           .replace('#include <project_vertex>', '#include <project_vertex>\nvMirror = uMirrorMatrix * modelMatrix * vec4(transformed, 1.0);');
         shader.fragmentShader = shader.fragmentShader
           .replace('#include <common>', `#define DESK ${height.toFixed(4)}\n#include <common>\n${PARS}`)
-          .replace('#include <opaque_fragment>', `${BLEND}\n#include <opaque_fragment>`);
+          .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>\n${BLEND}`);
       };
       const key = material.customProgramCacheKey();
       material.customProgramCacheKey = () => `${key}-mirror`;

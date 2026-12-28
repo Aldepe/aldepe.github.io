@@ -103,5 +103,4 @@ export function createLight(renderer, scene, period, light) {
     lamp.position.set(0.62, 0.92, -0.42);
     scene.add(lamp);
   }
-  return { sun, fill, screen, look };
 }
