@@ -141,6 +141,22 @@ function build(pieces, photo) {
 
 // --- Page that takes over at the end. ---
 
+// How many pixels the scene is drawn with. The page that comes after always has all of them.
+let sharp = dpr;
+function sharpen(ratio) {
+  sharp = ratio;
+  renderer?.setPixelRatio(sharp);
+  mirror?.resize((width * sharp) / 2, (height * sharp) / 2);
+}
+/** When it goes under 40 frames per second, the scene gets fewer pixels, so it keeps moving well. */
+let pace = 1 / 60;
+function keepPace(delta) {
+  pace += (Math.min(delta, 0.1) - pace) * 0.02;
+  if (pace < 1 / 40 || sharp <= 1) return;
+  pace = 1 / 60;
+  sharpen(Math.max(1, sharp - 0.5));
+}
+
 const pageCanvas = document.getElementById('desktop');
 const pageCtx = pageCanvas.getContext('2d');
 const links = [...page.querySelectorAll('a')];
@@ -161,7 +177,7 @@ function resize() {
   pageCanvas.style.width = `${width}px`;
   pageCanvas.style.height = `${height}px`;
   monitor?.fit(camera.aspect);
-  mirror?.resize((width * dpr) / 2, (height * dpr) / 2);
+  sharpen(sharp);
   layout(width, height).icons.forEach((icon, i) => {
     Object.assign(links[i].style, { left: `${icon.x}px`, top: `${icon.y}px`, width: `${icon.w}px`, height: `${icon.h}px` });
   });
@@ -802,6 +818,7 @@ function frame() {
   clock.update();
   const delta = Math.min(clock.getDelta(), 0.05);
   const time = clock.getElapsed();
+  keepPace(clock.getDelta());
 
   const freeze = window.intro?.freeze;
   if (freeze) {
@@ -857,8 +874,11 @@ function frame() {
   bubbleAt.project(camera);
   placeBubble((bubbleAt.x * 0.5 + 0.5) * width, (-bubbleAt.y * 0.5 + 0.5) * height);
 
-  drawScreen(screenCtx);
-  screenTexture.needsUpdate = true;
+  // From far away the monitor can go at half the pace.
+  if (state === 'zoom' || frames % 2) {
+    drawScreen(screenCtx);
+    screenTexture.needsUpdate = true;
+  }
   mirror?.render(renderer, scene, camera);
   renderer.render(scene, camera);
 }
