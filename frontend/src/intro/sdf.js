@@ -53,14 +53,6 @@ export function roundBox(cx, cy, cz, hx, hy, hz, r) {
   };
 }
 
-/** A ring lying flat (around the y axis). */
-export function torus(cx, cy, cz, R, r, sx = 1, sz = 1) {
-  return (x, y, z) => {
-    const qx = Math.hypot((x - cx) / sx, (z - cz) / sz) - R;
-    return Math.hypot(qx, y - cy) - r;
-  };
-}
-
 /** Soft union: blends two shapes with a fillet of size k. */
 export function smin(a, b, k) {
   const h = Math.max(k - Math.abs(a - b), 0) / k;

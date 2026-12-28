@@ -118,7 +118,7 @@ export function cloth(x, y, z) {
 
 /** The hoodie and the head, for the shade that one leaves on the other. */
 const { centre: C, scale } = HEAD;
-export const headAt = (x, y, z) => (y < 0.36 ? 1 : face((x - C.x) / scale, (y - C.y) / scale, (z - C.z) / scale) * scale);
+const headAt = (x, y, z) => (y < 0.36 ? 1 : face((x - C.x) / scale, (y - C.y) / scale, (z - C.z) / scale) * scale);
 export const dressed = (x, y, z) => Math.min(hoodie(x, y, z), headAt(x, y, z));
 
 /** Splits a soft step between two bones and the one half way: list gets [bone, weight]. */

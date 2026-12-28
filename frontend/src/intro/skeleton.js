@@ -46,7 +46,7 @@ export const FINGERS = [
   { at: V(-0.0262, -0.0034, 0.0765), open: -0.12, long: [0.0258, 0.0165, 0.0152], thick: [0.0078, 0.0072, 0.0066, 0.0058] },
 ];
 /** How bent the fingers are when they are sculpted. */
-export const FINGER_BIND = [0.2, 0.4, 0.25];
+const FINGER_BIND = [0.2, 0.4, 0.25];
 /** The thumb: where it starts, the direction of its first piece, its three lengths and its thickness. */
 export const THUMB = { at: V(0.021, -0.006, 0.014), to: V(0.64, -0.3, 0.71).normalize(), long: [0.037, 0.0275, 0.0215], thick: [0.0125, 0.0106, 0.0096, 0.008], bind: [0.2, 0.22] };
 

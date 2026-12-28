@@ -814,11 +814,13 @@ function placeCamera(t) {
 }
 
 const bubbleAt = new V();
+let frames = 0;
 function frame() {
+  frames += 1;
   clock.update();
+  keepPace(clock.getDelta());
   const delta = Math.min(clock.getDelta(), 0.05);
   const time = clock.getElapsed();
-  keepPace(clock.getDelta());
 
   const freeze = window.intro?.freeze;
   if (freeze) {
@@ -923,7 +925,7 @@ if (import.meta.env.DEV && params.has('debug')) {
     at(t) { this.hold = () => placeCamera(t); },
     play(name, forced) { forcedRoll = forced ?? 0; resetProps(); startAct(name, clock.getElapsed()); },
     get dragon() { return dragon; },
-    get silla() { return room.seat; },
+    get chair() { return room.seat; },
   };
 }
 
