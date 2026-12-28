@@ -1,5 +1,5 @@
 import { ellipsoid, roundCone, roundBox, smin, smax, noise } from '../src/intro/sdf.js';
-import { step, face } from '../src/intro/headshape.js';
+import { step, face, mask } from '../src/intro/headshape.js';
 import { COLORS } from '../src/intro/colors.js';
 import { JOINT, TO_ELBOW, TO_WRIST, HEAD, boneAt } from '../src/intro/skeleton.js';
 
@@ -153,10 +153,13 @@ export function hoodieBones(x, y, z) {
   return list.map(([name, w]) => [boneAt[name], w]);
 }
 
-/** The neck bends between the head and the chest. In the units of the head. */
+/**
+ * The neck bends between the head and the chest, in the units of the head. The jaw goes whole with the
+ * head, like the beard that grows on it.
+ */
 export function headBones(x, y, z) {
   const h = y * scale + C.y + z * 0.3;
   const list = [];
-  between(list, 'chest', 'neck', 'head', step(0.4, 0.575, h), 1);
+  between(list, 'chest', 'neck', 'head', Math.max(step(0.4, 0.575, h), step(0.03, 0.005, mask(x, y, z))), 1);
   return list.map(([name, w]) => [boneAt[name], w]);
 }

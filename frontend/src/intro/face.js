@@ -140,7 +140,7 @@ export function createGlasses() {
   for (const s of [-1, 1]) {
     // The arm goes back over the ear and bends down behind it.
     const z = GLASSES_Z - 0.076 ** 2 * 1.7 + 0.0012;
-    const path = new THREE.CatmullRomCurve3([[0.0745, 0.0125, z], [0.079, 0.0127, z - 0.004], [0.0805, 0.0135, 0.05], [0.0815, 0.0185, 0.004], [0.082, 0.0135, -0.017], [0.081, -0.002, -0.028]].map(([x, y, d]) => new THREE.Vector3(s * x, y, d)));
+    const path = new THREE.CatmullRomCurve3([[0.0745, 0.0125, z], [0.079, 0.0127, z - 0.004], [0.0805, 0.0135, 0.05], [0.0808, 0.0185, 0.004], [0.0785, 0.013, -0.018], [0.073, -0.002, -0.027]].map(([x, y, d]) => new THREE.Vector3(s * x, y, d)));
     const arm = new THREE.TubeGeometry(path, 30, 0.0021, 8);
     g.add(solid(arm, KIND.satin, { ...black, roughness: 0.5 }));
   }

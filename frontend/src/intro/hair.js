@@ -262,10 +262,10 @@ export function beardGeometry(light = false) {
     const lip = p.y > -0.062 && Math.abs(p.x) < 0.04 && p.z > 0.05;
     const lean = (random() - 0.5) * 0.7;
     locks.add(mask, p, {
-      // Down and out; the moustache opens to both sides.
-      flow: (q, n, t, out) => (lip ? out.set(Math.sign(q.x) * 1.1 + lean, -0.75, 0) : out.set(q.x * 9 + lean, -1, 0.15)),
-      length: Math.min(0.0058 + 0.0036 * step(0.05, 0.1, -p.y), lip ? Math.max(0.003, -lipsAt(p.x, p.y) * 1.1) : 1) * (0.75 + random() * 0.5), width: ((light ? 0.0018 : 0.0009) + random() * 0.0005) * (0.45 + 0.55 * much), thick: 0.6,
-      lift: (t) => (0.0002 + t * 0.0015) * much,
+      // Down and out; the moustache opens to both sides, and under the chin they go back.
+      flow: (q, n, t, out) => (lip ? out.set(Math.sign(q.x) * 1.1 + lean, -0.75, 0) : out.set(q.x * 9 + lean, -1, 0.15 - 2.5 * step(0.1, 0.7, -n.y))),
+      length: Math.min(0.0048 + 0.0016 * step(0.05, 0.1, -p.y), lip ? Math.max(0.003, -lipsAt(p.x, p.y) * 1.1) : 1) * (0.75 + random() * 0.5), width: ((light ? 0.0018 : 0.0009) + random() * 0.0005) * (0.45 + 0.55 * much), thick: 0.6,
+      lift: (t) => (0.0002 + t * 0.001) * much,
       tone: 0.75 + random() * 0.75, under: 0.3, steps: 2, sides: 3, round: 0.35,
     });
   }
