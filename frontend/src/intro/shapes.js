@@ -110,3 +110,17 @@ export function canvasTexture(w, h, draw) {
   t.anisotropy = 8;
   return t;
 }
+
+/** The same shape for the other side of the body: turned like in a mirror, and moved by the bones of that side. */
+export function mirrored(geometry, otherSide = 0) {
+  const g = geometry.clone();
+  for (const name of ['position', 'normal']) {
+    const { array } = g.attributes[name];
+    for (let i = 0; i < array.length; i += 3) array[i] *= -1;
+  }
+  const bones = g.attributes.skinIndex?.array;
+  if (bones) for (let i = 0; i < bones.length; i++) bones[i] += otherSide;
+  const index = g.index.array;
+  for (let i = 0; i < index.length; i += 3) [index[i], index[i + 1]] = [index[i + 1], index[i]];
+  return g;
+}

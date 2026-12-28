@@ -9,6 +9,11 @@ import { FONT, PALETTE, ROOM } from './theme.js';
 // a yellow D20 and a pile of role-playing books.
 
 export const DESK_TOP = 0.12;
+/** Where the mug and the die are while nobody touches them, and where the coffee goes if the mug falls. */
+export const MUG_HOME = new THREE.Vector3(0.32, DESK_TOP, 0.42);
+export const MUG_TURN = -0.56;
+export const SPILL = new THREE.Vector3(0.81, 0, -0.59);
+export const DIE_HOME = new THREE.Vector3(0.2, DESK_TOP + 0.025, 0.55);
 const TOP = { w: 1.3, d: 0.86, z: 0.6 };
 
 /** Lays a shape that was made standing up. */
@@ -329,12 +334,12 @@ export function createDesk() {
   things.add(board);
 
   const cup = mug();
-  cup.group.position.set(0.32, DESK_TOP, 0.42);
-  cup.group.rotation.y = 2.2;
+  cup.group.position.copy(MUG_HOME);
+  cup.group.rotation.y = MUG_TURN;
   things.add(cup.group);
 
   const die = d20();
-  die.position.set(0.3, DESK_TOP + 0.025, 0.56);
+  die.position.copy(DIE_HOME);
   die.rotation.set(0.4, 0.6, 0.2);
   things.add(die);
 

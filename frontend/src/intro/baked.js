@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
 // The file with the meshes made at build time. Each mesh has a name and keeps its points, normals,
-// colours, triangles and four extra numbers (see materials.js). Numbers are stored small (16 and
-// 8 bits) and the whole file is gzipped.
+// colours, triangles, four extra numbers (see materials.js) and, if it bends, the bones that move each
+// point. Numbers are stored small (16 and 8 bits) and the whole file is gzipped.
 //
 // Layout: 4 bytes with the length of a JSON header, the header, then the data.
 
@@ -11,6 +11,8 @@ const PARTS = [
   ['normal', Int8Array, 3],
   ['color', Uint8Array, 3],
   ['extra', Uint8Array, 4],
+  ['skinIndex', Uint8Array, 4],
+  ['skinWeight', Uint8Array, 4],
 ];
 
 const pad4 = (n) => (n + 3) & ~3;
@@ -39,8 +41,8 @@ export function packMeshes(pieces) {
       position[i] = Math.round(((pos[i] - min.getComponent(axis)) / size.getComponent(axis)) * 65535 - 32768);
     }
     const normal = Int8Array.from(g.attributes.normal.array, (v) => Math.round(v * 127));
-    const color = Uint8Array.from(g.attributes.color.array, (v) => Math.round(Math.min(1, Math.max(0, v)) * 255));
-    const extra = Uint8Array.from(g.attributes.extra.array, (v) => Math.round(Math.min(1, Math.max(0, v)) * 255));
+    const part = (from) => Uint8Array.from(g.attributes[from].array, (v) => Math.round(Math.min(1, Math.max(0, v)) * 255));
+    const bones = g.attributes.skinIndex ? [add(Uint8Array.from(g.attributes.skinIndex.array)), add(part('skinWeight'))] : [];
     // Triangles are stored as the difference from the previous index: small numbers pack well.
     const index = g.index.array;
     const delta = new Int32Array(index.length);
@@ -51,7 +53,8 @@ export function packMeshes(pieces) {
       triangles: index.length,
       min: min.toArray(),
       size: size.toArray(),
-      at: [add(position), add(normal), add(color), add(extra), add(delta)],
+      index: add(delta),
+      at: [add(position), add(normal), add(part('color')), add(part('extra')), ...bones],
     });
   }
   const json = new TextEncoder().encode(JSON.stringify(header));
@@ -64,7 +67,7 @@ export function packMeshes(pieces) {
 }
 
 /** Turns the bytes back into geometries, by name. Runs in the browser. */
-function unpackMeshes(buffer) {
+export function unpackMeshes(buffer) {
   const view = new DataView(buffer);
   const length = view.getUint32(0, true);
   const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, length)));
@@ -72,8 +75,10 @@ function unpackMeshes(buffer) {
   return Object.fromEntries(header.map((mesh) => {
     const g = new THREE.BufferGeometry();
     const n = mesh.count;
-    PARTS.forEach(([name, Type, size], k) => {
-      const raw = new Type(buffer, start + mesh.at[k], n * size);
+    mesh.at.forEach((at, k) => {
+      const [name, Type, size] = PARTS[k];
+      const raw = new Type(buffer, start + at, n * size);
+      if (name === 'skinIndex') return g.setAttribute(name, new THREE.BufferAttribute(raw, size));
       const values = new Float32Array(n * size);
       for (let i = 0; i < raw.length; i++) {
         if (name === 'position') {
@@ -84,7 +89,7 @@ function unpackMeshes(buffer) {
       }
       g.setAttribute(name, new THREE.BufferAttribute(values, size));
     });
-    const delta = new Int32Array(buffer, start + mesh.at[4], mesh.triangles);
+    const delta = new Int32Array(buffer, start + mesh.index, mesh.triangles);
     const index = new Uint32Array(mesh.triangles);
     let last = 0;
     for (let i = 0; i < delta.length; i++) index[i] = last = last + delta[i];

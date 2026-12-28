@@ -110,45 +110,70 @@ function cover(scene, p, n, far) {
   return sum / (AROUND.length + 0.5);
 }
 
+// How much each number of a point counts when triangles are taken away: its normal, its colour, beard,
+// outline and the mix of bones that move it.
+const COUNTS = [0.5, 0.5, 0.5, 0.4, 0.4, 0.4, 0.5, 0.01, 0.3];
+const N = COUNTS.length;
+
+/** The four bones that move a point the most. Their weights add up to 1. */
+function strongest(list) {
+  const four = list.filter(([, w]) => w > 0.004).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  while (four.length < 4) four.push([0, 0]);
+  const sum = four.reduce((s, [, w]) => s + w, 0);
+  return { index: four.map(([i]) => i), weight: four.map(([, w]) => w / sum) };
+}
+
 /**
  * Sculpts one piece. paint(x, y, z) gives { color, beard, quiet } for each point; quiet is where the
- * outline fades, like the joints. scene is everything around, for the shade in folds. triangles is how many are left: they stay where the shape bends.
+ * outline fades, like the joints. scene is everything around, for the shade in folds. bones(x, y, z) says
+ * which bones move the point. triangles is how many are left: they stay where the shape bends.
  */
-export async function sculpt(sdf, { min, max, cell, paint, scene = sdf, triangles, far = 0.045, thin = 0.012 }) {
+export async function sculpt(sdf, { min, max, cell, paint, bones = null, scene = sdf, triangles, far = 0.045, thin = 0.012 }) {
   await MeshoptSimplifier.ready;
   let { positions, index } = surface(sdf, min, max, cell);
   let count = positions.length / 3;
   const n = [0, 0, 0];
-  const details = new Float32Array(count * 8);
+  const details = new Float32Array(count * N);
   for (let i = 0; i < count; i++) {
     const [x, y, z] = positions.subarray(i * 3, i * 3 + 3);
     normalAt(sdf, x, y, z, cell * 0.6, n);
     const { color, beard = 0, quiet = 0 } = paint(x, y, z);
-    details.set([...n, ...color, beard, quiet], i * 8);
+    const moved = bones ? bones(x, y, z).reduce((sum, [bone, w]) => sum + ((bone * 0.37) % 1) * w, 0) : 0;
+    details.set([...n, ...color, beard, quiet, moved], i * N);
   }
   if (index.length / 3 > triangles) {
-    [index] = MeshoptSimplifier.simplifyWithAttributes(index, positions, 3, details, 8, [0.5, 0.5, 0.5, 0.4, 0.4, 0.4, 0.5, 0.01], null, triangles * 3, 1, ['LockBorder']);
+    [index] = MeshoptSimplifier.simplifyWithAttributes(index, positions, 3, details, N, COUNTS, null, triangles * 3, 1, ['LockBorder']);
   }
   // Only the points still in use.
   const used = new Map();
   index = index.map((i) => (used.has(i) ? used.get(i) : (used.set(i, used.size), used.size - 1)));
   count = used.size;
   const out = { position: new Float32Array(count * 3), normal: new Float32Array(count * 3), color: new Float32Array(count * 3), extra: new Float32Array(count * 4) };
+  if (bones) Object.assign(out, { skinIndex: new Uint8Array(count * 4), skinWeight: new Float32Array(count * 4) });
   for (const [from, to] of used) {
     const p = positions.subarray(from * 3, from * 3 + 3);
-    const d = details.subarray(from * 8, from * 8 + 8);
+    const d = details.subarray(from * N, from * N + N);
     out.position.set(p, to * 3);
     out.normal.set(d.subarray(0, 3), to * 3);
     out.color.set(d.subarray(3, 6), to * 3);
     // Thin parts let light through: there is air again a bit further in.
     const inside = sdf(p[0] - d[0] * thin, p[1] - d[1] * thin, p[2] - d[2] * thin);
     out.extra.set([cover(scene, p, d, far), Math.min(1, Math.max(0, 1 + inside / (thin * 0.75))), d[6], 1 - d[7]], to * 4);
+    if (bones) {
+      const { index: list, weight } = strongest(bones(...p));
+      out.skinIndex.set(list, to * 4);
+      out.skinWeight.set(weight, to * 4);
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(out.position, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(out.normal, 3));
   g.setAttribute('color', new THREE.BufferAttribute(out.color, 3));
   g.setAttribute('extra', new THREE.BufferAttribute(out.extra, 4));
+  if (bones) {
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(out.skinIndex, 4));
+    g.setAttribute('skinWeight', new THREE.BufferAttribute(out.skinWeight, 4));
+  }
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(index), 1));
   return g;
 }

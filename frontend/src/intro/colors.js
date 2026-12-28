@@ -14,4 +14,9 @@ export const COLORS = {
   hair: C(0x1d1614),
   hoodie: C(PALETTE.deep),
   cuff: C(0x08557c),
+  jeans: C(0x24425c),
+  shoe: C(0xf7fbfd),
+  sole: C(PALETTE.sky),
+  heel: C(PALETTE.leaf),
+  laces: C(0xc9d8df),
 };

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { JOINT, TO_WRIST } from './skeleton.js';
 
 // What things are made of (ADR-0026). They are the physical materials of three.js, so they take the
 // lights, the soft shadows and the reflections of light.js. On top of that: shadows in folds saved
@@ -35,6 +36,7 @@ const FRAGMENT_START = /* glsl */ `
   varying vec3 vObject;
   varying vec3 vObjectNormal;
   uniform vec3 uBeard;
+  // The photo on his face, or what is printed on the cloth.
   #ifdef PHOTO
     uniform sampler2D uPhoto;
     uniform vec4 uPhotoXform;
@@ -110,12 +112,32 @@ const SKIN_NORMAL = /* glsl */ `
   normal = bump(normal, noise3(vObject * vec3(1500.0, 260.0, 1500.0)) * 0.0006 * beard, faceDirection);
 `;
 
-// Knitted cloth: a fine weave that shows up close and fades before it turns into noise.
+// Something printed on the cloth, like the logo of the hoodie.
+const CLOTH_COLOR = /* glsl */ `
+  #ifdef PHOTO
+  {
+    vec2 at = uPhotoXform.xy + vObject.xy * uPhotoXform.zw;
+    vec4 print = texture2D(uPhoto, at);
+    vec2 box = step(vec2(0.0), at) * step(at, vec2(1.0));
+    diffuseColor.rgb = mix(diffuseColor.rgb, uSkin, print.a * box.x * box.y * step(0.0, vObject.z));
+  }
+  #endif
+`;
+// Knitted cloth: a fine weave that shows up close and fades before it turns into noise. The hem and the
+// cuffs have ribs: those run around the waist and around each forearm.
+const [E, W] = [JOINT.elbow, TO_WRIST].map((v) => `vec3(${v.toArray().map((n) => n.toFixed(4))})`);
 const CLOTH_NORMAL = /* glsl */ `
   {
-    vec3 q = vObject * 900.0;
-    float near = 1.0 - smoothstep(0.5, 1.6, length(fwidth(q)));
-    normal = bump(normal, (sin(q.x) * sin(q.y) + sin(q.z) * sin(q.y + 1.5)) * 0.00022 * near, faceDirection);
+    vec3 q = vObject * 1300.0;
+    float near = 1.0 - smoothstep(0.4, 1.4, length(fwidth(q)));
+    float knit = (sin(q.x) * sin(q.y) + sin(q.z) * sin(q.y + 1.5)) * 0.00014 * near;
+    if (vExtra.z > 0.01) {
+      vec3 arm = vec3(abs(vObject.x), vObject.yz) - ${E};
+      vec3 across = normalize(cross(${W}, vec3(0.0, 1.0, 0.0)));
+      float turn = abs(vObject.x) > 0.2 ? atan(dot(arm, across), dot(arm, cross(across, ${W}))) * 24.0 : atan(vObject.x, vObject.z * 1.34) * 84.0;
+      knit += cos(turn) * 0.0007 * vExtra.z * (1.0 - smoothstep(0.0012, 0.0035, length(fwidth(vObject))));
+    }
+    normal = bump(normal, knit, faceDirection);
   }
 `;
 
@@ -210,7 +232,7 @@ export function material(kind, { photo = null, beard = 0x1b1412, glow = 0.25, ..
       f = after(f, 'color_fragment', HAIR_COLOR);
       f = after(f, 'normal_fragment_maps', HAIR_NORMAL);
     }
-    if (kind === 'cloth') f = after(f, 'normal_fragment_maps', CLOTH_NORMAL);
+    if (kind === 'cloth') f = after(after(f, 'color_fragment', CLOTH_COLOR), 'normal_fragment_maps', CLOTH_NORMAL);
     f = after(f, 'aomap_fragment', SHADE);
     if (clear) f = f.replace('#include <opaque_fragment>', `${CLEAR_ALPHA}\n#include <opaque_fragment>`);
     shader.fragmentShader = f;
@@ -237,6 +259,10 @@ function lineMaterial(color) {
   if (!lines.has(color)) {
     lines.set(color, new THREE.ShaderMaterial({
       side: THREE.BackSide,
+      // A bit behind the surface, so it does not come through where the cloth folds.
+      polygonOffset: true,
+      polygonOffsetFactor: 2,
+      polygonOffsetUnits: 4,
       uniforms: { uColor: { value: new THREE.Color(color) }, uThick: { value: THICK / 1000 } },
       vertexShader: /* glsl */ `
         uniform float uThick;

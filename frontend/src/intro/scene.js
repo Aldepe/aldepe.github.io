@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { loadHero } from './hero.js';
 import { loadFacePhoto } from './facephoto.js';
-import { createDesk, DESK_TOP } from './desk.js';
+import { createDesk, DESK_TOP, DIE_HOME, MUG_HOME, MUG_TURN, SPILL } from './desk.js';
 import { createDragon } from './dragon.js';
 import { drawSequence, GLITCH_END, TUNNEL_END, BOOT_END, POWER_END } from './transition.js';
 import { toggleSound, play, armSound, sound } from './audio.js';
@@ -10,7 +10,7 @@ import { createRoom, periodOf, lookOf } from './room.js';
 import { createMonitor, SCREEN } from './monitor.js';
 import { createLight } from './light.js';
 import { createMirror, MIRRORED } from './mirror.js';
-import { poseArm, restTargets } from './rig.js';
+import { aimHand, pointAt, restTargets, lapTargets } from './rig.js';
 import { addOutlines } from './materials.js';
 import { drawDesktop, createDesktopState, layout, CODE_LENGTH, ICONS } from './desktop.js';
 import { t as tr, lang, setLang, LANGS, LANG_NAMES, GREETINGS } from './i18n.js';
@@ -126,7 +126,7 @@ function build(built) {
   if (!light) {
     mirror = createMirror(DESK_TOP);
     mirror.apply(desk.top.material);
-    const reflected = [desk.things, monitor.group, dragon.group, ...hero.arms.flatMap((arm) => [arm.fore, arm.hand])];
+    const reflected = [desk.things, monitor.group, dragon.group, hero.hoodie, ...hero.hands];
     for (const part of reflected) part.traverse((o) => !o.userData.isOutline && o.layers.enable(MIRRORED));
     for (const lamp of [lights.sun, lights.fill, lights.screen]) lamp.layers.enable(MIRRORED);
   }
@@ -350,6 +350,7 @@ function hearts(x, y) {
 }
 
 // Things on the desk react to clicks; anywhere else starts.
+const UP = new THREE.Vector3(0, 1, 0);
 const raycaster = new THREE.Raycaster();
 function pick(e) {
   raycaster.setFromCamera(new THREE.Vector2((e.clientX / width) * 2 - 1, -(e.clientY / height) * 2 + 1), camera);
@@ -422,13 +423,16 @@ links.forEach((link, i) => {
 // --- His movements. ---
 
 const V = THREE.Vector3;
-const lap = (s) => ({ wrist: new V(s * 0.12, 0.1, 0.16), ahead: new V(s * 0.05, 0.05, 1) });
 const tmpA = new V();
 const tmpB = new V();
 let nextKey = 0;
 let burstLeft = 4;
 const armOf = (side) => hero.arms.find((a) => a.side === side);
 const fade = (t, a, b, c, d) => smooth01(t, a, b) * (1 - smooth01(t, c, d));
+
+// How he sits in this frame: leaning ahead, turned to his left, tilted, and where his head looks. Every
+// scene changes it, and at the end of the frame settle() moves the bones.
+const posture = { lean: 0, twist: 0, tilt: 0, look: new THREE.Euler(0, 0, 0, 'YXZ') };
 
 /**
  * The hello: he turns on the chair towards the camera, pushes his glasses up
@@ -438,29 +442,35 @@ function hello(t) {
   const turn = fade(t, 0.0, 0.22, 0.8, 1);
   swivel.rotation.y = turn * 1.55;
   const greet = fade(t, 0.1, 0.3, 0.75, 0.92);
-  hero.head.rotation.set(greet * -0.17, greet * 0.72, fade(t, 0.55, 0.62, 0.7, 0.76) * -0.12);
-  const handsAway = fade(t, 0.02, 0.18, 0.82, 0.98);
-  // Right hand goes up to the bridge of the glasses and pushes them.
   const reach = fade(t, 0.28, 0.4, 0.52, 0.64);
-  hero.head.updateMatrix();
-  const bridge = new V(0, 0.0, 0.16).applyMatrix4(hero.head.matrix);
+  // His back starts each turn before the chair does.
+  posture.twist = fade(t, 0, 0.09, 0.1, 0.3) * 0.2 - fade(t, 0.76, 0.86, 0.88, 1) * 0.16;
+  posture.lean = -0.03 * greet + 0.05 * reach;
+  posture.tilt = -0.05 * reach;
+  posture.look.set(greet * -0.17 + reach * 0.05, greet * 0.72, fade(t, 0.55, 0.62, 0.7, 0.76) * -0.12);
+  hero.sit(posture);
+  const handsAway = fade(t, 0.02, 0.18, 0.82, 0.98);
   hero.glasses.position.y = fade(t, 0.4, 0.46, 0.85, 0.95) * 0.004;
   for (const arm of hero.arms) {
     const rest = restTargets(arm.side);
-    const l = lap(arm.side);
-    tmpA.lerpVectors(rest.wrist, l.wrist, handsAway);
-    tmpB.lerpVectors(rest.ahead, l.ahead, handsAway);
-    let curl = 1 - handsAway * 0.4;
+    const lap = lapTargets(arm.side);
+    tmpA.lerpVectors(rest.wrist, lap.wrist, handsAway);
+    tmpB.lerpVectors(rest.ahead, lap.ahead, handsAway);
+    // On the way to his legs the hands go around the edge of the desk.
+    tmpA.z -= Math.sin(handsAway * Math.PI) * 0.03;
+    let curl = 1 - handsAway * 0.55;
     let up;
     if (arm.side > 0 && reach > 0) {
-      // Only the index finger stays straight, pointing at the bridge of the glasses.
-      tmpA.lerp(bridge.clone().add(new V(0.01, -0.088, 0.05)), reach);
-      tmpB.lerp(bridge.clone().add(new V(0, 0.25, -0.03)), reach);
-      const fist = THREE.MathUtils.lerp(curl, 1.6, reach);
-      curl = [THREE.MathUtils.lerp(curl, -0.3, reach), fist, fist, fist];
-      up = new V(0, 0.3, 1).normalize();
+      // The index finger goes to the bridge of the glasses and pushes them. The others close.
+      const touch = pointAt(arm, hero.fromHead(0.001, 0.006, 0.108), new V(-0.4, 0.84, -0.36), new V(0.25, 0.3, 1));
+      tmpA.lerp(touch.wrist, reach);
+      tmpA.z += Math.sin(reach * Math.PI) * 0.05;
+      tmpB.lerp(touch.ahead, reach);
+      const fist = THREE.MathUtils.lerp(curl, 2, reach);
+      curl = [THREE.MathUtils.lerp(curl, -0.2, reach), fist, fist, fist];
+      up = new V(0, 1, 0).lerp(touch.up, reach).normalize();
     }
-    poseArm(arm, tmpA, tmpB, curl, up);
+    aimHand(arm, tmpA, tmpB, curl, up, arm.side > 0 ? reach * 0.7 : 0);
   }
   // Wink with the eye closer to the camera.
   hero.eyes[1].blink(fade(t, 0.6, 0.635, 0.68, 0.72));
@@ -483,32 +493,37 @@ function typing(time, delta, busy = 0) {
       if (desktop.mode === 'console') desktop.typed = Math.min(CODE_LENGTH, desktop.typed + 2);
     }
   }
+  // His back follows the hands a little.
+  let sway = 0;
   for (const arm of hero.arms) {
-    if (arm.side === busy) continue;
     arm.offset = (arm.offset ?? new V()).lerp(arm.shift ?? new V(), 1 - Math.exp(-delta * 14));
+    sway += arm.offset.x;
+    if (arm.side === busy) continue;
     const rest = restTargets(arm.side);
-    poseArm(arm, rest.wrist.add(arm.offset), rest.ahead, 1);
+    aimHand(arm, rest.wrist.add(arm.offset), rest.ahead.add(arm.offset));
   }
-  hero.head.rotation.set(-0.05 + Math.sin(time * 0.7) * 0.02, Math.sin(time * 0.45) * 0.08, 0);
+  posture.lean = 0.03 + Math.sin(time * 0.6) * 0.008;
+  posture.twist = Math.sin(time * 0.37) * 0.02 + sway * 0.4;
+  posture.tilt = Math.sin(time * 0.51) * 0.012;
+  posture.look.set(-0.05 + Math.sin(time * 0.7) * 0.02, Math.sin(time * 0.45) * 0.08, 0);
   hero.glasses.position.y = 0;
   const wink = time % 3.9;
   for (const e of hero.eyes) e.blink(wink < 0.2 ? Math.sin((wink / 0.2) * Math.PI) : 0);
 }
 
-/** Turns the head a bit towards a point, by weight w. */
+/** Turns the head towards a point, by weight w. His back goes a bit with it. */
 function lookTowards(point, w) {
-  const head = new V();
-  hero.head.getWorldPosition(head);
-  const d = point.clone().sub(head);
+  const d = point.clone().sub(hero.face.getWorldPosition(new V()));
   const yaw = THREE.MathUtils.clamp(Math.atan2(d.x, d.z), -0.7, 0.7);
   const pitch = THREE.MathUtils.clamp(Math.atan2(-d.y, Math.hypot(d.x, d.z)), -0.3, 0.5);
-  hero.head.rotation.y = THREE.MathUtils.lerp(hero.head.rotation.y, yaw, w);
-  hero.head.rotation.x = THREE.MathUtils.lerp(hero.head.rotation.x, pitch, w);
+  posture.look.y = THREE.MathUtils.lerp(posture.look.y, yaw, w);
+  posture.look.x = THREE.MathUtils.lerp(posture.look.x, pitch, w);
+  posture.twist += yaw * 0.18 * w;
 }
 
 // The D20: he flicks it across the desk. A 20 is a critical hit, a 1 spills the coffee.
 
-const dieSpots = [new V(0.3, DESK_TOP + 0.025, 0.56), new V(0.47, DESK_TOP + 0.025, 0.6)];
+const dieSpots = [DIE_HOME, new V(0.42, DIE_HOME.y, 0.57)];
 let dieSpot = 0;
 const dieFrom = new V();
 const dieTo = new V();
@@ -549,17 +564,26 @@ function revealRoll() {
   }
 }
 
-const MUG_HOME = new V(0.32, DESK_TOP, 0.42);
-const MUG_TURN = 2.2;
+/** Puts the mug somewhere, turned around itself and tipped towards the direction "to". */
+function moveMug(at, spin, tip = 0, to = SPILL) {
+  desk.mug.position.copy(at);
+  desk.mug.quaternion.setFromAxisAngle(tmpB.set(to.z, 0, -to.x).normalize(), tip).multiply(new THREE.Quaternion().setFromAxisAngle(UP, spin));
+}
 
 function dice(t) {
   const reach = fade(t, 0, 0.14, 0.24, 0.4);
-  const flick = smooth01(t, 0.14, 0.2);
+  const flick = smooth01(t, 0.15, 0.19);
   const rest = restTargets(1);
-  tmpA.lerpVectors(rest.wrist, dieFrom.clone().add(new V(-0.03, 0.05, -0.08)), reach);
-  tmpA.z += flick * reach * 0.05;
-  tmpB.lerpVectors(rest.ahead, dieFrom.clone().add(new V(0, -0.1, 0.4)), reach);
-  poseArm(armOf(1), tmpA, tmpB, 1 - reach * 0.6 + flick * reach * 0.4);
+  // He leans to reach it, and one finger does the rest.
+  posture.lean += reach * 0.2;
+  posture.twist -= reach * 0.2;
+  const to = dieFrom.clone().setY(0).sub(new V(0.2, 0, 0.05)).normalize();
+  const near = dieFrom.clone().addScaledVector(to, -0.185).add(new V(0, 0.062, 0));
+  tmpA.lerpVectors(rest.wrist, near, reach);
+  tmpA.y += Math.sin(reach * Math.PI) * 0.03;
+  tmpB.lerpVectors(rest.ahead, near.clone().add(to).add(new V(0, -0.22, 0)), reach);
+  const index = THREE.MathUtils.lerp(1, flick > 0 ? 2 - flick * 2.2 : 2, reach);
+  aimHand(armOf(1), tmpA, tmpB, [index, 1, 1 + reach * 0.4, 1 + reach * 0.5], undefined, reach * 0.4 * (1 - flick));
   // He watches the die, and the mug if it goes wrong.
   const watch = fade(t, 0, 0.1, 0.85, 1);
   const spill = roll === 1 ? fade(t, 0.5, 0.58, 0.88, 1) : 0;
@@ -573,7 +597,7 @@ function dice(t) {
     }
     const die = desk.die;
     die.position.lerpVectors(dieFrom, dieTo, 1 - (1 - k) ** 2);
-    die.position.y = DESK_TOP + 0.019 + Math.abs(Math.sin(k * Math.PI * 2.5)) * 0.07 * (1 - k) ** 1.5;
+    die.position.y = DIE_HOME.y - 0.006 * Math.sin(k * Math.PI) + Math.abs(Math.sin(k * Math.PI * 2.5)) * 0.07 * (1 - k) ** 1.5;
     const spin = (1 - (1 - k) ** 2) * 1.2;
     const tumble = dieStart.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(dieSpin.x * spin, dieSpin.y * spin, dieSpin.z * spin)));
     die.quaternion.slerpQuaternions(tumble, dieEnd, smooth01(k, 0.5, 1));
@@ -585,8 +609,7 @@ function dice(t) {
   if (roll === 1) {
     // The mug tips over, the coffee spreads, and then the mug hops back up.
     const tip = fade(t, 0.5, 0.58, 0.9, 0.98);
-    desk.mug.position.set(MUG_HOME.x + tip * 0.04, MUG_HOME.y + tip * 0.036 + Math.sin(smooth01(t, 0.9, 0.98) * Math.PI) * 0.05, MUG_HOME.z - tip * 0.03);
-    desk.mug.rotation.set(tip * 1.5, MUG_TURN, 0, 'YXZ');
+    moveMug(tmpA.set(MUG_HOME.x + tip * 0.04, MUG_HOME.y + tip * 0.036 + Math.sin(smooth01(t, 0.9, 0.98) * Math.PI) * 0.05, MUG_HOME.z - tip * 0.03), MUG_TURN, tip * 1.5);
     desk.puddle.scale.setScalar(0.001 + fade(t, 0.54, 0.8, 0.9, 1));
   }
 }
@@ -600,29 +623,40 @@ function coffee(t) {
   const reach = fade(t, 0, 0.15, 0.85, 1);
   const lift = fade(t, 0.15, 0.35, 0.62, 0.8);
   const sip = fade(t, 0.34, 0.44, 0.54, 0.62);
-  hero.head.rotation.x -= sip * 0.18;
-  hero.head.rotation.y *= 1 - reach;
   // He turns a little towards the camera, so the sip and the fog are seen.
-  const turn = fade(t, 0.12, 0.3, 0.7, 0.88);
+  const turn = fade(t, 0.14, 0.32, 0.66, 0.84);
   swivel.rotation.y = turn * 0.75;
-  hero.head.rotation.y += turn * 0.25;
-  // The other hand rests on the lap while he is turned.
-  const free = lap(-1);
-  poseArm(armOf(-1), restTargets(-1).wrist.lerp(free.wrist, turn), restTargets(-1).ahead.lerp(free.ahead, turn), 1 - turn * 0.4);
+  // He leans to reach the mug, and back when he drinks.
+  posture.lean += reach * (1 - lift) * 0.26 - sip * 0.09;
+  posture.twist -= reach * (1 - lift) * 0.26;
+  posture.look.x -= sip * 0.2;
+  posture.look.y = THREE.MathUtils.lerp(posture.look.y, turn * 0.25 + reach * (1 - lift) * 0.35, reach);
+  hero.sit(posture);
+  // The other hand rests on his leg while he is turned.
+  const [rest, free] = [restTargets(-1), lapTargets(-1)];
+  aimHand(armOf(-1), rest.wrist.lerp(free.wrist, turn), rest.ahead.lerp(free.ahead, turn), 1 - turn * 0.55);
+
   swivel.updateMatrixWorld(true);
-  const mouth = new V(0, -0.075, 0.1).applyMatrix4(hero.head.matrixWorld);
-  const target = mouth.add(new V(0, -0.085, 0.07));
-  desk.mug.position.lerpVectors(MUG_HOME, target, lift);
-  desk.mug.rotation.set(-(0.25 * lift + 0.85 * sip), THREE.MathUtils.lerp(MUG_TURN, turn, lift), 0, 'YXZ');
+  const toWorld = (p) => hero.root.localToWorld(p);
+  // The rim touches his lower lip, and the mug tips towards him.
+  const lip = toWorld(hero.fromHead(0, -0.069, 0.099));
+  const towards = toWorld(new V(0, 0, -1)).sub(toWorld(new V()));
+  const tip = 0.16 * lift + 0.75 * sip;
+  const rim = new V(0, 0.088, 0).applyAxisAngle(tmpB.set(towards.z, 0, -towards.x), tip).addScaledVector(towards, 0.033 * Math.cos(tip)).add(new V(0, -0.033 * Math.sin(tip), 0));
+  const mouth = lip.sub(rim).addScaledVector(towards, -0.004 - (1 - sip) * 0.03);
+  tmpA.lerpVectors(MUG_HOME, mouth, lift);
+  tmpA.y += Math.sin(lift * Math.PI) * 0.03;
+  moveMug(tmpA, MUG_TURN + lift * (turn * 0.75 - 0.25), tip, towards);
   desk.mug.updateMatrixWorld();
-  const handle = desk.mug.localToWorld(new V(0.06, 0.045, 0));
-  const centre = desk.mug.localToWorld(new V(0, 0.045, 0));
-  const out = handle.clone().sub(centre).normalize();
-  const rest = restTargets(1);
-  const toBody = (p) => hero.root.worldToLocal(p.clone());
-  tmpA.lerpVectors(rest.wrist, toBody(handle.clone().addScaledVector(out, 0.05).add(new V(0, -0.01, 0))), reach);
-  tmpB.lerpVectors(rest.ahead, toBody(centre), reach);
-  poseArm(armOf(1), tmpA, tmpB, 1 + reach * 0.4);
+  // His hand holds the handle: fingers through it and the thumb on top.
+  const held = (x, y, z) => hero.root.worldToLocal(desk.mug.localToWorld(new V(x, y, z)));
+  const wrist = held(0.086, 0.05, -0.078);
+  const own = restTargets(1);
+  tmpA.lerpVectors(own.wrist, wrist, reach);
+  tmpA.y += Math.sin(reach * Math.PI) * 0.03;
+  tmpB.lerpVectors(own.ahead, held(0.076, 0.047, 1), reach);
+  const up = new V(0, 1, 0).lerp(held(1.086, 0.05, -0.078).sub(wrist), reach).normalize();
+  aimHand(armOf(1), tmpA, tmpB, 1 + reach * 0.75, up, reach * 0.55);
   fog = Math.max(fog, smooth01(t, 0.42, 0.56));
   if (t > 0.38 && !coffee.sipped) {
     coffee.sipped = true;
@@ -700,8 +734,7 @@ function startAct(name, time) {
 function resetProps() {
   act = null;
   swivel.rotation.y = 0;
-  desk.mug.position.copy(MUG_HOME);
-  desk.mug.rotation.set(0, MUG_TURN, 0, 'YXZ');
+  moveMug(MUG_HOME, MUG_TURN);
   desk.puddle.scale.setScalar(0.001);
   if (rollShown === false && roll) {
     desk.die.position.copy(dieTo);
@@ -711,23 +744,24 @@ function resetProps() {
   hideBubble();
 }
 
+/** One moment of a scene, t from 0 to 1. The hands it does not use keep typing. */
+function playAct(name, t, time, delta) {
+  const { run, arm } = ACTS[name];
+  if (arm !== 2) {
+    swivel.rotation.y = 0;
+    typing(time, delta, arm);
+  }
+  run(t, time);
+}
+
 function runScenes(time, delta) {
   if (state === 'idle' && !act && time > nextAct) startAct(ORDER[order++ % ORDER.length], time);
   if (act) {
-    const { duration, run, arm } = ACTS[act.name];
-    const t = (time - act.at) / duration;
-    if (t >= 1) {
-      resetProps();
-      nextAct = time + 4 + Math.random() * 3;
-      nextQuote = Math.max(nextQuote, time + 2);
-    } else {
-      if (arm !== 2) {
-        swivel.rotation.y = 0;
-        typing(time, delta, arm);
-      }
-      run(t, time);
-      return;
-    }
+    const t = (time - act.at) / ACTS[act.name].duration;
+    if (t < 1) return playAct(act.name, t, time, delta);
+    resetProps();
+    nextAct = time + 4 + Math.random() * 3;
+    nextQuote = Math.max(nextQuote, time + 2);
   }
   swivel.rotation.y = 0;
   typing(time, delta);
@@ -754,9 +788,11 @@ function frame() {
 
   const freeze = window.intro?.freeze;
   if (freeze) {
-    if (freeze.name !== 'dice' || roll) ACTS[freeze.name].run(freeze.t, time);
+    if (freeze.name !== 'dice' || roll) playAct(freeze.name, freeze.t, time, delta);
   } else runScenes(time, delta);
-  hero.torso.scale.y = 1 + Math.sin(time * 1.4) * 0.004;
+  // He breathes.
+  posture.lean -= Math.sin(time * 1.4) * 0.006;
+  hero.settle(posture, delta);
   desk.update(time);
   room.update(time, delta);
   if (period === 'night' && state === 'idle' && time > (frame.nextStorm ??= 20 + Math.random() * 20)) {
@@ -797,7 +833,7 @@ function frame() {
   if (window.intro?.hold) window.intro.hold();
 
   // The speech bubble follows his head.
-  hero.head.getWorldPosition(bubbleAt);
+  hero.face.getWorldPosition(bubbleAt);
   bubbleAt.y += 0.15;
   bubbleAt.project(camera);
   placeBubble((bubbleAt.x * 0.5 + 0.5) * width, (-bubbleAt.y * 0.5 + 0.5) * height);
