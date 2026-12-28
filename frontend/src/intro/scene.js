@@ -53,10 +53,11 @@ const boot = document.getElementById('boot');
 const slow = navigator.connection?.saveData || /2g|3g/.test(navigator.connection?.effectiveType ?? '');
 const light = params.has('light') || slow || matchMedia('(max-width: 820px), (pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4;
 const dpr = Math.min(window.devicePixelRatio || 1, light ? 1.5 : 2);
-// Without WebGL there is no scene, and the site starts on the desktop.
+// Without WebGL there is no scene, and the site starts on the desktop. The same without a graphics card,
+// as in the virtual desktops of some companies: each frame would take seconds.
 let renderer = null;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: import.meta.env.DEV && params.has('debug') });
+  renderer = new THREE.WebGLRenderer({ antialias: true, failIfMajorPerformanceCaveat: true, preserveDrawingBuffer: import.meta.env.DEV && params.has('debug') });
   renderer.setPixelRatio(dpr);
   stage.append(renderer.domElement);
 } catch (error) {
