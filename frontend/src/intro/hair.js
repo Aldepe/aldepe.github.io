@@ -46,7 +46,7 @@ class Locks {
    * how light it is. under is the shade at the root. round is how much it takes the light on its own:
    * with 0 the whole hair is lit as one smooth shape.
    */
-  add(shape, root, { flow, length, width, thick = 0.36, lift, tone, under = 0.6, steps = 6, sides = 5, point = 0.75, round = 0.42 }) {
+  add(shape, root, { flow, length, width, thick = 0.36, lift, tone, under = 0.6, steps = 6, sides = 4, point = 0.75, round = 0.42 }) {
     const p = settle(shape, root.clone());
     const line = [];
     const n = new V();
@@ -78,8 +78,8 @@ class Locks {
       const w = width * (0.55 + 0.45 * Math.sin(Math.min(1, t * 2.2) * (Math.PI / 2))) * Math.pow(1 - Math.pow(t, 2.4), point);
       const h = w * thick;
       for (let k = 0; k < sides; k++) {
-        // More points on the side that is seen.
-        const a = sides > 4 ? (k / (sides - 1)) * Math.PI * (k === sides - 1 ? 1.5 : 1.3333) : (k / sides) * Math.PI * 2;
+        // From one edge to the other over the top. The side that lies on the head is never seen.
+        const a = (k / (sides - 1)) * Math.PI;
         const [c, s] = [Math.cos(a), Math.sin(a)];
         const q = line[i].at;
         this.position.push(q.x + across.x * c * w * 0.5 + up.x * s * h * 0.5, q.y + across.y * c * w * 0.5 + up.y * s * h * 0.5, q.z + across.z * c * w * 0.5 + up.z * s * h * 0.5);
@@ -89,13 +89,12 @@ class Locks {
         const light = tone * (0.75 + t * 0.5);
         this.color.push(light, light, light);
         // Shade, and where this point is on the lock, to draw fine hairs on it.
-        this.extra.push(under * (1 - step(0.05, 0.55, t)) + (s < -0.2 ? 0.35 : 0), c * 0.5 + 0.5, t, seed);
+        this.extra.push(under * (1 - step(0.05, 0.55, t)), c * 0.5 + 0.5, t, seed);
       }
     }
-    for (let i = 0; i < steps; i++) for (let k = 0; k < sides; k++) {
+    for (let i = 0; i < steps; i++) for (let k = 0; k < sides - 1; k++) {
       const a = start + i * sides + k;
-      const b = start + i * sides + ((k + 1) % sides);
-      this.index.push(a, b, a + sides, b, b + sides, a + sides);
+      this.index.push(a, a + sides, a + 1, a + 1, a + sides, a + sides + 1);
     }
   }
 
@@ -176,14 +175,14 @@ export function hairGeometry(light = false) {
       lift: (t) => high * Math.sin(Math.min(1, 0.32 + t * 1.5) * (Math.PI / 2)) * (1 - t * t * (1 - tip)),
       tone: 0.7 + random() * 0.6,
       steps: light ? 4 : 6,
-      sides: light ? 4 : 5,
+      sides: light ? 3 : 4,
       ...extra,
     });
   };
   const inHair = (p) => hairAt(p.x, p.y, p.z) > 0.001;
-  for (const p of spread(light ? 560 : 1650, CENTRE, scalp, random, inHair)) put(p);
+  for (const p of spread(light ? 1200 : 1650, CENTRE, scalp, random, inHair)) put(p);
   // A second layer on top, for volume.
-  for (const p of spread(light ? 150 : 480, CENTRE, scalp, random, (q) => inHair(q) && topOf(q) > 0.5 && !(q.x > 0.036 && q.z > -0.03))) put(p, { raise: 0.001 + random() * 0.003, under: 0.3 });
+  for (const p of spread(light ? 300 : 480, CENTRE, scalp, random, (q) => inHair(q) && topOf(q) > 0.5 && !(q.x > 0.036 && q.z > -0.03))) put(p, { raise: 0.001 + random() * 0.003, under: 0.3 });
   // The crown, where they all start.
   for (let i = 0; i < 40; i++) {
     const a = i * 2.4;
@@ -198,7 +197,7 @@ export function hairGeometry(light = false) {
         flow: (q, n, t, out) => out.set(lean + (0.5 - t) * -0.35 + twin * 0.1, -1, 0.3),
         length: long * (1 - twin * 0.22), width: 0.0056 - twin * 0.0014, thick: 0.4,
         lift: (t) => (0.0085 + twin * 0.0015) * Math.sin((0.25 + t * 0.62) * Math.PI) + 0.0012,
-        tone: 0.75 + random() * 0.45, under: 0.35, steps: 7, sides: light ? 4 : 5, point: 1.1,
+        tone: 0.75 + random() * 0.45, under: 0.35, steps: 7, sides: light ? 3 : 4, point: 1.1,
       });
     }
   }
@@ -244,7 +243,7 @@ export function browGeometry() {
         flow: (q, n, k, out) => out.set(s, up - k * 0.12, -0.2),
         length: 0.0092 * (1 - step(0.7, 1, t) * 0.35) * (0.85 + random() * 0.3), width: 0.0019 + (thick / 0.0098) * 0.0009, thick: 0.6,
         lift: (k) => 0.0004 + 0.0013 * Math.sin(k * Math.PI),
-        tone: 0.8 + random() * 0.4, under: 0.2, steps: 3, sides: 4, round: 0.4,
+        tone: 0.8 + random() * 0.4, under: 0.2, steps: 3, sides: 3, round: 0.4,
       });
     }
   }
