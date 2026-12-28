@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Round, inflated shapes for the furniture and the things on the desk.
 
@@ -103,6 +103,17 @@ export function stretch(geometry, dx, back, half) {
   }
   p.needsUpdate = true;
   geometry.computeBoundingSphere();
+}
+
+/** Several shapes in one, each with its own colour, so they are drawn in one go. parts: [shape, colour] */
+export function joined(parts) {
+  return mergeGeometries(parts.map(([geometry, hex]) => {
+    const rgb = new THREE.Color(hex).toArray();
+    const colors = Float32Array.from({ length: geometry.attributes.position.count * 3 }, (_, i) => rgb[i % 3]);
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geometry.deleteAttribute('uv');
+    return geometry;
+  }));
 }
 
 export function canvasTexture(w, h, draw) {

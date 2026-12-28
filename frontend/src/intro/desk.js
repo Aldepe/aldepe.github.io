@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { solid, KIND } from './materials.js';
-import { loft, softBox, canvasTexture } from './shapes.js';
+import { loft, softBox, joined, canvasTexture } from './shapes.js';
 import { FLOOR } from './skeleton.js';
 import { t as tr } from './i18n.js';
 import { FONT, PALETTE, ROOM } from './theme.js';
@@ -237,17 +237,11 @@ function d20() {
 /** A closed book lying down: two covers, a round spine and the pages between them. */
 function book(w, h, d, color, title) {
   const group = new THREE.Group();
-  const cover = { color };
-  const paint = (m) => {
-    m.userData.line = new THREE.Color(color).multiplyScalar(0.28).getHex();
-    group.add(m);
-    return m;
-  };
-  for (const y of [0.0018, h - 0.0018]) paint(solid(lay(softBox(w, d, 0.0036, 0.006, 0.0014, 3)), KIND.gloss, cover)).position.y = y;
-  const spine = paint(solid(new THREE.CylinderGeometry(h / 2, h / 2, d - 0.004, 20, 1, false, 0, Math.PI).rotateX(Math.PI / 2), KIND.gloss, cover));
-  spine.scale.x = 0.45;
-  spine.rotation.z = Math.PI;
-  spine.position.set(-w / 2 + 0.003, h / 2, 0);
+  const spine = new THREE.CylinderGeometry(h / 2, h / 2, d - 0.004, 20, 1, false, 0, Math.PI).rotateX(Math.PI / 2).scale(0.45, 1, 1).rotateZ(Math.PI).translate(-w / 2 + 0.003, h / 2, 0);
+  const covers = [0.0018, h - 0.0018].map((y) => lay(softBox(w, d, 0.0036, 0.006, 0.0014, 3)).translate(0, y, 0));
+  const outside = solid(joined([...covers, spine].map((part) => [part, color])), KIND.gloss);
+  outside.userData.line = new THREE.Color(color).multiplyScalar(0.28).getHex();
+  group.add(outside);
   const pages = solid(new THREE.BoxGeometry(w - 0.008, h - 0.006, d - 0.009), KIND.matte, { map: pageEdges() });
   pages.position.set(0.0005, h / 2, 0);
   group.add(pages);

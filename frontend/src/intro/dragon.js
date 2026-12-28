@@ -100,6 +100,11 @@ export function createDragon(geometry) {
     return puff;
   });
 
+  // A simple shape nobody sees, to know if the pointer is over him.
+  const touch = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 8).translate(0, 0.042, 0));
+  touch.visible = false;
+  group.add(touch);
+
   const legs = [0, 1, 2, 3].map((i) => ({ leg: bones[`leg${i}`], phase: i === 0 || i === 3 ? 0 : Math.PI }));
   const tail = [0, 1, 2].map((i) => bones[`tail${i}`]);
   const { body, head } = bones;
@@ -107,6 +112,7 @@ export function createDragon(geometry) {
   return {
     group,
     head,
+    touch,
     /** walk: how fast the legs move, 0 when standing. sneeze: 0..1 */
     animate(time, walk, sneeze = 0) {
       for (const { leg, phase } of legs) leg.rotation.x = Math.sin(time * 14 + phase) * 0.55 * walk;

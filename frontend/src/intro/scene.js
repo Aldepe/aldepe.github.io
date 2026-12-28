@@ -364,7 +364,7 @@ function pick(e) {
   const targets = [
     ['die', desk.die],
     ['mug', desk.mug],
-    ['dragon', dragon.group.visible ? dragon.group : null],
+    ['dragon', dragon.group.visible ? dragon.touch : null],
     ['window', room.glass],
     ['hero', hero.touch],
   ];

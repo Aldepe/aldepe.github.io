@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { solid, material, KIND } from './materials.js';
-import { softBox, canvasTexture } from './shapes.js';
+import { softBox, joined, canvasTexture } from './shapes.js';
 import { FLOOR } from './skeleton.js';
 import { t as tr } from './i18n.js';
 import { FONT, PALETTE, ROOM, LOOKS } from './theme.js';
@@ -251,11 +252,7 @@ function floorTexture(tone) {
   });
 }
 
-const box = (w, h, d, color, x, y, z, soft = 0.006, kind = KIND.gloss) => {
-  const m = solid(softBox(w, h, d, soft * 1.5, soft), kind, { color });
-  m.position.set(x, y, z);
-  return m;
-};
+const box = (w, h, d, x, y, z, soft) => softBox(w, h, d, soft * 1.5, soft).translate(x, y, z);
 
 /** His chair (sculpt/chair.js): what turns with him, and the foot, that stays still. */
 function chair({ chairFrame, chairPanel, chairSeat, chairFoot }) {
@@ -281,13 +278,11 @@ function windowParts(period) {
   g.add(sky);
   const white = { color: ROOM.frame };
   // The inner sides of the hole.
-  for (const [pw, ph, px, py, rx, ry] of [[w, REVEAL, x, y - h / 2, -Math.PI / 2, 0], [w, REVEAL, x, y + h / 2, Math.PI / 2, 0], [REVEAL, h, x - w / 2, y, 0, Math.PI / 2], [REVEAL, h, x + w / 2, y, 0, -Math.PI / 2]]) {
-    const side = solid(new THREE.PlaneGeometry(pw, ph), KIND.matte, white);
-    side.position.set(px, py, BACK + REVEAL / 2);
-    side.rotation.set(rx, ry, 0);
-    side.castShadow = false;
-    g.add(side);
-  }
+  const sides = [[w, REVEAL, x, y - h / 2, -Math.PI / 2, 0], [w, REVEAL, x, y + h / 2, Math.PI / 2, 0], [REVEAL, h, x - w / 2, y, 0, Math.PI / 2], [REVEAL, h, x + w / 2, y, 0, -Math.PI / 2]]
+    .map(([pw, ph, px, py, rx, ry]) => new THREE.PlaneGeometry(pw, ph).rotateX(rx).rotateY(ry).translate(px, py, BACK + REVEAL / 2));
+  const hole = solid(mergeGeometries(sides), KIND.matte, white);
+  hole.castShadow = false;
+  g.add(hole);
   // Moulding on the wall, sill and bars.
   const bars = [
     [w + 0.1, 0.05, 0.03, x, y + h / 2 + 0.022, BACK - 0.008], [0.05, h + 0.05, 0.03, x - w / 2 - 0.022, y, BACK - 0.008], [0.05, h + 0.05, 0.03, x + w / 2 + 0.022, y, BACK - 0.008],
@@ -296,7 +291,7 @@ function windowParts(period) {
     [0.025, h, 0.035, x - w / 2 + 0.012, y, BACK + REVEAL * 0.7], [0.025, h, 0.035, x + w / 2 - 0.012, y, BACK + REVEAL * 0.7],
     [w, 0.025, 0.035, x, y + h / 2 - 0.012, BACK + REVEAL * 0.7], [w, 0.025, 0.035, x, y - h / 2 + 0.012, BACK + REVEAL * 0.7],
   ];
-  for (const [bw, bh, bd, bx, by, bz] of bars) g.add(box(bw, bh, bd, ROOM.frame, bx, by, bz, 0.01));
+  g.add(solid(mergeGeometries(bars.map((bar) => box(...bar, 0.01))), KIND.gloss, white));
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material(KIND.clear, { color: 0xe6f8ff, opacity: 0.05, glow: 0 }));
   glass.position.set(x, y, BACK + REVEAL * 0.7 + 0.012);
   glass.rotation.y = Math.PI;
@@ -317,16 +312,11 @@ export function createRoom(period, pieces) {
 
   const view = windowParts(period);
   room.add(view.group);
-  const rain = [];
-  const drop = new THREE.MeshBasicMaterial({ color: 0xbfd6ff, transparent: true, opacity: 0.55 });
-  for (let i = 0; period === 'night' && i < 40; i++) {
-    const r = new THREE.Mesh(new THREE.PlaneGeometry(0.002, 0.04), drop);
-    r.position.set(PANE.x - 0.35 + Math.random() * 0.7, 0.6 + Math.random() * 0.5, BACK + REVEAL + 0.05);
-    r.rotation.set(0, Math.PI, 0.15);
-    r.userData = { speed: 0.6 + Math.random() * 0.5 };
-    room.add(r);
-    rain.push(r);
-  }
+  const drops = Array.from({ length: period === 'night' ? 40 : 0 }, () => ({ x: PANE.x - 0.35 + Math.random() * 0.7, y: 0.6 + Math.random() * 0.5, speed: 0.6 + Math.random() * 0.5 }));
+  const rain = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.002, 0.04).rotateZ(0.15).rotateY(Math.PI), new THREE.MeshBasicMaterial({ color: 0xbfd6ff, transparent: true, opacity: 0.55 }), drops.length);
+  rain.frustumCulled = false;
+  if (drops.length) room.add(rain);
+  const place = new THREE.Matrix4();
 
   // Poster and a shelf with a light strip under it.
   const art = solid(softBox(0.32, 0.45, 0.006, 0.006, 0.002), KIND.matte, { color: 0xffffff });
@@ -335,8 +325,10 @@ export function createRoom(period, pieces) {
   print.position.set(0.72, 0.85, BACK - 0.0098);
   print.rotation.y = Math.PI;
   room.add(art, print);
-  room.add(box(0.9, 0.028, 0.2, ROOM.shelf, 0, 1.18, 1.14, 0.01));
-  ROOM.books.forEach((c, i) => room.add(box(0.042, 0.17 + (i % 3) * 0.02, 0.14, c, -0.3 + i * 0.05, 1.28 + (i % 3) * 0.01, 1.14, 0.006)));
+  room.add(solid(joined([
+    [box(0.9, 0.028, 0.2, 0, 1.18, 1.14, 0.01), ROOM.shelf],
+    ...ROOM.books.map((c, i) => [box(0.042, 0.17 + (i % 3) * 0.02, 0.14, -0.3 + i * 0.05, 1.28 + (i % 3) * 0.01, 1.14, 0.006), c]),
+  ]), KIND.gloss));
   const led = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.008, 0.01), new THREE.MeshBasicMaterial({ color: ROOM.strip, toneMapped: false }));
   led.position.set(0, 1.163, 1.05);
   room.add(led);
@@ -359,10 +351,12 @@ export function createRoom(period, pieces) {
       view.sky.material.color.setScalar(look.shine + k * 3);
     },
     update(time, delta) {
-      for (const r of rain) {
-        r.position.y -= r.userData.speed * delta;
-        if (r.position.y < 0.56) r.position.y = 1.14;
-      }
+      drops.forEach((drop, i) => {
+        drop.y -= drop.speed * delta;
+        if (drop.y < 0.56) drop.y = 1.14;
+        rain.setMatrixAt(i, place.makeTranslation(drop.x, drop.y, BACK + REVEAL + 0.05));
+      });
+      rain.instanceMatrix.needsUpdate = true;
       const hue = (time * 0.05) % 1;
       led.material.color.setHSL(hue, 1, 0.55);
       glow.material.color.setHSL(hue, 1, 0.5);

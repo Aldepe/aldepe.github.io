@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { solid, material, KIND } from './materials.js';
 import { canvasTexture, mirrored } from './shapes.js';
 import { COLORS } from './colors.js';
@@ -23,8 +24,8 @@ function createFace(photo, light) {
   // The photo brings its own eyebrows.
   if (!photo) face.add(solid(browGeometry(), KIND.hair, { color: COLORS.beard }));
   face.add(solid(beardGeometry(light), KIND.hair, { color: COLORS.beard, roughness: 0.6 }));
-  // Thin locks would only get spots of shadow.
-  face.traverse((o) => { o.receiveShadow = false; });
+  // Thin locks would only get spots of shadow, and the shadow of the head needs just its round shape.
+  face.traverse((o) => { o.receiveShadow = false; o.castShadow = o.geometry === hair.cap; });
   const eyes = createEyes(COLORS.skin.clone().lerp(COLORS.shade, 0.35));
   const glasses = createGlasses();
   face.add(eyes.group, glasses);
@@ -35,13 +36,10 @@ function createFace(photo, light) {
 function createTrim() {
   const trim = new THREE.Group();
   trim.position.copy(JOINT.chest).negate();
-  for (const s of [-1, 1]) {
-    const curve = new THREE.CatmullRomCurve3([[0.022, 0.424, 0.1], [0.03, 0.392, 0.117], [0.034, 0.345, 0.116], [0.031, 0.298, 0.114]].map(([x, y, z]) => new THREE.Vector3(s * x, y, z)));
-    trim.add(solid(new THREE.TubeGeometry(curve, 20, 0.0036, 8), KIND.matte, { color: 0xf3f8fa }));
-    const tip = solid(new THREE.CapsuleGeometry(0.0046, 0.014, 4, 12), KIND.gloss, { color: 0xd5dde2, metalness: 0.9, roughness: 0.3 });
-    tip.position.set(s * 0.031, 0.289, 0.114);
-    trim.add(tip);
-  }
+  const both = (make) => mergeGeometries([-1, 1].map(make));
+  const string = (s) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.022, 0.424, 0.1], [0.03, 0.392, 0.117], [0.034, 0.345, 0.116], [0.031, 0.298, 0.114]].map(([x, y, z]) => new THREE.Vector3(s * x, y, z))), 20, 0.0036, 8);
+  const tip = (s) => new THREE.CapsuleGeometry(0.0046, 0.014, 4, 12).translate(s * 0.031, 0.289, 0.114);
+  trim.add(solid(both(string), KIND.matte, { color: 0xf3f8fa }), solid(both(tip), KIND.gloss, { color: 0xd5dde2, metalness: 0.9, roughness: 0.3 }));
   return trim;
 }
 
