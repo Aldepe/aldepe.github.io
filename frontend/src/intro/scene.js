@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadHero } from './hero.js';
 import { loadFacePhoto } from './facephoto.js';
 import { createDesk, DESK_TOP } from './desk.js';
@@ -7,9 +6,12 @@ import { createDragon } from './dragon.js';
 import { drawSequence, GLITCH_END, TUNNEL_END, BOOT_END, POWER_END } from './transition.js';
 import { toggleSound, play, armSound, sound } from './audio.js';
 import { say, placeBubble, hideBubble, shout, confetti } from './fx.js';
-import { createRoom, SCREEN, periodOf, lookOf } from './room.js';
+import { createRoom, periodOf, lookOf } from './room.js';
+import { createMonitor, SCREEN } from './monitor.js';
+import { createLight } from './light.js';
+import { createMirror, MIRRORED } from './mirror.js';
 import { poseArm, restTargets } from './rig.js';
-import { addOutlines } from './ink.js';
+import { addOutlines } from './materials.js';
 import { drawDesktop, createDesktopState, layout, CODE_LENGTH, ICONS } from './desktop.js';
 import { t as tr, lang, setLang, LANGS, LANG_NAMES, GREETINGS } from './i18n.js';
 import { PALETTE } from './theme.js';
@@ -101,33 +103,33 @@ const path = new THREE.CatmullRomCurve3([startPos, new THREE.Vector3(0.38, 0.72,
 let hero;
 let desk;
 let room;
+let monitor;
+let mirror;
 let dragon;
 const swivel = new THREE.Group();
 
 function build(built) {
-  const smooth = (geometry) => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', geometry.attributes.position);
-    if (geometry.index) g.setIndex(geometry.index);
-    const merged = mergeVertices(g, 1e-4);
-    merged.computeVertexNormals();
-    return merged;
-  };
   hero = built;
   desk = createDesk();
-  room = createRoom(screenTexture, period);
+  room = createRoom(period);
+  monitor = createMonitor(screenTexture);
   dragon = createDragon();
   dragon.group.visible = false;
   swivel.add(hero.root, room.seat);
-  scene.add(swivel, desk.group, room.room, dragon.group);
-  addOutlines(dragon.group, smooth);
+  scene.add(swivel, desk.group, room.room, monitor.group, dragon.group);
   hero.glasses.traverse((o) => {
-    if (o.material?.isMeshBasicMaterial && o.material.opacity < 0.2) lenses.push(o);
+    if (o.userData.isLens) lenses.push(o);
   });
-  addOutlines(hero.root, smooth);
-  addOutlines(desk.group, smooth);
-  addOutlines(room.room, smooth);
-  addOutlines(room.seat, smooth);
+  for (const part of [hero.root, desk.group, monitor.group, room.seat, dragon.group]) addOutlines(part);
+  const lights = createLight(renderer, scene, period, light);
+  // What the glossy desk reflects: the things on it, his arms and the lights they need.
+  if (!light) {
+    mirror = createMirror(DESK_TOP);
+    mirror.apply(desk.top.material);
+    const reflected = [desk.things, monitor.group, dragon.group, ...hero.arms.flatMap((arm) => [arm.fore, arm.hand])];
+    for (const part of reflected) part.traverse((o) => !o.userData.isOutline && o.layers.enable(MIRRORED));
+    for (const lamp of [lights.sun, lights.fill, lights.screen]) lamp.layers.enable(MIRRORED);
+  }
 }
 
 // --- Page that takes over at the end. ---
@@ -148,11 +150,11 @@ function resize() {
     c.width = Math.round(width * dpr);
     c.height = Math.round(height * dpr);
   }
+  screenTexture.dispose();
   pageCanvas.style.width = `${width}px`;
   pageCanvas.style.height = `${height}px`;
-  screenTexture.dispose();
-  // The lit part of the monitor takes the shape of the window.
-  if (room) room.screen.scale.x = THREE.MathUtils.clamp((camera.aspect * SCREEN.height) / SCREEN.width, 0.3, 1.2);
+  monitor?.fit(camera.aspect);
+  mirror?.resize((width * dpr) / 2, (height * dpr) / 2);
   layout(width, height).icons.forEach((icon, i) => {
     Object.assign(links[i].style, { left: `${icon.x}px`, top: `${icon.y}px`, width: `${icon.w}px`, height: `${icon.h}px` });
   });
@@ -355,13 +357,13 @@ function pick(e) {
     ['die', desk.die],
     ['mug', desk.mug],
     ['dragon', dragon.group.visible ? dragon.group : null],
-    ['window', room.sky],
-    ['hero', hero.root],
+    ['window', room.glass],
+    ['hero', hero.touch],
   ];
   let best = null;
   for (const [name, object] of targets) {
     if (!object) continue;
-    const hit = raycaster.intersectObject(object, true)[0];
+    const hit = raycaster.intersectObjects([object].flat(), true)[0];
     if (hit && (!best || hit.distance < best.distance)) best = { name, distance: hit.distance };
   }
   return best?.name;
@@ -435,7 +437,8 @@ const fade = (t, a, b, c, d) => smooth01(t, a, b) * (1 - smooth01(t, c, d));
 function hello(t) {
   const turn = fade(t, 0.0, 0.22, 0.8, 1);
   swivel.rotation.y = turn * 1.55;
-  hero.head.rotation.set(0, fade(t, 0.1, 0.3, 0.75, 0.92) * 0.72, fade(t, 0.55, 0.62, 0.7, 0.76) * -0.12);
+  const greet = fade(t, 0.1, 0.3, 0.75, 0.92);
+  hero.head.rotation.set(greet * -0.17, greet * 0.72, fade(t, 0.55, 0.62, 0.7, 0.76) * -0.12);
   const handsAway = fade(t, 0.02, 0.18, 0.82, 0.98);
   // Right hand goes up to the bridge of the glasses and pushes them.
   const reach = fade(t, 0.28, 0.4, 0.52, 0.64);
@@ -460,8 +463,8 @@ function hello(t) {
     poseArm(arm, tmpA, tmpB, curl, up);
   }
   // Wink with the eye closer to the camera.
-  hero.eyes[1].blink.visible = t > 0.62 && t < 0.7;
-  hero.eyes[0].blink.visible = false;
+  hero.eyes[1].blink(fade(t, 0.6, 0.635, 0.68, 0.72));
+  hero.eyes[0].blink(0);
 }
 
 /** Typing on the keyboard. The arm on side "busy" is left alone. */
@@ -488,7 +491,8 @@ function typing(time, delta, busy = 0) {
   }
   hero.head.rotation.set(-0.05 + Math.sin(time * 0.7) * 0.02, Math.sin(time * 0.45) * 0.08, 0);
   hero.glasses.position.y = 0;
-  for (const e of hero.eyes) e.blink.visible = time % 3.9 < 0.13;
+  const wink = time % 3.9;
+  for (const e of hero.eyes) e.blink(wink < 0.2 ? Math.sin((wink / 0.2) * Math.PI) : 0);
 }
 
 /** Turns the head a bit towards a point, by weight w. */
@@ -766,8 +770,7 @@ function frame() {
   // Fogged glasses clear up slowly.
   fog = Math.max(0, fog - delta * 0.22);
   for (const lens of lenses) {
-    lens.material.opacity = 0.14 + fog * 0.72;
-    lens.material.color.setRGB(0.85 + fog * 0.15, 0.92 + fog * 0.08, 1);
+    lens.material.opacity = 0.06 + fog * 0.7;
   }
 
   if (state === 'idle') {
@@ -801,16 +804,18 @@ function frame() {
 
   drawScreen(screenCtx);
   screenTexture.needsUpdate = true;
+  mirror?.render(renderer, scene, camera);
   renderer.render(scene, camera);
 }
 
 // A note for the curious who open the developer tools.
 console.log('%cAldepeOS', 'font: 20px monospace; color: #4fffe0; background: #0b1230; padding: 4px 10px');
-console.log('Curious? This is hand-made with Three.js, no templates. Code at https://github.com/Aldepe. Try typing "sudo", "coffee" or "bug", or the usual code: ↑↑↓↓←→←→BA.');
+console.log('Curious? Everything in this room is made in code with three.js, with no downloaded models. Code at https://github.com/Aldepe. Try typing "sudo", "coffee" or "bug", or the usual code: ↑↑↓↓←→←→BA.');
 
 /** Loads the photo and the character made at build time, then starts the scene. */
 async function loadScene() {
   try {
+    // Without the photo he gets a sculpted face.
     const photo = await loadFacePhoto().catch(() => null);
     // A link straight to a section is already on the desktop: the character is not needed.
     if (state === 'done') return;
@@ -834,7 +839,8 @@ else loadScene();
 if (import.meta.env.DEV && params.has('debug')) {
   window.intro = {
     get state() { return state; },
-    camera, clock, scene, desktop, swivel,
+    camera, clock, scene, desktop, swivel, renderer,
+    get mirror() { return mirror; },
     get hero() { return hero; },
     look(p, t, fov = 40) {
       this.hold = () => { camera.position.set(...p); camera.lookAt(...t); camera.fov = fov; camera.updateProjectionMatrix(); };

@@ -1,44 +1,31 @@
 import * as THREE from 'three';
-import { ellipsoid, roundCone, smin, noise, meshSdf } from './sdf.js';
-import { inkMesh, KIND } from './ink.js';
+import { solid, KIND } from './materials.js';
 
 // Arms and hands that move: upper arm, forearm, hand, and every finger in two
 // pieces. Each piece is sculpted on its own and turned at its joint.
 
-const UPPER = 0.225;
-const LOWER = 0.2;
+export const UPPER = 0.225;
+export const LOWER = 0.2;
+/** The hoodie takes a soft light on its edges. */
+export const CLOTH = { sheenColor: 0x2f9fd6 };
+
 const SHOULDERS = [-1, 1].map((s) => new THREE.Vector3(s * 0.185, 0.36, 0.0));
 
 // Fingers from the thumb side: offset across the palm and length.
-const FINGERS = [[0.024, 0.039], [0.008, 0.043], [-0.008, 0.04], [-0.024, 0.032]];
-
-/** A sleeve piece along +z, from 0 to length; the forearm ends in a darker cuff. */
-function sleeve(length, r1, r2, colors, cuff) {
-  const shape = roundCone([0, 0, 0], [0, 0, length], r1, r2);
-  const sdf = (x, y, z) => shape(x, y, z) + (noise(x * 45, y * 45, z * 45) - 0.5) * 0.004 + 0.0015 * Math.sin(z * 260) * Math.exp(-((z - 0.02) ** 2) / 0.0006);
-  const r = Math.max(r1, r2) + 0.01;
-  const color = (x, y, z) => (cuff && z > length - 0.035 ? colors.cuff : colors.hoodie).toArray();
-  return inkMesh(meshSdf(sdf, [-r, -r, -r], [r, r, length + r], 0.004, color), KIND.cloth);
-}
-
-function palm(s, colors) {
-  const parts = [ellipsoid(0, -0.006, 0.045, 0.038, 0.015, 0.045), ellipsoid(-s * 0.026, -0.008, 0.028, 0.017, 0.014, 0.024)];
-  for (const [u] of FINGERS) parts.push(ellipsoid(-s * u, -0.004, 0.078, 0.0095, 0.009, 0.01));
-  const sdf = (x, y, z) => parts.reduce((d, p) => smin(d, p(x, y, z), 0.008), Infinity);
-  return inkMesh(meshSdf(sdf, [-0.06, -0.03, -0.02], [0.06, 0.02, 0.1], 0.0022, () => colors.skin.toArray()), KIND.skin);
-}
+export const FINGERS = [[0.024, 0.039], [0.008, 0.043], [-0.008, 0.04], [-0.024, 0.032]];
 
 function bone(length, radius, colors) {
   const g = new THREE.CapsuleGeometry(radius, length - radius, 4, 10).rotateX(Math.PI / 2).translate(0, 0, length / 2);
-  return inkMesh(g, KIND.skin, { color: colors.skin.getHex() });
+  return solid(g, KIND.skin, { color: colors.skin.getHex() });
 }
 
-export function buildArms(colors) {
+/** pieces are the sculpted parts, by name. */
+export function buildArms(pieces, colors) {
   return [-1, 1].map((s) => {
-    const upper = sleeve(UPPER, 0.054, 0.046, colors, false);
-    const fore = sleeve(LOWER, 0.045, 0.039, colors, true);
+    const upper = solid(pieces.upper, KIND.cloth, CLOTH);
+    const fore = solid(pieces.fore, KIND.cloth, CLOTH);
     const hand = new THREE.Group();
-    hand.add(palm(s, colors));
+    hand.add(solid(pieces[`palm${s}`], KIND.skin));
     const fingers = FINGERS.map(([u, len]) => {
       const knuckle = new THREE.Group();
       knuckle.position.set(-s * u, -0.004, 0.08);

@@ -1,41 +1,18 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { inkMesh, KIND } from './ink.js';
+import { solid, material, KIND } from './materials.js';
+import { softBox, cushion, canvasTexture } from './shapes.js';
 import { DESK_TOP } from './desk.js';
 import { t as tr } from './i18n.js';
 import { FONT, PALETTE, ROOM, LOOKS } from './theme.js';
 
-// The room around the desk: walls, a rainy window, a poster, a shelf with a
-// light strip, the chair and the old monitor with the live screen.
+// The room around the desk: calm walls, a window with depth, a poster, a shelf with a light strip
+// and the chair.
 
-export const SCREEN = { center: new THREE.Vector3(0, 0.45, 0.608), width: 0.4, height: 0.3 };
 const FLOOR = DESK_TOP - 0.75;
-
-function canvasTexture(w, h, draw) {
-  const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
-  draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
-const box = (w, h, d, color, x, y, z, r = 0.006) => {
-  const m = inkMesh(new RoundedBoxGeometry(w, h, d, 2, r), KIND.plain, { color });
-  m.position.set(x, y, z);
-  return m;
-};
-
-/** A box of see-through plastic: a solid core inside a glossy aqua shell. */
-function plasticBox(w, h, d, x, y, z, r = 0.01) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  const core = inkMesh(new RoundedBoxGeometry(w * 0.82, h * 0.82, d * 0.7, 2, r), KIND.plain, { color: ROOM.plastic.core });
-  const shell = inkMesh(new RoundedBoxGeometry(w, h, d, 3, r), KIND.shiny, { color: ROOM.plastic.shell, opacity: 0.45 });
-  shell.userData.noOutline = true;
-  shell.renderOrder = 1;
-  g.add(core, shell);
-  return g;
-}
+const BACK = 1.25;
+const HEIGHT = 2.6;
+const PANE = { x: -0.75, y: 0.85, w: 0.74, h: 0.58 };
+const REVEAL = 0.1;
 
 // What the window shows depends on the visitor's clock.
 export function periodOf(hour) {
@@ -46,53 +23,177 @@ export function periodOf(hour) {
 
 export const lookOf = (period) => LOOKS[period];
 
+const css = (hex) => `#${new THREE.Color(hex).getHexString()}`;
+
+/** A wall 4 m wide, painted with its own soft light. draw gets a canvas that measures in metres. */
+function wallTexture(color, draw) {
+  return canvasTexture(1024, 666, (ctx, w, h) => {
+    ctx.fillStyle = css(color);
+    ctx.fillRect(0, 0, w, h);
+    ctx.scale(w / 4, h / HEIGHT);
+    const down = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+    down.addColorStop(0, 'rgba(255,255,255,0.28)');
+    down.addColorStop(0.55, 'rgba(255,255,255,0.05)');
+    down.addColorStop(1, 'rgba(6,58,85,0.22)');
+    ctx.fillStyle = down;
+    ctx.fillRect(0, 0, 4, HEIGHT);
+    draw(ctx);
+  });
+}
+
+/** A soft round patch of light or shade. */
+function patch(ctx, x, y, rx, ry, color, alpha) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(rx, ry);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  g.addColorStop(0, `rgba(${color},${alpha})`);
+  g.addColorStop(0.5, `rgba(${color},${alpha * 0.45})`);
+  g.addColorStop(1, `rgba(${color},0)`);
+  ctx.fillStyle = g;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+}
+
+/** A blurred rectangle, for the shade that things leave on the wall. */
+function shade(ctx, x, y, w, h, blur, alpha) {
+  const k = ctx.getTransform().a;
+  ctx.save();
+  // Drawn far away: only its shadow falls on the wall.
+  ctx.shadowColor = `rgba(6,58,85,${alpha})`;
+  ctx.shadowBlur = blur * k;
+  ctx.shadowOffsetX = 40 * k;
+  ctx.fillRect(x - 40, y, w, h);
+  ctx.restore();
+}
+
+const SHADE = '6,58,85';
+
+function backWall(look) {
+  // The canvas starts at the top left corner, seen from inside the room: x grows to the left of the world.
+  const X = (x) => 2 - x;
+  const Y = (y) => HEIGHT - (y - FLOOR);
+  const texture = wallTexture(look.wall, (ctx) => {
+    patch(ctx, X(PANE.x), Y(PANE.y), 1.1, 0.95, look.glow, look.glowAmount);
+    // The corner, the desk and everything that hangs on the wall.
+    const corner = ctx.createLinearGradient(X(-1.3), 0, X(-0.85), 0);
+    corner.addColorStop(0, `rgba(${SHADE},0.3)`);
+    corner.addColorStop(1, `rgba(${SHADE},0)`);
+    ctx.fillStyle = corner;
+    ctx.fillRect(X(-0.85), 0, 0.45, HEIGHT);
+    patch(ctx, X(0), Y(0.0), 1.2, 0.55, SHADE, 0.3);
+    shade(ctx, X(PANE.x) - PANE.w / 2 - 0.05, Y(PANE.y) - PANE.h / 2 - 0.02, PANE.w + 0.1, PANE.h + 0.1, 0.05, 0.35);
+    shade(ctx, X(0.72) - 0.155, Y(0.85) - 0.2, 0.31, 0.45, 0.03, 0.4);
+    shade(ctx, X(0) - 0.44, Y(1.16), 0.88, 0.12, 0.09, 0.4);
+  });
+  const shape = new THREE.Shape([[-2, 0], [2, 0], [2, HEIGHT], [-2, HEIGHT]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const [x, y, w, h] = [-PANE.x, PANE.y - FLOOR, PANE.w / 2, PANE.h / 2];
+  shape.holes.push(new THREE.Path([[x - w, y - h], [x + w, y - h], [x + w, y + h], [x - w, y + h]].map((p) => new THREE.Vector2(...p))));
+  const g = new THREE.ShapeGeometry(shape);
+  const uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) + 2) / 4, uv.getY(i) / HEIGHT);
+  const wall = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: texture }));
+  wall.position.set(0, FLOOR, BACK);
+  wall.rotation.y = Math.PI;
+  return wall;
+}
+
+function sideWall(look) {
+  const texture = wallTexture(look.side, (ctx) => {
+    patch(ctx, 1.7, 1.0, 1.3, 1.1, look.glow, look.glowAmount * 0.55);
+    // The corner with the window wall is at 1.25 m from the middle.
+    const corner = ctx.createLinearGradient(0.75, 0, 1.2, 0);
+    corner.addColorStop(0, `rgba(${SHADE},0.32)`);
+    corner.addColorStop(1, `rgba(${SHADE},0)`);
+    ctx.fillStyle = corner;
+    ctx.fillRect(0.75, 0, 0.45, HEIGHT);
+  });
+  // It ends where the other wall starts, so it does not show through the window.
+  const g = new THREE.PlaneGeometry(4, HEIGHT);
+  g.attributes.position.setX(0, -BACK).setX(2, -BACK);
+  g.attributes.uv.setX(0, 0.5 - BACK / 4).setX(2, 0.5 - BACK / 4);
+  const wall = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: texture }));
+  wall.position.set(-1.3, FLOOR + HEIGHT / 2, 0);
+  wall.rotation.y = Math.PI / 2;
+  return wall;
+}
+
+/** The sky, the city far away and what shines in it. */
 function skyTexture(period) {
   const look = LOOKS[period];
-  return canvasTexture(256, 256, (ctx, w, h) => {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, look.sky[0]);
-    g.addColorStop(1, look.sky[1]);
+  return canvasTexture(1024, 742, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h * 0.9);
+    look.sky.forEach((c, i) => g.addColorStop(i / (look.sky.length - 1), c));
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#fff';
-    for (let i = 0; i < look.stars; i++) ctx.fillRect(Math.random() * w, Math.random() * h * 0.7, 1.5, 1.5);
+    for (let i = 0; i < look.stars * 2; i++) {
+      ctx.globalAlpha = 0.4 + Math.random() * 0.6;
+      ctx.fillRect(Math.random() * w, Math.random() * h * 0.7, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+    const [sx, sy, r] = [w * 0.62, h * (period === 'sunset' ? 0.62 : 0.4), period === 'day' ? 46 : 40];
+    const halo = ctx.createRadialGradient(sx, sy, r * 0.6, sx, sy, r * 6);
+    halo.addColorStop(0, period === 'night' ? 'rgba(191,241,255,0.5)' : 'rgba(255,255,255,0.95)');
+    halo.addColorStop(0.35, period === 'night' ? 'rgba(191,241,255,0.12)' : 'rgba(255,250,220,0.35)');
+    halo.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = look.sun;
-    ctx.shadowColor = look.sun;
-    ctx.shadowBlur = period === 'night' ? 0 : 30;
     ctx.beginPath();
-    ctx.arc(190, period === 'sunset' ? 150 : 60, period === 'day' ? 26 : 22, 0, Math.PI * 2);
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.shadowBlur = 0;
-    if (period === 'day') {
-      ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      for (const [x, y] of [[50, 50], [120, 90]]) for (const [dx, dy, r] of [[0, 0, 14], [14, -6, 16], [30, 0, 12]]) {
-        ctx.beginPath();
-        ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2);
-        ctx.fill();
+    // Clouds: round puffs, lit from above.
+    if (period !== 'night') {
+      for (const [x, y, s] of [[250, 400, 1.25], [520, 520, 0.8], [830, 470, 0.9], [420, 180, 1]]) {
+        for (const [dx, dy, k] of [[-46, 8, 24], [-18, -8, 34], [20, -14, 38], [54, 6, 26], [4, 12, 30]]) {
+          const [px, py, pr] = [x + dx * s, y + dy * s, k * s];
+          const puff = ctx.createRadialGradient(px - pr * 0.2, py - pr * 0.4, pr * 0.1, px, py, pr);
+          puff.addColorStop(0, 'rgba(255,255,255,1)');
+          puff.addColorStop(0.7, period === 'day' ? 'rgba(240,251,255,0.95)' : 'rgba(255,226,170,0.9)');
+          puff.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = puff;
+          ctx.beginPath();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
-    // The city far away, with lit windows.
-    for (let x = 0; x < w; x += 14) {
-      const bh = 30 + Math.random() * 60;
-      ctx.fillStyle = look.city;
-      ctx.fillRect(x, h - bh, 13, bh);
-      ctx.fillStyle = PALETTE.sun;
-      for (let k = 0; k < 4; k++) if (Math.random() < look.lights) ctx.fillRect(x + 3 + (k % 2) * 5, h - bh + 6 + Math.floor(k / 2) * 10, 3, 4);
+    // The city: glass towers, lighter at the top, with some lit windows.
+    const base = new THREE.Color(look.city);
+    for (let x = -6; x < w; x += 40) {
+      const bh = 70 + Math.random() * 110;
+      const bw = 34 + Math.random() * 14;
+      const tower = ctx.createLinearGradient(x, 0, x + bw, 0);
+      tower.addColorStop(0, css(base.clone().lerp(new THREE.Color('#ffffff'), 0.22)));
+      tower.addColorStop(0.5, css(base));
+      tower.addColorStop(1, css(base.clone().multiplyScalar(0.8)));
+      ctx.fillStyle = tower;
+      ctx.beginPath();
+      ctx.roundRect(x, h - bh, bw, bh + 20, 7);
+      ctx.fill();
+      ctx.fillStyle = PALETTE.sunLight;
+      for (let row = 0; row < 7; row++) for (let k = 0; k < 3; k++) if (Math.random() < look.lights) ctx.fillRect(x + 7 + k * 9, h - bh + 14 + row * 18, 5, 8);
     }
   });
 }
 
 function poster() {
-  return canvasTexture(256, 360, (ctx, w, h) => {
+  return canvasTexture(384, 540, (ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, PALETTE.aqua);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.25, PALETTE.aqua);
     g.addColorStop(1, PALETTE.sky);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
+    ctx.scale(1.5, 1.5);
     // An original dragon over a mountain.
-    ctx.fillStyle = PALETTE.green;
+    const hill = ctx.createLinearGradient(0, 170, 0, 360);
+    hill.addColorStop(0, PALETTE.leaf);
+    hill.addColorStop(1, PALETTE.green);
+    ctx.fillStyle = hill;
     ctx.beginPath();
-    ctx.moveTo(0, 300); ctx.lineTo(80, 200); ctx.lineTo(130, 250); ctx.lineTo(190, 170); ctx.lineTo(256, 300); ctx.lineTo(256, 360); ctx.lineTo(0, 360);
+    ctx.moveTo(0, 300); ctx.quadraticCurveTo(70, 190, 130, 250); ctx.quadraticCurveTo(190, 150, 256, 280); ctx.lineTo(256, 360); ctx.lineTo(0, 360);
     ctx.fill();
     ctx.fillStyle = PALETTE.deep;
     ctx.beginPath();
@@ -102,24 +203,46 @@ function poster() {
     ctx.fillStyle = PALETTE.ink;
     ctx.font = `bold 26px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.fillText(tr('poster')[0], w / 2, 40);
+    ctx.fillText(tr('poster')[0], 128, 40);
     ctx.font = `600 18px ${FONT}`;
-    ctx.fillText(tr('poster')[1], w / 2, 64);
+    ctx.fillText(tr('poster')[1], 128, 64);
   });
 }
 
+function floorTexture() {
+  return canvasTexture(512, 512, (ctx, w, h) => {
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = css(new THREE.Color(ROOM.floor).offsetHSL(0, 0, (i % 3) * 0.012 - 0.012));
+      ctx.fillRect(0, (i * h) / 8, w, h / 8);
+      ctx.fillStyle = 'rgba(120,100,60,0.16)';
+      ctx.fillRect(0, (i * h) / 8, w, 2);
+    }
+  });
+}
+
+const box = (w, h, d, color, x, y, z, soft = 0.006, kind = KIND.gloss) => {
+  const m = solid(softBox(w, h, d, soft * 1.5, soft), kind, { color });
+  m.position.set(x, y, z);
+  return m;
+};
+
 function chair() {
   const g = new THREE.Group();
-  const fabric = ROOM.chair;
-  g.add(box(0.48, 0.07, 0.46, fabric, 0, -0.09, -0.02, 0.025));
-  const back = box(0.44, 0.56, 0.07, fabric, 0, 0.22, -0.24, 0.03);
+  const fabric = { color: ROOM.chair, sheenColor: PALETTE.sky };
+  const seat = solid(cushion(0.5, 0.48, 0.1, 0.045, 0.012), KIND.cloth, fabric);
+  seat.rotation.x = -Math.PI / 2;
+  seat.position.set(0, -0.1, -0.02);
+  g.add(seat);
+  const back = solid(cushion(0.46, 0.6, 0.1, 0.048, 0.02, 14), KIND.cloth, fabric);
+  back.position.set(0, 0.22, -0.25);
   back.rotation.x = -0.12;
   g.add(back);
-  const pole = inkMesh(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 12), KIND.shiny, { color: ROOM.chairLegs });
-  pole.position.y = -0.32;
+  for (const part of [seat, back]) part.userData.line = ROOM.chairLine;
+  const pole = solid(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 20), KIND.gloss, { color: ROOM.chairLegs });
+  pole.position.y = -0.34;
   g.add(pole);
   for (let i = 0; i < 5; i++) {
-    const leg = box(0.3, 0.025, 0.04, ROOM.chairLegs, 0, FLOOR + 0.06, 0, 0.01);
+    const leg = box(0.3, 0.03, 0.045, ROOM.chairLegs, 0, FLOOR + 0.06, 0, 0.012);
     leg.rotation.y = (i / 5) * Math.PI * 2;
     leg.translateX(0.15);
     g.add(leg);
@@ -127,122 +250,108 @@ function chair() {
   return g;
 }
 
-export function createRoom(screenTexture, period = 'night') {
+/** The window: a white frame sunk in the wall, a sheet of glass and the sky some way behind. */
+function windowParts(period) {
+  const g = new THREE.Group();
+  const { x, y, w, h } = PANE;
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.16), new THREE.MeshBasicMaterial({ map: skyTexture(period) }));
+  sky.position.set(-1.15, 0.975, BACK + 0.75);
+  sky.rotation.y = Math.PI;
+  g.add(sky);
+  const white = { color: ROOM.frame };
+  // The inner sides of the hole.
+  for (const [pw, ph, px, py, rx, ry] of [[w, REVEAL, x, y - h / 2, -Math.PI / 2, 0], [w, REVEAL, x, y + h / 2, Math.PI / 2, 0], [REVEAL, h, x - w / 2, y, 0, Math.PI / 2], [REVEAL, h, x + w / 2, y, 0, -Math.PI / 2]]) {
+    const side = solid(new THREE.PlaneGeometry(pw, ph), KIND.matte, white);
+    side.position.set(px, py, BACK + REVEAL / 2);
+    side.rotation.set(rx, ry, 0);
+    side.castShadow = false;
+    g.add(side);
+  }
+  // Moulding on the wall, sill and bars.
+  const bars = [
+    [w + 0.1, 0.05, 0.03, x, y + h / 2 + 0.022, BACK - 0.008], [0.05, h + 0.05, 0.03, x - w / 2 - 0.022, y, BACK - 0.008], [0.05, h + 0.05, 0.03, x + w / 2 + 0.022, y, BACK - 0.008],
+    [w + 0.16, 0.035, 0.09, x, y - h / 2 - 0.012, BACK - 0.02],
+    [0.03, h, 0.03, x, y, BACK + REVEAL * 0.7], [w, 0.03, 0.03, x, y, BACK + REVEAL * 0.7],
+    [0.025, h, 0.035, x - w / 2 + 0.012, y, BACK + REVEAL * 0.7], [0.025, h, 0.035, x + w / 2 - 0.012, y, BACK + REVEAL * 0.7],
+    [w, 0.025, 0.035, x, y + h / 2 - 0.012, BACK + REVEAL * 0.7], [w, 0.025, 0.035, x, y - h / 2 + 0.012, BACK + REVEAL * 0.7],
+  ];
+  for (const [bw, bh, bd, bx, by, bz] of bars) g.add(box(bw, bh, bd, ROOM.frame, bx, by, bz, 0.01));
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material(KIND.clear, { color: 0xe6f8ff, opacity: 0.05, glow: 0 }));
+  glass.position.set(x, y, BACK + REVEAL * 0.7 + 0.012);
+  glass.rotation.y = Math.PI;
+  glass.renderOrder = 1;
+  g.add(glass);
+  return { group: g, sky, glass };
+}
+
+export function createRoom(period = 'night') {
   const look = LOOKS[period];
   const room = new THREE.Group();
 
-  // Floor and walls.
-  const floor = inkMesh(new THREE.PlaneGeometry(4, 4), KIND.plain, { color: ROOM.floor });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshLambertMaterial({ map: floorTexture() }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = FLOOR;
-  floor.userData.noOutline = true;
-  room.add(floor);
-  const wall = inkMesh(new THREE.PlaneGeometry(4, 2.6), KIND.plain, { color: look.wall });
-  wall.position.set(0, FLOOR + 1.3, 1.25);
-  wall.rotation.y = Math.PI;
-  wall.userData.noOutline = true;
-  room.add(wall);
-  const side = inkMesh(new THREE.PlaneGeometry(4, 2.6), KIND.plain, { color: look.side });
-  side.position.set(-1.3, FLOOR + 1.3, 0);
-  side.rotation.y = Math.PI / 2;
-  side.userData.noOutline = true;
-  room.add(side);
+  floor.receiveShadow = true;
+  room.add(floor, backWall(look), sideWall(look));
 
-  // Window with the night city and rain.
-  const sky = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.55), new THREE.MeshBasicMaterial({ map: skyTexture(period) }));
-  sky.position.set(-0.75, 0.85, 1.245);
-  sky.rotation.y = Math.PI;
-  sky.userData.noOutline = true;
-  room.add(sky);
-  for (const [w, h, x, y] of [[0.76, 0.04, -0.75, 1.13], [0.76, 0.04, -0.75, 0.57], [0.04, 0.6, -1.12, 0.85], [0.04, 0.6, -0.38, 0.85], [0.03, 0.55, -0.75, 0.85], [0.7, 0.03, -0.75, 0.85]]) {
-    room.add(box(w, h, 0.03, ROOM.frame, x, y, 1.23, 0.008));
-  }
+  const view = windowParts(period);
+  room.add(view.group);
   const rain = [];
   const drop = new THREE.MeshBasicMaterial({ color: 0xbfd6ff, transparent: true, opacity: 0.55 });
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; period === 'night' && i < 40; i++) {
     const r = new THREE.Mesh(new THREE.PlaneGeometry(0.002, 0.04), drop);
-    r.position.set(-1.08 + Math.random() * 0.66, 0.6 + Math.random() * 0.5, 1.24);
+    r.position.set(PANE.x - 0.35 + Math.random() * 0.7, 0.6 + Math.random() * 0.5, BACK + REVEAL + 0.05);
     r.rotation.set(0, Math.PI, 0.15);
-    r.userData = { noOutline: true, speed: 0.6 + Math.random() * 0.5 };
-    r.visible = period === 'night';
+    r.userData = { speed: 0.6 + Math.random() * 0.5 };
     room.add(r);
     rain.push(r);
   }
 
   // Poster and a shelf with a light strip under it.
-  const art = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.45), new THREE.MeshBasicMaterial({ map: poster() }));
-  art.position.set(0.72, 0.85, 1.24);
-  art.rotation.y = Math.PI;
-  room.add(art);
-  room.add(box(0.9, 0.025, 0.2, ROOM.shelf, 0, 1.18, 1.14));
-  const bookColors = ROOM.books;
-  bookColors.forEach((c, i) => room.add(box(0.04, 0.17 + (i % 3) * 0.02, 0.14, c, -0.3 + i * 0.05, 1.28 + (i % 3) * 0.01, 1.14, 0.004)));
-  const led = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.008, 0.01), new THREE.MeshBasicMaterial({ color: ROOM.strip }));
+  const art = solid(softBox(0.32, 0.45, 0.006, 0.006, 0.002), KIND.matte, { color: 0xffffff });
+  art.position.set(0.72, 0.85, BACK - 0.006);
+  const print = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.44), new THREE.MeshLambertMaterial({ map: poster() }));
+  print.position.set(0.72, 0.85, BACK - 0.0098);
+  print.rotation.y = Math.PI;
+  room.add(art, print);
+  room.add(box(0.9, 0.028, 0.2, ROOM.shelf, 0, 1.18, 1.14, 0.01));
+  ROOM.books.forEach((c, i) => room.add(box(0.042, 0.17 + (i % 3) * 0.02, 0.14, c, -0.3 + i * 0.05, 1.28 + (i % 3) * 0.01, 1.14, 0.006)));
+  const led = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.008, 0.01), new THREE.MeshBasicMaterial({ color: ROOM.strip, toneMapped: false }));
   led.position.set(0, 1.163, 1.05);
   room.add(led);
+  // Its glow on the wall fades out, with no edges.
   const glow = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.4, 0.6),
-    new THREE.MeshBasicMaterial({ color: ROOM.strip, transparent: true, opacity: 0.09, depthWrite: false, blending: THREE.AdditiveBlending }),
+    new THREE.PlaneGeometry(1.7, 0.9),
+    new THREE.MeshBasicMaterial({ map: glowTexture(), color: ROOM.strip, transparent: true, opacity: look.strip, depthWrite: false, blending: THREE.AdditiveBlending }),
   );
-  glow.position.set(0, 1.0, 1.24);
+  glow.position.set(0, 1.12, BACK - 0.004);
   glow.rotation.y = Math.PI;
-  glow.userData.noOutline = true;
   room.add(glow);
-
-  // Old monitor in see-through aqua plastic, with the live screen.
-  room.add(plasticBox(0.5, 0.4, 0.06, 0, SCREEN.center.y, SCREEN.center.z + 0.036, 0.02));
-  room.add(plasticBox(0.4, 0.32, 0.3, 0, SCREEN.center.y - 0.01, SCREEN.center.z + 0.2, 0.03));
-  room.add(plasticBox(0.18, 0.05, 0.18, 0, DESK_TOP + 0.025, SCREEN.center.z + 0.12, 0.01));
-  room.add(plasticBox(0.06, 0.1, 0.06, 0, DESK_TOP + 0.08, SCREEN.center.z + 0.12, 0.01));
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.width + 0.02, SCREEN.height + 0.02), new THREE.MeshBasicMaterial({ color: ROOM.plastic.core }));
-  glass.position.copy(SCREEN.center).add(new THREE.Vector3(0, 0, 0.0005));
-  glass.rotation.y = Math.PI;
-  glass.userData.noOutline = true;
-  room.add(glass);
-  const screen = new THREE.Mesh(
-    new THREE.PlaneGeometry(SCREEN.width, SCREEN.height),
-    new THREE.MeshBasicMaterial({ map: screenTexture, toneMapped: false }),
-  );
-  screen.position.copy(SCREEN.center);
-  screen.rotation.y = Math.PI;
-  screen.userData.noOutline = true;
-  room.add(screen);
-  const power = new THREE.Mesh(new THREE.CircleGeometry(0.006, 12), new THREE.MeshBasicMaterial({ color: ROOM.power }));
-  power.position.set(0.2, SCREEN.center.y - 0.17, SCREEN.center.z - 0.0005);
-  power.rotation.y = Math.PI;
-  room.add(power);
-
-  // Daylight coming in through the window.
-  if (period !== 'night') {
-    const beam = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.75, 1.6),
-      new THREE.MeshBasicMaterial({ color: ROOM.beam[period], transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
-    );
-    beam.position.set(-0.6, 0.55, 0.65);
-    beam.rotation.set(-0.9, 0.35, 0);
-    beam.userData.noOutline = true;
-    room.add(beam);
-  }
-
-  const seat = chair();
 
   return {
     room,
-    screen,
-    seat,
-    sky,
+    seat: chair(),
+    /** What a click on the window hits. */
+    glass: view.glass,
     /** A lightning flash in the window, from 1 down to 0. */
     lightning(k) {
-      sky.material.color.setScalar(1 + k * 3);
+      view.sky.material.color.setScalar(look.shine + k * 3);
     },
     update(time, delta) {
       for (const r of rain) {
         r.position.y -= r.userData.speed * delta;
-        if (r.position.y < 0.6) r.position.y = 1.1;
+        if (r.position.y < 0.56) r.position.y = 1.14;
       }
       const hue = (time * 0.05) % 1;
       led.material.color.setHSL(hue, 1, 0.55);
       glow.material.color.setHSL(hue, 1, 0.5);
     },
   };
+}
+
+function glowTexture() {
+  return canvasTexture(256, 128, (ctx, w, h) => {
+    ctx.scale(w, h);
+    patch(ctx, 0.5, 0.45, 0.5, 0.5, '255,255,255', 1);
+  });
 }

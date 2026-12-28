@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { inkMesh, KIND } from './ink.js';
+import { solid, KIND } from './materials.js';
 import { ROOM } from './theme.js';
 
 // Bug, the little pet dragon. Built from simple round pieces, about the size
@@ -10,8 +10,8 @@ const BELLY = ROOM.dragon.belly;
 const WING = ROOM.dragon.wing;
 const HORN = ROOM.dragon.horn;
 
-function part(geometry, color, x, y, z, kind = KIND.plain) {
-  const m = inkMesh(geometry, kind, { color });
+function part(geometry, color, x, y, z, kind = KIND.gloss) {
+  const m = solid(geometry, kind, { color });
   m.position.set(x, y, z);
   return m;
 }
@@ -41,13 +41,11 @@ export function createDragon() {
     const eye = part(new THREE.SphereGeometry(0.0062, 12, 10), 0xffffff, s * 0.0085, 0.011, 0.016);
     head.add(eye);
     const pupil = part(new THREE.SphereGeometry(0.0032, 10, 8), 0x111111, s * 0.0092, 0.0115, 0.0212);
-    pupil.userData.noOutline = true;
     head.add(pupil);
     const horn = part(new THREE.ConeGeometry(0.004, 0.016, 8), HORN, s * 0.009, 0.024, -0.002);
     horn.rotation.set(-0.5, 0, s * -0.35);
     head.add(horn);
     const nostril = part(new THREE.SphereGeometry(0.0015, 6, 4), 0x1d3d28, s * 0.004, 0.004, 0.03);
-    nostril.userData.noOutline = true;
     head.add(nostril);
   }
 
@@ -85,7 +83,7 @@ export function createDragon() {
     shape.lineTo(0, -0.01);
     const wing = new THREE.Group();
     wing.position.set(s * 0.012, 0.016, -0.004);
-    const membrane = inkMesh(new THREE.ShapeGeometry(shape), KIND.plain, { color: WING, side: THREE.DoubleSide });
+    const membrane = solid(new THREE.ShapeGeometry(shape), KIND.gloss, { color: WING, side: THREE.DoubleSide });
     membrane.rotation.x = -Math.PI / 2 + 0.3;
     wing.add(membrane);
     body.add(wing);
@@ -107,7 +105,6 @@ export function createDragon() {
   const puffs = [];
   for (let i = 0; i < 5; i++) {
     const puff = new THREE.Mesh(new THREE.SphereGeometry(0.007, 10, 8), new THREE.MeshBasicMaterial({ color: 0xd8d8d8, transparent: true, opacity: 0 }));
-    puff.userData.noOutline = true;
     head.add(puff);
     puffs.push(puff);
   }

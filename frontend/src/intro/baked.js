@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
-// The file with the meshes made at build time. Each mesh keeps its points,
-// normals, colours, shadows in folds (ao) and triangles. Numbers are stored
-// small (16 and 8 bits) and the whole file is gzipped.
+// The file with the meshes made at build time. Each mesh has a name and keeps its points, normals,
+// colours, triangles and four extra numbers (see materials.js). Numbers are stored small (16 and
+// 8 bits) and the whole file is gzipped.
 //
 // Layout: 4 bytes with the length of a JSON header, the header, then the data.
 
@@ -10,13 +10,13 @@ const PARTS = [
   ['position', Int16Array, 3],
   ['normal', Int8Array, 3],
   ['color', Uint8Array, 3],
-  ['ao', Uint8Array, 1],
+  ['extra', Uint8Array, 4],
 ];
 
 const pad4 = (n) => (n + 3) & ~3;
 
-/** Turns a list of geometries into bytes. Runs at build time. */
-export function packMeshes(geometries) {
+/** Turns named geometries into bytes. Runs at build time. */
+export function packMeshes(pieces) {
   const chunks = [];
   const header = [];
   let offset = 0;
@@ -27,7 +27,7 @@ export function packMeshes(geometries) {
     offset = pad4(offset + bytes.length);
     return at;
   };
-  for (const g of geometries) {
+  for (const [name, g] of Object.entries(pieces)) {
     const pos = g.attributes.position.array;
     g.computeBoundingBox();
     const { min, max } = g.boundingBox;
@@ -40,17 +40,18 @@ export function packMeshes(geometries) {
     }
     const normal = Int8Array.from(g.attributes.normal.array, (v) => Math.round(v * 127));
     const color = Uint8Array.from(g.attributes.color.array, (v) => Math.round(Math.min(1, Math.max(0, v)) * 255));
-    const ao = Uint8Array.from(g.attributes.ao.array, (v) => Math.round(Math.min(1, Math.max(0, v)) * 255));
+    const extra = Uint8Array.from(g.attributes.extra.array, (v) => Math.round(Math.min(1, Math.max(0, v)) * 255));
     // Triangles are stored as the difference from the previous index: small numbers pack well.
     const index = g.index.array;
     const delta = new Int32Array(index.length);
     for (let i = 0; i < index.length; i++) delta[i] = index[i] - (i ? index[i - 1] : 0);
     header.push({
+      name,
       count: n,
       triangles: index.length,
       min: min.toArray(),
       size: size.toArray(),
-      at: [add(position), add(normal), add(color), add(ao), add(delta)],
+      at: [add(position), add(normal), add(color), add(extra), add(delta)],
     });
   }
   const json = new TextEncoder().encode(JSON.stringify(header));
@@ -62,13 +63,13 @@ export function packMeshes(geometries) {
   return file;
 }
 
-/** Turns the bytes back into geometries. Runs in the browser. */
+/** Turns the bytes back into geometries, by name. Runs in the browser. */
 function unpackMeshes(buffer) {
   const view = new DataView(buffer);
   const length = view.getUint32(0, true);
   const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, length)));
   const start = pad4(4 + length);
-  return header.map((mesh) => {
+  return Object.fromEntries(header.map((mesh) => {
     const g = new THREE.BufferGeometry();
     const n = mesh.count;
     PARTS.forEach(([name, Type, size], k) => {
@@ -88,8 +89,8 @@ function unpackMeshes(buffer) {
     let last = 0;
     for (let i = 0; i < delta.length; i++) index[i] = last = last + delta[i];
     g.setIndex(new THREE.BufferAttribute(index, 1));
-    return g;
-  });
+    return [mesh.name, g];
+  }));
 }
 
 /** Downloads and opens a baked file. */
