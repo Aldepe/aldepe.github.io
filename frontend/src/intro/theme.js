@@ -21,10 +21,8 @@ export const PALETTE = {
 // its own brown, and his skin, hair and hoodie live in hero.js.
 const n = (c) => parseInt(c.slice(1), 16);
 export const ROOM = {
-  floor: 0xe9e2d0,
-  chair: n(PALETTE.blue),
-  chairLine: 0x08405f,
-  chairLegs: 0xf2f8fb,
+  floor: 0xe3cda6,
+  chair: { frame: 0xf6fbfd, seat: n(PALETTE.blue), piping: n(PALETTE.aqua), wheels: n(PALETTE.sky), line: 0x5b93ad, seatLine: 0x08405f },
   shelf: n(PALETTE.leaf),
   books: [n(PALETTE.blue), n(PALETTE.green), n(PALETTE.sky), n(PALETTE.sun), 0xffffff, n(PALETTE.deep)],
   strip: n(PALETTE.sky),
@@ -33,13 +31,14 @@ export const ROOM = {
   plastic: { shell: n(PALETTE.sky), core: n(PALETTE.blue) },
   monitor: { frame: 0xf6fbfd },
   power: n(PALETTE.leaf),
-  keys: 0xffffff,
+  // Flat white things get the light from above: a pure white would hide the shadows on them.
+  desk: 0xb8bfc4,
+  keys: 0xcbd1d6,
   mug: 0xffffff,
   mugLine: 0x4d8ba6,
   dieLine: 0xa87400,
   pages: 0xf7f4ea,
-  dragon: { body: 0x6fd24a, belly: n(PALETTE.sunLight), wing: n(PALETTE.green), horn: 0xffffff },
-  beam: { day: n(PALETTE.sunLight), sunset: n(PALETTE.sun) },
+  dragon: { body: 0x66cc3f, belly: n(PALETTE.sunLight), wing: n(PALETTE.leaf), horn: 0xfff8e6, spike: 0x2f9a1c, blush: 0xff9a86, line: 0x1c5a12 },
 };
 
 // Walls and the view from the window at each time of day.

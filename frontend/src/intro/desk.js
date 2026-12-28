@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { solid, KIND } from './materials.js';
 import { loft, softBox, canvasTexture } from './shapes.js';
+import { FLOOR } from './skeleton.js';
 import { t as tr } from './i18n.js';
 import { FONT, PALETTE, ROOM } from './theme.js';
 
@@ -64,9 +65,17 @@ function deskTop() {
     uv[i * 2 + 1] = 0.5 - p.getZ(i) / TOP.d;
   }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  const top = solid(g, KIND.gloss, { map: texture, roughness: 0.6, clearcoat: 0.7, clearcoatRoughness: 0.22 });
+  const top = solid(g, KIND.gloss, { map: texture, color: ROOM.desk, roughness: 0.6, specularIntensity: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.22, under: true });
   top.position.set(0, DESK_TOP - 0.0175, TOP.z);
   return top;
+}
+
+/** Four round legs down to the floor. */
+function deskLegs() {
+  const high = DESK_TOP - 0.03 - FLOOR;
+  const legs = [-1, 1].flatMap((x) => [-1, 1].map((z) => new THREE.CylinderGeometry(0.026, 0.016, high, 24)
+    .translate(x * (TOP.w / 2 - 0.08), FLOOR + high / 2, TOP.z + z * (TOP.d / 2 - 0.08))));
+  return solid(mergeGeometries(legs), KIND.gloss, { color: ROOM.monitor.frame });
 }
 
 // The rows as he sees them, from far to near.
@@ -81,7 +90,7 @@ function keycap(w, d) {
 function keyboard() {
   const group = new THREE.Group();
   // The same see-through aqua plastic as the monitor.
-  const core = solid(lay(softBox(0.415, 0.137, 0.013, 0.012, 0.005, 5)), KIND.satin, { color: ROOM.plastic.core });
+  const core = solid(lay(softBox(0.415, 0.137, 0.013, 0.012, 0.005, 5)), KIND.satin, { color: ROOM.plastic.core, under: true });
   core.position.y = 0.0095;
   const shell = solid(lay(softBox(0.446, 0.168, 0.023, 0.022, 0.009, 6)), KIND.clear, { color: ROOM.plastic.shell, opacity: 0.42, glow: 0.35 });
   shell.renderOrder = 1;
@@ -108,7 +117,7 @@ function keyboard() {
   place(0, 0.069, 0.19);
   const turned = new THREE.Group();
   turned.rotation.y = Math.PI;
-  const caps = solid(mergeGeometries(keys), KIND.satin, { color: ROOM.keys });
+  const caps = solid(mergeGeometries(keys), KIND.satin, { color: ROOM.keys, under: true });
   const sheet = canvasTexture(cells * 48, ROWS.length * 48, (ctx) => {
     ctx.fillStyle = '#ffffff';
     ctx.font = `600 34px ${FONT}`;
@@ -132,12 +141,9 @@ const mugPrint = () =>
     ctx.fillStyle = g;
     ctx.font = `bold 84px ${FONT}`;
     ctx.textAlign = 'center';
-    // Away from the handle and in two lines, so it can be read from the first shot. Drawn twice because
-    // it crosses the seam.
-    for (const x of [0.06, 1.06]) {
-      ctx.fillText('Hello,', w * x, h * 0.46);
-      ctx.fillText('World', w * x, h * 0.72);
-    }
+    // In two lines and on the side that looks to the first shot, away from the handle.
+    ctx.fillText('Hello,', w * 0.534, h * 0.46);
+    ctx.fillText('World', w * 0.534, h * 0.72);
   });
 
 function mug() {
@@ -165,7 +171,7 @@ function mug() {
       const x = w / 2 + Math.sin(t * 7) * 12 * (1 - t * 0.4);
       const r = 5 + (1 - t) * 9;
       const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(255,255,255,${0.16 * Math.sin(Math.PI * Math.min(1, t * 1.1))})`);
+      g.addColorStop(0, `rgba(255,255,255,${0.34 * Math.sin(Math.PI * Math.min(1, t * 1.1))})`);
       g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g;
       ctx.fillRect(x - r, y - r, r * 2, r * 2);
@@ -174,7 +180,7 @@ function mug() {
   const steam = [];
   for (let i = 0; i < 3; i++) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: curl, transparent: true, opacity: 0.8, depthWrite: false }));
-    s.scale.set(0.03, 0.1, 1);
+    s.scale.set(0.034, 0.12, 1);
     s.position.set((i - 1) * 0.011, 0.14, 0);
     s.raycast = () => {};
     group.add(s);
@@ -308,26 +314,11 @@ function books() {
   return group;
 }
 
-/** The soft dark spot under something that moves. */
-function spot(size) {
-  const texture = canvasTexture(128, 128, (ctx) => {
-    const g = ctx.createRadialGradient(64, 64, 10, 64, 64, 64);
-    g.addColorStop(0, 'rgba(12,74,106,0.62)');
-    g.addColorStop(0.45, 'rgba(12,74,106,0.36)');
-    g.addColorStop(1, 'rgba(12,74,106,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 128, 128);
-  });
-  const m = new THREE.Mesh(lay(new THREE.PlaneGeometry(size, size)), new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-  m.raycast = () => {};
-  return m;
-}
-
 export function createDesk() {
   const group = new THREE.Group();
   const top = deskTop();
   const things = new THREE.Group();
-  group.add(top, things);
+  group.add(top, deskLegs(), things);
 
   const board = keyboard();
   board.position.set(0, DESK_TOP, 0.34);
@@ -355,9 +346,6 @@ export function createDesk() {
   puddle.castShadow = false;
   group.add(puddle);
 
-  const spots = [[cup.group, spot(0.15), 0.045], [die, spot(0.1), 0.03]];
-  for (const [, s] of spots) group.add(s);
-
   return {
     group,
     top,
@@ -369,17 +357,10 @@ export function createDesk() {
     update(time) {
       cup.steam.forEach((s, i) => {
         const k = (time * 0.22 + i / 3) % 1;
-        s.position.y = 0.115 + k * 0.055;
+        s.position.y = 0.122 + k * 0.06;
         s.material.opacity = Math.sin(k * Math.PI) * 0.85;
         s.material.rotation = Math.sin(time * 0.7 + i * 2) * 0.12;
       });
-      // The spots follow what they belong to, and fade as it goes up.
-      for (const [thing, s, rest] of spots) {
-        const high = Math.max(0, thing.position.y - DESK_TOP - (thing === die ? rest : 0));
-        s.position.set(thing.position.x, DESK_TOP + 0.0008, thing.position.z);
-        s.material.opacity = Math.max(0, 1 - high * 9);
-        s.scale.setScalar(1 + high * 2);
-      }
     },
   };
 }

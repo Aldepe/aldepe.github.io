@@ -6,8 +6,8 @@ import { EYE, eyeEdge } from './headshape.js';
 
 // The eyes, with lids that close, and the glasses. Units are those of the head.
 
-/** White of the eye, brown iris and pupil, seen from the front. */
-function eyeTexture() {
+/** White of the eye, iris and pupil, seen from the front. His are brown. */
+export function eyeTexture({ iris: tones = ['#5a3216', '#7a4a24', '#4a2a14', '#1d100a'], size: R = 62, pupil = 27 } = {}) {
   return canvasTexture(256, 256, (ctx) => {
     const white = ctx.createRadialGradient(128, 128, 40, 128, 128, 128);
     white.addColorStop(0, '#fffdfa');
@@ -15,12 +15,8 @@ function eyeTexture() {
     white.addColorStop(1, '#d9b9ad');
     ctx.fillStyle = white;
     ctx.fillRect(0, 0, 256, 256);
-    const R = 62;
     const iris = ctx.createRadialGradient(128, 134, 8, 128, 128, R);
-    iris.addColorStop(0, '#5a3216');
-    iris.addColorStop(0.55, '#7a4a24');
-    iris.addColorStop(0.85, '#4a2a14');
-    iris.addColorStop(1, '#1d100a');
+    [0, 0.55, 0.85, 1].forEach((at, i) => iris.addColorStop(at, tones[i]));
     ctx.fillStyle = iris;
     ctx.beginPath();
     ctx.arc(128, 128, R, 0, Math.PI * 2);
@@ -30,13 +26,13 @@ function eyeTexture() {
       const a = (i / 64) * Math.PI * 2;
       ctx.strokeStyle = i % 2 ? 'rgba(190,130,75,0.28)' : 'rgba(30,14,6,0.25)';
       ctx.beginPath();
-      ctx.moveTo(128 + Math.cos(a) * 28, 128 + Math.sin(a) * 28);
+      ctx.moveTo(128 + Math.cos(a) * pupil, 128 + Math.sin(a) * pupil);
       ctx.lineTo(128 + Math.cos(a + 0.05) * (R - 7), 128 + Math.sin(a + 0.05) * (R - 7));
       ctx.stroke();
     }
     ctx.fillStyle = '#080505';
     ctx.beginPath();
-    ctx.arc(128, 128, 27, 0, Math.PI * 2);
+    ctx.arc(128, 128, pupil, 0, Math.PI * 2);
     ctx.fill();
     // A glint that is always there, whatever the light.
     ctx.fillStyle = 'rgba(255,255,255,0.95)';

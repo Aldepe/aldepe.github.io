@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { loadHero } from './hero.js';
+import { loadBaked } from './baked.js';
+import { createHero } from './hero.js';
 import { loadFacePhoto } from './facephoto.js';
 import { createDesk, DESK_TOP, DIE_HOME, MUG_HOME, MUG_TURN, SPILL } from './desk.js';
 import { createDragon } from './dragon.js';
@@ -11,7 +12,7 @@ import { createMonitor, SCREEN } from './monitor.js';
 import { createLight } from './light.js';
 import { createMirror, MIRRORED } from './mirror.js';
 import { aimHand, pointAt, restTargets, lapTargets } from './rig.js';
-import { addOutlines } from './materials.js';
+import { addOutlines, SHARED, useSimpleMaterials } from './materials.js';
 import { drawDesktop, createDesktopState, layout, CODE_LENGTH, ICONS } from './desktop.js';
 import { t as tr, lang, setLang, LANGS, LANG_NAMES, GREETINGS } from './i18n.js';
 import { PALETTE } from './theme.js';
@@ -108,19 +109,25 @@ let mirror;
 let dragon;
 const swivel = new THREE.Group();
 
-function build(built) {
-  hero = built;
+function build(pieces, photo) {
+  if (light) useSimpleMaterials();
+  hero = createHero(pieces, photo, light);
   desk = createDesk();
-  room = createRoom(period);
+  room = createRoom(period, pieces);
   monitor = createMonitor(screenTexture);
-  dragon = createDragon();
+  dragon = createDragon(pieces.dragon);
   dragon.group.visible = false;
   swivel.add(hero.root, room.seat);
-  scene.add(swivel, desk.group, room.room, monitor.group, dragon.group);
+  scene.add(swivel, room.foot, desk.group, room.room, monitor.group, dragon.group);
   hero.glasses.traverse((o) => {
     if (o.userData.isLens) lenses.push(o);
   });
-  for (const part of [hero.root, desk.group, monitor.group, room.seat, dragon.group]) addOutlines(part);
+  for (const part of [swivel, room.foot, desk.group, monitor.group, dragon.group]) addOutlines(part);
+  shades = [
+    [desk.mug, 0, 0.034, 0, 0.037], [desk.die, 0, 0, 0, 0.026], [dragon.group, 0, 0.022, 0, 0.034],
+    ...['-', '+'].flatMap((side) => [[hero.bones[`hand${side}`], 0, -0.004, 0.045, 0.034], [hero.bones[`hand${side}`], 0, -0.03, 0.105, 0.028]]),
+  ];
+  if (light) for (const part of [swivel, dragon.group, desk.mug, desk.die]) part.traverse((o) => { o.castShadow = false; });
   const lights = createLight(renderer, scene, period, light);
   // What the glossy desk reflects: the things on it, his arms and the lights they need.
   if (!light) {
@@ -771,6 +778,16 @@ function runScenes(time, delta) {
   }
 }
 
+// The mug, the die, the dragon and his hands leave a soft shade on what is under them: each is a ball, or
+// two for a hand. Every one is something that moves, a point of it and a radius.
+let shades = [];
+function shadeDesk() {
+  shades.forEach(([thing, x, y, z, r], i) => {
+    const at = thing.localToWorld(tmpA.set(x, y, z));
+    SHARED.uBalls.value[i].set(at.x, at.y, at.z, thing.visible ? r : 0);
+  });
+}
+
 const lookAt = new V();
 function placeCamera(t) {
   camera.position.copy(path.getPoint(t));
@@ -793,6 +810,8 @@ function frame() {
   // He breathes.
   posture.lean -= Math.sin(time * 1.4) * 0.006;
   hero.settle(posture, delta);
+  scene.updateMatrixWorld();
+  shadeDesk();
   desk.update(time);
   room.update(time, delta);
   if (period === 'night' && state === 'idle' && time > (frame.nextStorm ??= 20 + Math.random() * 20)) {
@@ -855,9 +874,9 @@ async function loadScene() {
     const photo = await loadFacePhoto().catch(() => null);
     // A link straight to a section is already on the desktop: the character is not needed.
     if (state === 'done') return;
-    const built = await loadHero(photo, light);
+    const pieces = await loadBaked(`./intro/${light ? 'hero-lite' : 'hero'}.bin`);
     if (state === 'done') return;
-    build(built);
+    build(pieces, photo);
     resize();
     boot.classList.add('gone');
     start.classList.add('on');
@@ -884,6 +903,7 @@ if (import.meta.env.DEV && params.has('debug')) {
     at(t) { this.hold = () => placeCamera(t); },
     play(name, forced) { forcedRoll = forced ?? 0; resetProps(); startAct(name, clock.getElapsed()); },
     get dragon() { return dragon; },
+    get silla() { return room.seat; },
   };
 }
 

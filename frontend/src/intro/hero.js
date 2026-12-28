@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { loadBaked } from './baked.js';
 import { solid, material, KIND } from './materials.js';
 import { canvasTexture, mirrored } from './shapes.js';
 import { COLORS } from './colors.js';
@@ -13,11 +12,6 @@ import { HEAD, JOINT, OTHER_SIDE } from './skeleton.js';
 // waist is at the origin and he faces +z.
 
 const LINES = { skin: 0x6b3a28, cloth: 0x06293c, jeans: 0x0c1c2b, shoe: 0x4d7488 };
-
-/** Downloads the sculpted pieces and builds him. light picks the version with less detail, for phones. */
-export async function loadHero(photo, light = false) {
-  return createHero(await loadBaked(`./intro/${light ? 'hero-lite' : 'hero'}.bin`), photo, light);
-}
 
 /** What goes on the head and does not bend: hair, beard, eyes and glasses. */
 function createFace(photo, light) {
@@ -61,7 +55,8 @@ function createTouch(face, root) {
   return [ball, body];
 }
 
-function createHero(pieces, photo, light) {
+/** Puts him together. Without a photo he gets a sculpted face; light is the version for phones. */
+export function createHero(pieces, photo, light = false) {
   const rig = createRig();
   const { root, bones, skeleton } = rig;
   /** A piece that bends with the skeleton. at says where its own origin goes. */

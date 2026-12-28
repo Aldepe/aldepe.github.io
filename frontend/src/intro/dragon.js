@@ -1,128 +1,123 @@
 import * as THREE from 'three';
-import { solid, KIND } from './materials.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { solid, material, KIND } from './materials.js';
+import { eyeTexture } from './face.js';
 import { ROOM } from './theme.js';
 
-// Bug, the little pet dragon. Built from simple round pieces, about the size
-// of a hand. He faces +z; the origin is between his feet.
+// Bug, the little pet dragon, about the size of a hand. His body is sculpted when the site is built
+// (sculpt/dragon.js) and bends with a few bones. The eyes and the see-through wings are added here.
+// He faces +z and the origin is between his feet.
 
-const GREEN = ROOM.dragon.body;
-const BELLY = ROOM.dragon.belly;
-const WING = ROOM.dragon.wing;
-const HORN = ROOM.dragon.horn;
+/** Each part that moves: what it hangs from, and where it turns. */
+export const JOINTS = {
+  body: [null, 0, 0.02, 0],
+  head: ['body', 0, 0.041, 0.014],
+  tail0: ['body', 0, 0.02, -0.021],
+  tail1: ['tail0', 0, 0.0125, -0.036],
+  tail2: ['tail1', 0, 0.0095, -0.05],
+  leg0: ['body', -0.0118, 0.019, 0.0125],
+  leg1: ['body', 0.0118, 0.019, 0.0125],
+  leg2: ['body', -0.0132, 0.019, -0.0118],
+  leg3: ['body', 0.0132, 0.019, -0.0118],
+};
+const jointAt = (name) => new THREE.Vector3(...(name ? JOINTS[name].slice(1) : [0, 0, 0]));
 
-function part(geometry, color, x, y, z, kind = KIND.gloss) {
-  const m = solid(geometry, kind, { color });
-  m.position.set(x, y, z);
-  return m;
+const EYE = 0.0068;
+function eyes(head) {
+  const ball = new THREE.SphereGeometry(EYE, 24, 18);
+  const { position, uv } = ball.attributes;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + (position.getX(i) / EYE) * 0.5, 0.5 + (position.getY(i) / EYE) * 0.5);
+  const map = eyeTexture({ iris: ['#0a6a9a', '#0d93d4', '#0a6a9a', '#063a55'], size: 88, pupil: 58 });
+  for (const s of [-1, 1]) {
+    const eye = solid(ball, KIND.gloss, { map, roughness: 0.3 });
+    eye.position.set(s * 0.0094, 0.0643, 0.0291).sub(jointAt('head'));
+    eye.rotation.set(-0.12, s * 0.32, 0);
+    head.add(eye);
+  }
 }
 
-export function createDragon() {
+// One wing seen from the front: the bone on top, and the ends of its fingers.
+const WRIST = [0.0145, 0.0165];
+const TIPS = [[0.0425, 0.021], [0.0405, 0.0015], [0.0285, -0.008], [0.0135, -0.0095]];
+/** Flat shapes are bent back, like a sail with wind. */
+function sail(geometry) {
+  const p = geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - p.getX(i) ** 2 * 7);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+function wingShapes() {
+  const skin = new THREE.Shape();
+  skin.moveTo(0, 0.002);
+  skin.quadraticCurveTo(0.005, 0.0145, ...WRIST);
+  skin.quadraticCurveTo(0.029, 0.0205, ...TIPS[0]);
+  for (let i = 1; i < TIPS.length; i++) {
+    const [[ax, ay], [bx, by]] = [TIPS[i - 1], TIPS[i]];
+    skin.quadraticCurveTo(((ax + bx) / 2) * 0.86, ((ay + by) / 2) * 0.86 + 0.0025, bx, by);
+  }
+  skin.quadraticCurveTo(0.005, -0.004, 0, -0.005);
+  const bone = (points, r) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(([x, y]) => new THREE.Vector3(x, y, 0.0004))), 10, r, 7);
+  const fingers = TIPS.map(([x, y]) => bone([WRIST, [(WRIST[0] + x) / 2 + (y < 0 ? 0.001 : 0), (WRIST[1] + y) / 2 + 0.0012], [x, y]], 0.0008));
+  return {
+    skin: sail(new THREE.ExtrudeGeometry(skin, { depth: 0.0003, bevelSize: 0.0004, bevelThickness: 0.0004, bevelSegments: 2, curveSegments: 10 })),
+    bones: sail(mergeGeometries([bone([[0, 0], [0.0055, 0.0125], WRIST], 0.0016), ...fingers])),
+  };
+}
+
+export function createDragon(geometry) {
   const group = new THREE.Group();
-  const body = new THREE.Group();
-  body.position.y = 0.028;
-  group.add(body);
-
-  const trunk = part(new THREE.SphereGeometry(0.022, 20, 14), GREEN, 0, 0, 0);
-  trunk.scale.set(1, 0.9, 1.25);
-  body.add(trunk);
-  const belly = part(new THREE.SphereGeometry(0.018, 16, 12), BELLY, 0, -0.004, 0.009);
-  belly.scale.set(0.9, 0.85, 1.1);
-  body.add(belly);
-
-  // Head on a short neck, so it can look around.
-  const head = new THREE.Group();
-  head.position.set(0, 0.02, 0.022);
-  body.add(head);
-  head.add(part(new THREE.SphereGeometry(0.017, 18, 14), GREEN, 0, 0.006, 0.006));
-  const snout = part(new THREE.SphereGeometry(0.011, 14, 10), GREEN, 0, 0.0, 0.02);
-  snout.scale.set(1.1, 0.8, 1.1);
-  head.add(snout);
-  for (const s of [-1, 1]) {
-    const eye = part(new THREE.SphereGeometry(0.0062, 12, 10), 0xffffff, s * 0.0085, 0.011, 0.016);
-    head.add(eye);
-    const pupil = part(new THREE.SphereGeometry(0.0032, 10, 8), 0x111111, s * 0.0092, 0.0115, 0.0212);
-    head.add(pupil);
-    const horn = part(new THREE.ConeGeometry(0.004, 0.016, 8), HORN, s * 0.009, 0.024, -0.002);
-    horn.rotation.set(-0.5, 0, s * -0.35);
-    head.add(horn);
-    const nostril = part(new THREE.SphereGeometry(0.0015, 6, 4), 0x1d3d28, s * 0.004, 0.004, 0.03);
-    head.add(nostril);
+  const bones = {};
+  for (const [name, [parent]] of Object.entries(JOINTS)) {
+    const bone = (bones[name] = new THREE.Bone());
+    bone.position.copy(jointAt(name)).sub(jointAt(parent));
+    (bones[parent] ?? group).add(bone);
   }
+  const skin = new THREE.SkinnedMesh(geometry, material(KIND.gloss, { vertexColors: true, roughness: 0.42 }));
+  skin.castShadow = true;
+  skin.receiveShadow = true;
+  skin.frustumCulled = false;
+  skin.userData.line = ROOM.dragon.line;
+  group.add(skin);
+  group.updateMatrixWorld(true);
+  skin.bind(new THREE.Skeleton(Object.values(bones)));
+  eyes(bones.head);
 
-  // Spikes along the back.
-  for (let i = 0; i < 4; i++) {
-    const spike = part(new THREE.ConeGeometry(0.0035, 0.009, 6), HORN, 0, 0.02 - i * 0.002, 0.012 - i * 0.011);
-    spike.rotation.x = -0.4;
-    body.add(spike);
-  }
-
-  // Tail: a chain of balls that waves.
-  const tail = [];
-  let parent = body;
-  for (let i = 0; i < 6; i++) {
-    const joint = new THREE.Group();
-    joint.position.set(0, i === 0 ? -0.004 : 0.0, i === 0 ? -0.024 : -0.009);
-    joint.add(part(new THREE.SphereGeometry(0.0085 - i * 0.0011, 10, 8), GREEN, 0, 0, 0));
-    parent.add(joint);
-    tail.push(joint);
-    parent = joint;
-  }
-  const tip = part(new THREE.ConeGeometry(0.006, 0.012, 4), WING, 0, 0, -0.008);
-  tip.rotation.x = -Math.PI / 2;
-  parent.add(tip);
-
-  // Wings: thin fans that flap.
-  const wings = [];
-  for (const s of [-1, 1]) {
-    const shape = new THREE.Shape();
-    shape.moveTo(0, 0);
-    shape.lineTo(s * 0.04, 0.022);
-    shape.lineTo(s * 0.034, 0.004);
-    shape.lineTo(s * 0.028, -0.006);
-    shape.lineTo(s * 0.016, -0.004);
-    shape.lineTo(0, -0.01);
+  const shapes = wingShapes();
+  const wings = [-1, 1].map((side) => {
     const wing = new THREE.Group();
-    wing.position.set(s * 0.012, 0.016, -0.004);
-    const membrane = solid(new THREE.ShapeGeometry(shape), KIND.gloss, { color: WING, side: THREE.DoubleSide });
-    membrane.rotation.x = -Math.PI / 2 + 0.3;
-    wing.add(membrane);
-    body.add(wing);
-    wings.push({ wing, side: s });
-  }
-
-  const legs = [];
-  for (const [x, z] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
-    const leg = new THREE.Group();
-    leg.position.set(x * 0.013, -0.012, z * 0.012);
-    const shin = part(new THREE.CapsuleGeometry(0.0045, 0.01, 4, 8), GREEN, 0, -0.008, 0);
-    leg.add(shin);
-    leg.add(part(new THREE.SphereGeometry(0.005, 8, 6), BELLY, 0, -0.015, 0.003));
-    body.add(leg);
-    legs.push({ leg, phase: (x * z > 0 ? 0 : Math.PI) });
-  }
+    wing.position.set(side * 0.0085, 0.0385, -0.005).sub(jointAt('body'));
+    wing.scale.x = side;
+    const sheet = solid(shapes.skin, KIND.clear, { color: ROOM.dragon.wing, opacity: 0.55, glow: 0.45, side: THREE.DoubleSide });
+    wing.add(sheet, solid(shapes.bones, KIND.gloss, { color: ROOM.dragon.body }));
+    bones.body.add(wing);
+    return { wing, side };
+  });
 
   // Little puffs of smoke for when he sneezes.
-  const puffs = [];
-  for (let i = 0; i < 5; i++) {
-    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.007, 10, 8), new THREE.MeshBasicMaterial({ color: 0xd8d8d8, transparent: true, opacity: 0 }));
-    head.add(puff);
-    puffs.push(puff);
-  }
+  const puffs = Array.from({ length: 5 }, () => {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.007, 14, 10), new THREE.MeshBasicMaterial({ color: 0xf2f8fb, transparent: true, opacity: 0, depthWrite: false }));
+    bones.head.add(puff);
+    return puff;
+  });
 
-  group.scale.setScalar(1.25);
+  const legs = [0, 1, 2, 3].map((i) => ({ leg: bones[`leg${i}`], phase: i === 0 || i === 3 ? 0 : Math.PI }));
+  const tail = [0, 1, 2].map((i) => bones[`tail${i}`]);
+  const { body, head } = bones;
+  const rest = body.position.y;
   return {
     group,
     head,
     /** walk: how fast the legs move, 0 when standing. sneeze: 0..1 */
     animate(time, walk, sneeze = 0) {
-      for (const { leg, phase } of legs) leg.rotation.x = Math.sin(time * 14 + phase) * 0.7 * walk;
-      body.position.y = 0.028 + Math.abs(Math.sin(time * 14)) * 0.003 * walk;
-      tail.forEach((j, i) => (j.rotation.y = Math.sin(time * 4 - i * 0.7) * 0.25));
-      const flap = sneeze > 0 ? Math.sin(time * 30) * 0.6 : Math.sin(time * 3) * 0.15;
-      for (const { wing, side } of wings) wing.rotation.z = side * (0.2 + flap);
+      for (const { leg, phase } of legs) leg.rotation.x = Math.sin(time * 14 + phase) * 0.55 * walk;
+      body.position.y = rest + Math.abs(Math.sin(time * 14)) * 0.003 * walk;
+      body.rotation.z = Math.sin(time * 14) * 0.05 * walk;
+      tail.forEach((joint, i) => joint.rotation.set(Math.sin(time * 2.6 - i * 0.6) * 0.1, Math.sin(time * 4 - i * 0.8) * 0.36, 0));
+      const flap = sneeze > 0 ? Math.sin(time * 30) * 0.5 : Math.sin(time * 3) * 0.14;
+      for (const { wing, side } of wings) wing.rotation.set(0.1, side * (0.45 + flap * 0.4), side * (0.28 + flap));
       puffs.forEach((p, i) => {
         const k = THREE.MathUtils.clamp(sneeze * 1.6 - i * 0.12, 0, 1);
-        p.position.set((i - 2) * 0.004, 0.004 + k * 0.01, 0.03 + k * 0.05);
+        p.position.set((i - 2) * 0.004, 0.016 + k * 0.01, 0.032 + k * 0.05);
         p.scale.setScalar(0.3 + k * 1.6);
         p.material.opacity = k > 0 && k < 1 ? 0.8 * (1 - k) : 0;
       });

@@ -6,6 +6,9 @@ import { Bone, Matrix4, Vector3 } from 'three';
 
 const V = (x, y, z) => new Vector3(x, y, z);
 
+/** How far under his waist the floor is. */
+export const FLOOR = -0.5;
+
 /** The head is sculpted in its own units: this is where it goes, and a bit bigger than life. */
 export const HEAD = { centre: V(0, 0.605, 0.045), scale: 1.16 };
 

@@ -1,6 +1,7 @@
 import { ellipsoid, roundCone, smin, smax, noise } from '../src/intro/sdf.js';
 import { step } from '../src/intro/headshape.js';
 import { COLORS } from '../src/intro/colors.js';
+import { FLOOR } from '../src/intro/skeleton.js';
 
 // Jeans and trainers. They are sitting still, so they need no bones. Units are metres, as in the hoodie.
 
@@ -25,7 +26,7 @@ export function jeans(x, y, z) {
   return smin(hips(x, y, z), leg, 0.03);
 }
 
-const SHOE = [0.1, -0.5, 0.35];
+const SHOE = [0.1, FLOOR, 0.35];
 const heel = roundCone([0, 0.05, -0.052], [0, 0.092, -0.05], 0.037, 0.031);
 const toe = roundCone([0, 0.036, -0.03], [0.004, 0.027, 0.078], 0.036, 0.031);
 const tongue = roundCone([0, 0.066, 0.0], [0, 0.092, -0.035], 0.025, 0.026);

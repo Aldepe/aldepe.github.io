@@ -1,14 +1,13 @@
 import * as THREE from 'three';
 import { solid, material, KIND } from './materials.js';
-import { softBox, cushion, canvasTexture } from './shapes.js';
-import { DESK_TOP } from './desk.js';
+import { softBox, canvasTexture } from './shapes.js';
+import { FLOOR } from './skeleton.js';
 import { t as tr } from './i18n.js';
 import { FONT, PALETTE, ROOM, LOOKS } from './theme.js';
 
 // The room around the desk: calm walls, a window with depth, a poster, a shelf with a light strip
 // and the chair.
 
-const FLOOR = DESK_TOP - 0.75;
 const BACK = 1.25;
 const HEIGHT = 2.6;
 const PANE = { x: -0.75, y: 0.85, w: 0.74, h: 0.58 };
@@ -209,13 +208,21 @@ function poster() {
   });
 }
 
-function floorTexture() {
-  return canvasTexture(512, 512, (ctx, w, h) => {
-    for (let i = 0; i < 8; i++) {
-      ctx.fillStyle = css(new THREE.Color(ROOM.floor).offsetHSL(0, 0, (i % 3) * 0.012 - 0.012));
-      ctx.fillRect(0, (i * h) / 8, w, h / 8);
-      ctx.fillStyle = 'rgba(120,100,60,0.16)';
-      ctx.fillRect(0, (i * h) / 8, w, 2);
+/** Light wooden boards, with the shade of the walls, the desk and the chair. It measures in metres, and the middle is under him. */
+function floorTexture(tone) {
+  return canvasTexture(1024, 1024, (ctx, w) => {
+    ctx.scale(w / 4, w / 4);
+    ctx.translate(2, 2);
+    const board = 0.16;
+    for (let row = 0; row < 25; row++) {
+      for (let col = -1; col < 4; col++) {
+        const [x, z] = [col * 1.1 - 2 + ((row * 0.37) % 1) * 1.1, row * board - 2];
+        ctx.fillStyle = css(new THREE.Color(ROOM.floor).offsetHSL(0, 0, (((row * 7 + col * 5) % 6) - 2.5) * 0.011));
+        ctx.fillRect(x, z, 1.1, board);
+        ctx.fillStyle = 'rgba(110,80,40,0.28)';
+        ctx.fillRect(x, z, 1.1, 0.005);
+        ctx.fillRect(x, z, 0.005, board);
+      }
     }
   });
 }
@@ -226,28 +233,18 @@ const box = (w, h, d, color, x, y, z, soft = 0.006, kind = KIND.gloss) => {
   return m;
 };
 
-function chair() {
-  const g = new THREE.Group();
-  const fabric = { color: ROOM.chair, sheenColor: PALETTE.sky };
-  const seat = solid(cushion(0.5, 0.48, 0.1, 0.045, 0.012), KIND.cloth, fabric);
-  seat.rotation.x = -Math.PI / 2;
-  seat.position.set(0, -0.1, -0.02);
-  g.add(seat);
-  const back = solid(cushion(0.46, 0.6, 0.1, 0.048, 0.02, 14), KIND.cloth, fabric);
-  back.position.set(0, 0.22, -0.25);
-  back.rotation.x = -0.12;
-  g.add(back);
-  for (const part of [seat, back]) part.userData.line = ROOM.chairLine;
-  const pole = solid(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 20), KIND.gloss, { color: ROOM.chairLegs });
-  pole.position.y = -0.34;
-  g.add(pole);
-  for (let i = 0; i < 5; i++) {
-    const leg = box(0.3, 0.03, 0.045, ROOM.chairLegs, 0, FLOOR + 0.06, 0, 0.012);
-    leg.rotation.y = (i / 5) * Math.PI * 2;
-    leg.translateX(0.15);
-    g.add(leg);
-  }
-  return g;
+/** His chair (sculpt/chair.js): what turns with him, and the foot, that stays still. */
+function chair({ chairFrame, chairPanel, chairSeat, chairFoot }) {
+  const seat = new THREE.Group();
+  const frame = solid(chairFrame, KIND.gloss);
+  const cushion = solid(chairSeat, KIND.cloth, { sheenColor: PALETTE.sky });
+  const panel = solid(chairPanel, KIND.clear, { color: ROOM.plastic.shell, opacity: 0.5, glow: 0.35 });
+  panel.renderOrder = 2;
+  seat.add(frame, cushion, panel);
+  const foot = solid(chairFoot, KIND.gloss);
+  frame.userData.line = foot.userData.line = ROOM.chair.line;
+  cushion.userData.line = ROOM.chair.seatLine;
+  return { seat, foot };
 }
 
 /** The window: a white frame sunk in the wall, a sheet of glass and the sky some way behind. */
@@ -284,7 +281,7 @@ function windowParts(period) {
   return { group: g, sky, glass };
 }
 
-export function createRoom(period = 'night') {
+export function createRoom(period, pieces) {
   const look = LOOKS[period];
   const room = new THREE.Group();
 
@@ -330,7 +327,7 @@ export function createRoom(period = 'night') {
 
   return {
     room,
-    seat: chair(),
+    ...chair(pieces),
     /** What a click on the window hits. */
     glass: view.glass,
     /** A lightning flash in the window, from 1 down to 0. */
