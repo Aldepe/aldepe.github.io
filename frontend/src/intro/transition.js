@@ -46,6 +46,8 @@ const smooth = (x) => x * x * (3 - 2 * x);
 function glitch(ctx, w, h, scale, t, drawBelow) {
   drawBelow(ctx);
   const k = t / GLITCH_END;
+  // The words of the tunnel get ready little by little.
+  PARTICLES.slice(0, Math.ceil(k * PARTICLES.length)).forEach(pictureOf);
   const canvas = ctx.canvas;
   const step = Math.floor(t * 30);
   ctx.save();
@@ -69,6 +71,26 @@ function glitch(ctx, w, h, scale, t, drawBelow) {
   ctx.fillStyle = P.ink;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.restore();
+}
+
+// Each word is drawn once with its glow, and then only moved and scaled. A glow on every word of every
+// frame was too slow.
+const WORD_SIZE = 48;
+const wordPictures = new Map();
+function pictureOf({ text, color }) {
+  const key = color + text;
+  if (!wordPictures.has(key)) {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const font = `${WORD_SIZE}px ${FONT}`;
+    ctx.font = font;
+    canvas.width = Math.ceil(ctx.measureText(text).width) + WORD_SIZE;
+    canvas.height = WORD_SIZE * 2;
+    Object.assign(ctx, { font, textAlign: 'center', textBaseline: 'middle', fillStyle: color, shadowColor: color, shadowBlur: 18 });
+    ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+    wordPictures.set(key, canvas);
+  }
+  return wordPictures.get(key);
 }
 
 /** Flying through code: words come at you faster and faster. */
@@ -118,24 +140,20 @@ function tunnel(ctx, w, h, t) {
   }
 
   // Words of code.
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
   const list = PARTICLES.map((p) => ({ p, z: 1 - ((p.depth + travel) % 1) })).sort((a, b) => b.z - a.z);
   for (const { p, z } of list) {
     const zz = Math.max(z, 0.04);
     const r = (p.radius * size * 0.12) / zz;
     const x = cx + Math.cos(p.angle + travel * 0.3) * r;
     const y = cy + Math.sin(p.angle + travel * 0.3) * r;
-    const fontSize = Math.min(90, 7 / zz);
+    const picture = pictureOf(p);
+    const zoom = Math.min(90, 7 / zz) / WORD_SIZE;
+    const [pw, ph] = [picture.width * zoom, picture.height * zoom];
+    if (Math.abs(x - cx) > (w + pw) / 2 || Math.abs(y - cy) > (h + ph) / 2) continue;
     ctx.globalAlpha = clamp01((1 - z) * 3) * clamp01(z * 6);
-    ctx.font = `${fontSize}px ${FONT}`;
-    ctx.fillStyle = p.color;
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 8;
-    ctx.fillText(p.text, x, y);
+    ctx.drawImage(picture, x - pw / 2, y - ph / 2, pw, ph);
   }
   ctx.globalAlpha = 1;
-  ctx.shadowBlur = 0;
 
   // The way out: a white light that grows until it fills the screen.
   const out = clamp01((k - 0.75) / 0.25);
@@ -323,6 +341,7 @@ export function drawSequence(ctx, w, h, scale, t, drawBefore, drawAfter) {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   if (t < TUNNEL_END) tunnel(ctx, w, h, t);
   else {
+    wordPictures.clear();
     boot(ctx, w, h, t);
     // The white light from the tunnel fades into the boot screen.
     const fade = 1 - clamp01((t - TUNNEL_END) / 0.3);

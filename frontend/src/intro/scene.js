@@ -70,6 +70,10 @@ const screenCtx = screenCanvas.getContext('2d');
 const screenTexture = new THREE.CanvasTexture(screenCanvas);
 screenTexture.colorSpace = THREE.SRGBColorSpace;
 screenTexture.anisotropy = 8;
+// Changing its colours on the way to the graphics card took 30 ms of every frame. three.js treats a
+// video as it is and changes the colours later, in the material, which takes almost nothing.
+screenTexture.isVideoTexture = true;
+screenTexture.update = () => {};
 const desktop = createDesktopState(period);
 desktop.typed = 40;
 let nextScreen = 10;
