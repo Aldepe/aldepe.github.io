@@ -89,13 +89,18 @@ const FRAGMENT_START = /* glsl */ `
 const SKIN_COLOR = /* glsl */ `
   float beard = 0.0;
   vec3 plain = diffuseColor.rgb;
+  float much = vExtra.z;
+  #ifdef PHOTO
+    // The photo brings its own eyebrows. The painted ones would show where it ends.
+    much *= 1.0 - smoothstep(0.036, 0.042, vObject.z) * smoothstep(0.01, 0.016, vObject.y) * (1.0 - smoothstep(0.044, 0.05, vObject.y));
+  #endif
   {
     float strand = noise3(vObject * vec3(1500.0, 260.0, 1500.0));
     float clump = noise3(vObject * vec3(420.0, 110.0, 420.0));
     // The hairline is softer than the beard.
     float near = (1.0 - smoothstep(0.6, 1.8, length(fwidth(vObject)) * 1000.0)) * (1.0 - 0.7 * smoothstep(0.045, 0.06, vObject.y));
-    float some = smoothstep(0.0, 0.34, vExtra.z * 1.42 - strand * 0.85 - clump * 0.25 + 0.04);
-    beard = mix(smoothstep(0.05, 0.85, vExtra.z), some, near);
+    float some = smoothstep(0.0, 0.34, much * 1.42 - strand * 0.85 - clump * 0.25 + 0.04);
+    beard = mix(smoothstep(0.05, 0.85, much), some, near);
     // The short hair at the back is as dark and as thick as the long one.
     float ahead = smoothstep(-0.03, 0.02, vObject.z);
     diffuseColor.rgb = mix(diffuseColor.rgb, uBeard * (0.7 + strand * 0.6) * mix(0.55, 1.0, ahead), beard * mix(1.0, 0.93, ahead));
@@ -116,7 +121,7 @@ const SKIN_COLOR = /* glsl */ `
     vec3 detail = photo.rgb * 1.4;
     float dark = 1.0 - smoothstep(0.12, 0.62, dot(detail, vec3(0.3333)));
     // One side of his beard was in full light and looks empty: there, half of the painted one stays.
-    front *= 1.0 - 0.55 * smoothstep(0.3, 0.8, vExtra.z) * (1.0 - dark);
+    front *= 1.0 - 0.55 * smoothstep(0.3, 0.8, much) * (1.0 - dark);
     diffuseColor.rgb = mix(diffuseColor.rgb, mix(plain, uSkin, middle) * detail * (1.0 - dark * 0.3), front);
     beard = mix(beard, dark, front);
   }
