@@ -156,7 +156,11 @@ export function hairGeometry(light = false) {
   const vary = (k) => 1 + (random() - 0.5) * 2 * k;
   const put = (p, extra = {}) => {
     const top = topOf(p);
-    const edge = step(0, 0.03, hairAt(p.x, p.y, p.z));
+    const h = hairAt(p.x, p.y, p.z);
+    const edge = step(0, 0.03, h);
+    // Fewer and shorter towards the nape, so they never end in a line.
+    const low = 1 - step(0.002, 0.034, h + random() * 0.012);
+    if (p.z < 0.01 && random() < low * 0.8) return;
     const turn = (random() - 0.5) * (0.35 + top * (extra.raise ? 0.1 : 0.3));
     const swirl = (random() - 0.5) * (0.4 + top * 1.2);
     const side = step(0.05, 0.07, Math.abs(p.x));
@@ -167,7 +171,7 @@ export function hairGeometry(light = false) {
     const axis = new V();
     locks.add(scalp, p, {
       flow: (q, n, t, out) => grow(q, out).applyAxisAngle(axis.copy(n), turn + Math.sin(t * 3) * swirl * 0.35),
-      length: (0.019 + top * 0.034) * (0.5 + 0.5 * edge) * vary(0.2),
+      length: (0.019 + top * 0.034) * (0.5 + 0.5 * edge) * vary(0.2 + low * 0.25),
       width: (0.0058 + top * 0.0038) * (0.6 + 0.4 * edge) * vary(0.3),
       lift: (t) => high * Math.sin(Math.min(1, 0.32 + t * 1.5) * (Math.PI / 2)) * (1 - t * t * (1 - tip)),
       tone: 0.7 + random() * 0.6,
@@ -212,7 +216,7 @@ function capGeometry() {
   for (let i = 0; i < p.count; i++) {
     settle(scalp, v.fromBufferAttribute(p, i).add(CENTRE));
     const h = hairAt(v.x, v.y, v.z);
-    keep.push(h > -0.004);
+    keep.push(h > (v.z < 0 ? 0.016 : -0.004));
     normalOf(scalp, v, n);
     v.addScaledVector(n, step(0, 0.03, h) * (0.001 + topOf(v) * 0.0112 * (1 - Math.max(step(0.05, 0.07, Math.abs(v.x)) * 0.4, step(0.034, 0.05, v.x) * step(-0.035, 0, v.z) * 0.5))) - 0.0006);
     p.setXYZ(i, v.x, v.y, v.z);
@@ -247,20 +251,20 @@ export function browGeometry() {
   return locks.geometry();
 }
 
-/** Short beard hairs around its edge, so its outline is not smooth. The rest is drawn on the skin. */
+/** Short beard hairs, so its outline is not smooth. The rest is drawn on the skin, or comes from the photo. */
 export function beardGeometry(light = false) {
   const random = seeded(11);
   const locks = new Locks();
   const centre = new V(0, -0.05, 0.02);
   const thick = (p) => beardAt(p.x, p.y, p.z) * beardThick(p.x, p.y);
-  for (const p of spread(light ? 1100 : 4600, centre, mask, random, (q) => q.y < 0.03 && thick(q) > 0.4 + random() * 0.36 && lipsAt(q.x, q.y) < -0.0016)) {
+  for (const p of spread(light ? 1100 : 4600, centre, mask, random, (q) => q.y < 0.03 && thick(q) > 0.4 + random() * 0.36 + step(0.045, 0.075, q.z) * random() * 0.5 && lipsAt(q.x, q.y) < -0.0016)) {
     const much = thick(p);
     const lip = p.y > -0.062 && Math.abs(p.x) < 0.04 && p.z > 0.05;
     const lean = (random() - 0.5) * 0.7;
     locks.add(mask, p, {
       // Down and out; the moustache opens to both sides.
       flow: (q, n, t, out) => (lip ? out.set(Math.sign(q.x) * 1.1 + lean, -0.75, 0) : out.set(q.x * 9 + lean, -1, 0.15)),
-      length: Math.min(0.0058 + 0.0036 * step(0.05, 0.1, -p.y), lip ? Math.max(0.003, -lipsAt(p.x, p.y) * 1.1) : 1) * (0.75 + random() * 0.5), width: ((light ? 0.0019 : 0.0011) + random() * 0.0006) * (0.45 + 0.55 * much), thick: 0.6,
+      length: Math.min(0.0058 + 0.0036 * step(0.05, 0.1, -p.y), lip ? Math.max(0.003, -lipsAt(p.x, p.y) * 1.1) : 1) * (0.75 + random() * 0.5), width: ((light ? 0.0018 : 0.0009) + random() * 0.0005) * (0.45 + 0.55 * much), thick: 0.6,
       lift: (t) => (0.0002 + t * 0.0015) * much,
       tone: 0.75 + random() * 0.75, under: 0.3, steps: 2, sides: 3, round: 0.35,
     });

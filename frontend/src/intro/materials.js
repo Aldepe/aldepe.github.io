@@ -65,17 +65,21 @@ const FRAGMENT_START = /* glsl */ `
   }
 `;
 
-// The colour of the skin: the beard breaks up into hairs at its edge, so it does not look glued on.
+// The colour of the skin. Where there is little beard only a few hairs come out, so its edge is never
+// a line. From far away the hairs turn into their mean colour.
 const SKIN_COLOR = /* glsl */ `
   float beard = 0.0;
   vec3 plain = diffuseColor.rgb;
   {
     float strand = noise3(vObject * vec3(1500.0, 260.0, 1500.0));
     float clump = noise3(vObject * vec3(420.0, 110.0, 420.0));
-    beard = smoothstep(0.3, 0.62, vExtra.z + (strand - 0.5) * 0.5 * (1.0 - abs(vExtra.z * 2.0 - 1.0)) + (clump - 0.5) * 0.16);
-    // Where it is thin, some skin shows between the hairs.
-    float dense = mix(0.66, 1.0, smoothstep(0.5, 0.95, vExtra.z));
-    diffuseColor.rgb = mix(diffuseColor.rgb, uBeard * (0.7 + strand * 0.6), beard * dense);
+    // The hairline is softer than the beard.
+    float near = (1.0 - smoothstep(0.6, 1.8, length(fwidth(vObject)) * 1000.0)) * (1.0 - 0.7 * smoothstep(0.045, 0.06, vObject.y));
+    float some = smoothstep(0.0, 0.34, vExtra.z * 1.42 - strand * 0.85 - clump * 0.25 + 0.04);
+    beard = mix(smoothstep(0.05, 0.85, vExtra.z), some, near);
+    // The short hair at the back is as dark and as thick as the long one.
+    float ahead = smoothstep(-0.03, 0.02, vObject.z);
+    diffuseColor.rgb = mix(diffuseColor.rgb, uBeard * (0.7 + strand * 0.6) * mix(0.55, 1.0, ahead), beard * mix(1.0, 0.93, ahead));
   }
   #ifdef PHOTO
   {
@@ -84,14 +88,18 @@ const SKIN_COLOR = /* glsl */ `
     vec2 at = vObject.xy;
     // He was serious in the photo: the corners of the mouth and the eyebrows go up a little.
     float side = abs(at.x);
-    at.y -= 0.0062 * smoothstep(0.006, 0.027, side) * (1.0 - smoothstep(0.033, 0.05, side)) * exp(-pow((at.y + 0.059) / 0.014, 2.0));
+    at.y -= 0.0058 * smoothstep(0.006, 0.027, side) * (1.0 - smoothstep(0.033, 0.054, side)) * exp(-pow((at.y + 0.057) / 0.02, 2.0));
     at.y -= 0.0026 * exp(-pow((at.y - 0.028) / 0.012, 2.0));
     vec4 photo = texture2D(uPhoto, uPhotoXform.xy + at * uPhotoXform.zw);
     float middle = smoothstep(0.045, 0.06, vObject.z) * (1.0 - smoothstep(0.045, 0.06, abs(vObject.x)));
     float front = max(smoothstep(0.32, 0.72, normalize(vObjectNormal).z), middle) * photo.a;
-    // It brings its own lips and beard.
-    diffuseColor.rgb = mix(diffuseColor.rgb, mix(plain, uSkin, middle) * photo.rgb * 1.4, front);
-    beard *= 1.0 - front;
+    // It brings its own lips and beard. Its dark hairs do not shine either.
+    vec3 detail = photo.rgb * 1.4;
+    float dark = 1.0 - smoothstep(0.12, 0.62, dot(detail, vec3(0.3333)));
+    // One side of his beard was in full light and looks empty: there, half of the painted one stays.
+    front *= 1.0 - 0.55 * smoothstep(0.3, 0.8, vExtra.z) * (1.0 - dark);
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(plain, uSkin, middle) * detail * (1.0 - dark * 0.3), front);
+    beard = mix(beard, dark, front);
   }
   #endif
 `;
@@ -142,7 +150,7 @@ const SHADE = /* glsl */ `
     #ifdef HAIR
       // Thin locks would catch the window like pieces of metal.
       reflectedLight.indirectSpecular *= 0.28;
-      reflectedLight.directSpecular *= 0.7;
+      reflectedLight.directSpecular *= 0.5;
     #endif
     #ifdef USE_SHEEN
       sheenSpecularIndirect *= open;

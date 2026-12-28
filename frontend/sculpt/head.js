@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { face, lipsAt, mouthLine, beardAt, beardThick, browAt, hairAt, step } from '../src/intro/headshape.js';
+import { face, lipsAt, mouthLine, beardAt, beardThick, browAt, hairAt, offEar, step } from '../src/intro/headshape.js';
 import { noise } from '../src/intro/sdf.js';
 import { COLORS } from '../src/intro/colors.js';
 
@@ -21,9 +21,10 @@ export function paintHead(x, y, z) {
   }
   // Big soft changes of tone, so it does not look like one flat colour.
   c.multiplyScalar(0.97 + noise(x * 45, y * 45, z * 45) * 0.06);
-  // Under the hair, the skin gets dark little by little.
-  const hair = z < 0.07 || y > 0.05 ? step(-0.012, 0.012, hairAt(x, y, z)) : 0;
-  return { color: c.toArray(), beard: Math.max(beardAt(x, y, z) * beardThick(x, y), browAt(x, y, z), ax < 0.088 ? hair * 0.95 : 0) };
+  // Under the hair, the skin gets dark little by little, slower at the back, where it is very short.
+  const short = step(0.02, -0.03, z);
+  const hair = z < 0.07 || y > 0.05 ? step(-0.012 - short * 0.006, 0.012 + short * 0.014, hairAt(x, y, z)) : 0;
+  return { color: c.toArray(), beard: Math.max(beardAt(x, y, z) * beardThick(x, y), browAt(x, y, z), hair && hair * offEar(x, y, z)) };
 }
 
 export const HEAD = { sdf: face, min: [-0.1, -0.19, -0.115], max: [0.1, 0.125, 0.12] };

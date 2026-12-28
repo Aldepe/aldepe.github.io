@@ -36,9 +36,10 @@ function plainAt(x, y) {
   const frame = Math.min(1 - step(outside, -0.001, 0.0015), 1 - step(inside, 0, 0.0025));
   const bridge = step(0.014 - ax, 0, 0.002) * step(0.0195 - y, 0, 0.002) * step(y + 0.0015, 0, 0.002);
   const eye = 1 - step(Math.hypot((ax - 0.033) / 0.023, (y - 0.004) / 0.0125), 0.8, 1.15);
-  // Behind the lenses the photo has reflections and shadows of the glasses.
-  const lens = 0.65 * Math.min(1, Math.max(0, inside / 0.004));
-  return Math.max(frame, bridge, eye, lens);
+  // Behind the lenses and beside the nose the photo has reflections and shadows of the glasses.
+  const lens = 0.94 * step(inside, -0.001, 0.0005);
+  const pads = 0.8 * (1 - step(Math.hypot((ax - 0.0135) / 0.0085, (y + 0.012) / 0.022), 0.6, 1.2));
+  return Math.max(frame, bridge, eye, lens, pads);
 }
 
 /** Spreads the colours of the points that count over the ones that do not, more blurred the further they are. */

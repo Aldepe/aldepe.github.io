@@ -125,10 +125,13 @@ function ear(x, y, z) {
 }
 const earHole = both((s) => ellipsoid(s * 0.0815, -0.0075, -0.0065, 0.006, 0.0062, 0.0055));
 
+/** Hair and beard do not grow on the ears: 0 on them, 1 further away. */
+export const offEar = (x, y, z) => (Math.abs(x) > 0.06 ? step(0.0005, 0.0045, ear(x, y, z)) : 1);
+
 // --- Beard ---
 
 /** Height of the upper edge of the beard for each distance from the middle of the face. */
-const EDGE = [[0, -0.0412], [0.012, -0.0424], [0.022, -0.045], [0.031, -0.0492], [0.037, -0.0545], [0.042, -0.061], [0.048, -0.066], [0.056, -0.061], [0.064, -0.046], [0.0705, -0.022], [0.076, 0.012], [0.09, 0.02]];
+const EDGE = [[0, -0.0412], [0.012, -0.0424], [0.022, -0.045], [0.031, -0.0492], [0.037, -0.0545], [0.042, -0.061], [0.048, -0.067], [0.056, -0.067], [0.0625, -0.064], [0.068, -0.044], [0.072, -0.008], [0.0745, 0.03], [0.09, 0.036]];
 function beardTop(ax) {
   for (let i = 1; i < EDGE.length; i++) {
     if (ax < EDGE[i][0]) {
@@ -141,12 +144,15 @@ function beardTop(ax) {
 /** How much beard there is at a point of the face, from 0 to 1, with soft edges. */
 export function beardAt(x, y, z) {
   const ax = Math.abs(x);
-  let m = step(-0.0035, 0.0065, beardTop(ax) - y);
+  // Around the mouth the edge is clear. On the cheeks the hairs thin out little by little.
+  const loose = step(0.036, 0.056, ax);
+  let m = step(-0.0035 - loose * 0.007, 0.0065 + loose * 0.016, beardTop(ax) - y);
   // The sideburn is a band in front of the ear that opens towards the jaw.
-  m *= step(-0.007, 0.007, 0.017 + Math.max(0, -0.01 - y) * 1.3 + step(0.064, 0.044, ax) * 0.1 - z);
-  m *= step(-0.017, -0.007, z);
+  m *= step(-0.009, 0.011, 0.018 + Math.max(0, -0.02 - y) * 1.15 + step(0.064, 0.044, ax) * 0.1 - z);
+  m *= step(-0.021, -0.005, z);
+  if (m > 0) m *= offEar(x, y, z);
   // It ends just under the edge of the jaw.
-  m *= step(-0.012, 0.004, y + 0.083 + Math.max(-0.01, z) * 0.6);
+  m *= step(-0.014, 0.008, y + 0.084 + Math.max(-0.01, z) * 0.6);
   if (z > 0.05) m *= 1 - step(-0.0008, 0.0008, lipsAt(x, y));
   return m;
 }
@@ -182,7 +188,7 @@ export function browAt(x, y, z) {
   const ax = Math.abs(x);
   if (z < 0.04 || ax < BROW_ENDS[0] - 0.002 || ax > BROW_ENDS[1]) return 0;
   const [mid, thick] = browLine(ax);
-  return 0.72 * step(0.002, -0.002, Math.abs(y - mid) - thick / 2) * step(BROW_ENDS[0] - 0.002, BROW_ENDS[0] + 0.006, ax);
+  return 0.72 * step(0.002, -0.002, Math.abs(y - mid) - thick / 2) * step(BROW_ENDS[0] - 0.002, BROW_ENDS[0] + 0.006, ax) * (1 - 0.65 * step(0.044, 0.06, ax));
 }
 
 /** Where the hair starts: above zero there is hair. The nape and the sides end soft. */
