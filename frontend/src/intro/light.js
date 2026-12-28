@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { LIGHTS } from './theme.js';
 import { SCREEN } from './monitor.js';
+import { SHARED } from './materials.js';
 
 // The light of the room (ADR-0026). The sun or the moon comes in through the window and makes the soft
 // shadows. A painted sky around the scene fills the rest and shows on everything that shines. The
@@ -65,6 +66,9 @@ export function createLight(renderer, scene, period, light) {
   renderer.toneMappingExposure = look.exposure;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // On phones the shadows are worked out once, for what stays still.
+  renderer.shadowMap.autoUpdate = !light;
+  renderer.shadowMap.needsUpdate = true;
   scene.environment = environment(renderer, look);
   scene.environmentIntensity = look.sky.amount;
 
@@ -87,6 +91,11 @@ export function createLight(renderer, scene, period, light) {
   // The monitor lights his face and his hands.
   const screen = new THREE.PointLight(look.screen.color, look.screen.amount, 1.6, 2);
   screen.position.copy(SCREEN.center).add(new THREE.Vector3(0, 0, -0.16));
+
+  SHARED.uRimFrom.value.copy(FROM_WINDOW).normalize();
+  SHARED.uRimColor.value.set(look.rim.color).multiplyScalar(look.rim.amount);
+  SHARED.uRimScreen.value.copy(SCREEN.center);
+  SHARED.uRimScreenColor.value.set(look.screen.color).multiplyScalar(look.rim.screen);
 
   scene.add(sun, sun.target, fill, screen);
   if (look.lamp) {

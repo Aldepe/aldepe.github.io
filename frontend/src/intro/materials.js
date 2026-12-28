@@ -16,6 +16,18 @@ const KINDS = {
 };
 export const KIND = Object.fromEntries(Object.keys(KINDS).map((k) => [k, k]));
 
+/** What all the materials share. The rim is set once for each hour, and the balls move with the scene. */
+export const SHARED = {
+  // The light of the window and of the monitor on the edges of hair, cloth and skin.
+  uRimFrom: { value: new THREE.Vector3(0, 1, 0) },
+  uRimColor: { value: new THREE.Color(0) },
+  uRimScreen: { value: new THREE.Vector3() },
+  uRimScreenColor: { value: new THREE.Color(0) },
+  // Balls (place and radius) that stand for what moves over the desk. Each one leaves a soft shade
+  // under it, so nothing floats.
+  uBalls: { value: Array.from({ length: 7 }, () => new THREE.Vector4(0, -9, 0, 0)) },
+};
+
 // Four numbers per point, saved with the mesh: how deep it is in a fold, how thin the part is (light
 // goes through), how much beard it has, and how much outline it gets. Hair uses the last three for the
 // place on the lock, across and along, and a number of its own. Without them they are 0, 0, 0 and 1.
@@ -24,18 +36,23 @@ const VERTEX_START = /* glsl */ `
   varying vec4 vExtra;
   varying vec3 vObject;
   varying vec3 vObjectNormal;
+  varying vec3 vRound;
 `;
 const VERTEX_MAIN = /* glsl */ `
   vExtra = extra;
   vObject = position;
   vObjectNormal = normal;
+  // The hair as one round shape, without its locks.
+  vRound = normalMatrix * (position - vec3(0.0, 0.03, -0.012));
 `;
 
 const FRAGMENT_START = /* glsl */ `
   varying vec4 vExtra;
   varying vec3 vObject;
   varying vec3 vObjectNormal;
-  uniform vec3 uBeard;
+  varying vec3 vRound;
+  uniform vec3 uBeard, uRimFrom, uRimColor, uRimScreen, uRimScreenColor;
+  uniform vec4 uBalls[7];
   // The photo on his face, or what is printed on the cloth.
   #ifdef PHOTO
     uniform sampler2D uPhoto;
@@ -160,6 +177,22 @@ const HAIR_NORMAL = /* glsl */ `
 const SHADE = /* glsl */ `
   {
     float open = 1.0 - vExtra.x;
+    #if defined(UNDER) || defined(RIM)
+      // Where this point is in the room.
+      vec3 here = cameraPosition - vViewPosition * mat3(viewMatrix);
+    #endif
+    #ifdef UNDER
+      vec3 up = geometryNormal * mat3(viewMatrix);
+      float clear = 1.0;
+      for (int i = 0; i < 7; i++) {
+        vec3 to = uBalls[i].xyz - here;
+        float d2 = dot(to, to);
+        clear *= 1.0 - min(0.95, max(0.0, dot(up, to)) / sqrt(d2) * uBalls[i].w * uBalls[i].w / d2);
+      }
+      vec3 under = mix(vec3(0.12, 0.3, 0.42), vec3(1.0), clear * clear);
+      reflectedLight.indirectDiffuse *= under;
+      reflectedLight.directDiffuse *= under;
+    #endif
     vec3 soft = computeMultiBounceOcclusion(open, material.diffuseContribution);
     reflectedLight.indirectDiffuse *= soft;
     reflectedLight.directDiffuse *= mix(vec3(1.0), soft, 0.35);
@@ -180,7 +213,7 @@ const SHADE = /* glsl */ `
     #ifdef USE_CLEARCOAT
       clearcoatSpecularIndirect *= seen;
     #endif
-    #if defined(SKIN) && NUM_DIR_LIGHTS > 0
+    #if defined(GLOW) && NUM_DIR_LIGHTS > 0
       // Skin lets some light in: a warm band where the light ends, and glowing ears against the window.
       vec3 sunDir = directionalLights[0].direction;
       float nl = dot(geometryNormal, sunDir);
@@ -188,6 +221,17 @@ const SHADE = /* glsl */ `
       float through = pow(saturate(dot(-geometryViewDir, normalize(sunDir + geometryNormal * 0.3))), 2.5) * vExtra.y;
       reflectedLight.directDiffuse += (vec3(1.0, 0.3, 0.17) * band * 0.22 + vec3(1.0, 0.27, 0.13) * through * 0.8)
         * directionalLights[0].color * material.diffuseContribution * RECIPROCAL_PI * (1.0 - beard);
+    #endif
+    #ifdef RIM
+      #ifdef HAIR
+        vec3 shape = normalize(vRound);
+      #else
+        vec3 shape = geometryNormal;
+      #endif
+      vec3 screen = uRimScreen - here;
+      vec3 edgeLight = uRimColor * saturate(dot(shape, mat3(viewMatrix) * uRimFrom) * 1.3 + 0.25)
+        + uRimScreenColor * saturate(dot(shape, mat3(viewMatrix) * normalize(screen)) * 1.3 + 0.25) / (1.0 + dot(screen, screen) * 5.0);
+      reflectedLight.directSpecular += edgeLight * pow(1.0 - saturate(dot(shape, geometryViewDir)), RIM.y) * open * RIM.x;
     #endif
   }
 `;
@@ -199,17 +243,30 @@ const CLEAR_ALPHA = /* glsl */ `
   diffuseColor.a = saturate(mix(diffuseColor.a, 0.96, edge) + max3(clearcoatSpecularDirect + clearcoatSpecularIndirect) * 0.6);
 `;
 
-/** Makes a material. color, map, side, opacity and photo are optional; the rest goes to three.js as it is. */
-export function material(kind, { photo = null, beard = 0x1b1412, glow = 0.25, ...options } = {}) {
+// How much light each kind takes on its edges, and how thin that edge is.
+const RIM = { skin: [0.35, 3], hair: [0.3, 5], cloth: [0.45, 3] };
+
+let simple = false;
+/** For phones: skin does not let light through. */
+export function useSimpleMaterials() {
+  simple = true;
+}
+
+/**
+ * Makes a material. photo goes on the face or on the cloth, under is for what gets the shade of the
+ * things that move over the desk, and the rest goes to three.js as it is.
+ */
+export function material(kind, { photo = null, beard = 0x1b1412, glow = 0.25, under = false, ...options } = {}) {
   const clear = kind === 'clear';
   const m = new THREE.MeshPhysicalMaterial({
     ...KINDS[kind],
     ...(clear ? { transparent: true, opacity: 0.4, depthWrite: false } : {}),
     ...options,
   });
-  const defines = { [kind.toUpperCase()]: 1, ...(photo ? { PHOTO: 1 } : {}) };
+  const defines = { [kind.toUpperCase()]: 1, ...(photo && { PHOTO: 1 }), ...(under && { UNDER: 1 }), ...(kind === 'skin' && !simple && { GLOW: 1 }), ...(RIM[kind] && { RIM: `vec2(${RIM[kind].map((v) => v.toFixed(2))})` }) };
   Object.assign(m.defines, defines);
   const uniforms = {
+    ...SHARED,
     uBeard: { value: new THREE.Color(beard) },
     uGlow: { value: glow },
     uPhoto: { value: photo?.texture ?? null },
@@ -237,7 +294,7 @@ export function material(kind, { photo = null, beard = 0x1b1412, glow = 0.25, ..
     if (clear) f = f.replace('#include <opaque_fragment>', `${CLEAR_ALPHA}\n#include <opaque_fragment>`);
     shader.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => `${kind}${photo ? '-photo' : ''}`;
+  m.customProgramCacheKey = () => `${kind}${photo ? '-photo' : ''}${under ? '-under' : ''}`;
   return m;
 }
 
