@@ -160,6 +160,6 @@ export function hoodieBones(x, y, z) {
 export function headBones(x, y, z) {
   const h = y * scale + C.y + z * 0.3;
   const list = [];
-  between(list, 'chest', 'neck', 'head', Math.max(step(0.4, 0.575, h), step(0.03, 0.005, mask(x, y, z))), 1);
+  between(list, 'chest', 'neck', 'head', Math.max(step(0.4, 0.575, h), step(0.055, 0.006, mask(x, y, z))), 1);
   return list.map(([name, w]) => [boneAt[name], w]);
 }

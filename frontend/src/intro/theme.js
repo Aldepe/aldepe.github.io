@@ -64,7 +64,7 @@ export const LIGHTS = {
   },
   sunset: {
     exposure: 1,
-    rim: { color: 0xffb45a, amount: 1.5, screen: 0.35 },
+    rim: { color: 0xffb45a, amount: 1.2, screen: 0.35 },
     sun: { color: 0xffb257, amount: 3.6, height: 0.34, soft: 6 },
     fill: { color: 0xfff0e0, amount: 1.35 },
     screen: { color: 0x9fe4ff, amount: 0.2 },
@@ -76,7 +76,7 @@ export const LIGHTS = {
     sun: { color: 0x9fd0ff, amount: 0.55, height: 0.62, soft: 6 },
     fill: { color: 0x7fc4ea, amount: 0.3 },
     lamp: { color: 0xffd6b4, amount: 0.95 },
-    screen: { color: 0xa8e2ff, amount: 0.8 },
+    screen: { color: 0xd4efff, amount: 0.75 },
     sky: { amount: 1, top: [0x0a3a58, 0.5], low: [0x1d6f98, 0.55], ground: [0x062436, 0.4], window: [0x9fd0ff, 1.6], lamp: [0x9fdcff, 0.45] },
   },
 };

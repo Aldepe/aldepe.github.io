@@ -244,7 +244,7 @@ const CLEAR_ALPHA = /* glsl */ `
 `;
 
 // How much light each kind takes on its edges, and how thin that edge is.
-const RIM = { skin: [0.35, 3], hair: [0.3, 5], cloth: [0.45, 3] };
+const RIM = { skin: [0.35, 3], hair: [0.2, 5], cloth: [0.45, 3] };
 
 let simple = false;
 /** For phones: skin does not let light through. */
