@@ -23,16 +23,20 @@ const n = (c) => parseInt(c.slice(1), 16);
 export const ROOM = {
   floor: 0xe9e2d0,
   chair: n(PALETTE.blue),
-  chairLegs: 0xdfe8ee,
+  chairLine: 0x08405f,
+  chairLegs: 0xf2f8fb,
   shelf: n(PALETTE.leaf),
   books: [n(PALETTE.blue), n(PALETTE.green), n(PALETTE.sky), n(PALETTE.sun), 0xffffff, n(PALETTE.deep)],
   strip: n(PALETTE.sky),
   frame: 0xffffff,
   // See-through aqua plastic, with the parts inside in deep blue.
-  plastic: { shell: n(PALETTE.sky), core: n(PALETTE.deep) },
+  plastic: { shell: n(PALETTE.sky), core: n(PALETTE.blue) },
+  monitor: { frame: 0xf6fbfd },
   power: n(PALETTE.leaf),
   keys: 0xffffff,
   mug: 0xffffff,
+  mugLine: 0x4d8ba6,
+  dieLine: 0xa87400,
   pages: 0xf7f4ea,
   dragon: { body: 0x6fd24a, belly: n(PALETTE.sunLight), wing: n(PALETTE.green), horn: 0xffffff },
   beam: { day: n(PALETTE.sunLight), sunset: n(PALETTE.sun) },
@@ -40,9 +44,37 @@ export const ROOM = {
 
 // Walls and the view from the window at each time of day.
 export const LOOKS = {
-  day: { sky: [PALETTE.sky, PALETTE.aqua], city: '#8fc4d8', lights: 0.1, sun: '#ffffff', stars: 0, wall: 0xb7ecff, side: 0x9adcf2, back: 0xd9f6ff },
-  sunset: { sky: [PALETTE.deep, PALETTE.sun], city: '#0a4a6a', lights: 0.4, sun: PALETTE.sunLight, stars: 10, wall: 0x6fb7d4, side: 0x5ea6c4, back: 0x2c5470 },
-  night: { sky: [PALETTE.ink, PALETTE.deep], city: '#04263a', lights: 0.5, sun: '#f4fbff', stars: 60, wall: 0x2f6f8c, side: 0x285f79, back: n(PALETTE.ink) },
+  day: { sky: [PALETTE.sky, '#e4f9ff'], city: '#9fcfe0', lights: 0.05, sun: '#ffffff', stars: 0, shine: 1.25, strip: 0.03, wall: 0xc4ecfa, side: 0xb4e4f5, glow: '255,255,255', glowAmount: 0.55, back: 0xd9f6ff },
+  sunset: { sky: ['#4b9cc4', '#ffd3b0', '#ffb45e'], city: '#3a6f86', lights: 0.25, sun: PALETTE.sunLight, stars: 10, shine: 1.15, strip: 0.16, wall: 0xffe3d6, side: 0xffd6c8, glow: '255,214,140', glowAmount: 0.6, back: 0x2c5470 },
+  night: { sky: [PALETTE.ink, PALETTE.deep], city: '#0a3a55', lights: 0.4, sun: '#f4fbff', stars: 60, shine: 1, strip: 0.55, wall: 0x9fd6ea, side: 0x92cbe0, glow: '120,200,240', glowAmount: 0.25, back: n(PALETTE.ink) },
+};
+
+// The light at each time of day (ADR-0026). Each colour comes with how strong it is. The height of
+// the sun goes from 0 (level) up; soft is how blurred its shadows are. The lamp is a warm light close
+// to him, so at night his face keeps its colour.
+export const LIGHTS = {
+  day: {
+    exposure: 0.98,
+    sun: { color: 0xfff1d6, amount: 3, height: 0.62, soft: 5 },
+    fill: { color: 0xfffaf2, amount: 1.25 },
+    screen: { color: 0x9fe4ff, amount: 0.12 },
+    sky: { amount: 1.08, top: [0x6fc8f2, 0.75], low: [0xf1fcff, 1], ground: [0xc3d8c4, 0.4], window: [0xffffff, 7], lamp: [0xf4fcff, 1.5] },
+  },
+  sunset: {
+    exposure: 1,
+    sun: { color: 0xffb257, amount: 3.6, height: 0.34, soft: 6 },
+    fill: { color: 0xfff0e0, amount: 1.35 },
+    screen: { color: 0x9fe4ff, amount: 0.2 },
+    sky: { amount: 1, top: [0x7fb4cf, 0.6], low: [0xffd2b0, 0.85], ground: [0x8a7f78, 0.35], window: [0xffc766, 6], lamp: [0xfff0e0, 1] },
+  },
+  night: {
+    exposure: 1,
+    sun: { color: 0x9fd0ff, amount: 0.55, height: 0.62, soft: 6 },
+    fill: { color: 0x7fc4ea, amount: 0.3 },
+    lamp: { color: 0xffc49a, amount: 0.62 },
+    screen: { color: 0x7fd6ff, amount: 0.55 },
+    sky: { amount: 1, top: [0x0a3a58, 0.5], low: [0x1d6f98, 0.55], ground: [0x062436, 0.4], window: [0x9fd0ff, 1.6], lamp: [0x9fdcff, 0.45] },
+  },
 };
 
 // The desktop at each time of day (ADR-0024). Sky: colour and height of each stop. Light: the sun or
