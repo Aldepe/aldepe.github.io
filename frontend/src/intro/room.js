@@ -25,7 +25,7 @@ export const lookOf = (period) => LOOKS[period];
 const css = (hex) => `#${new THREE.Color(hex).getHexString()}`;
 
 /** A wall 4 m wide, painted with its own soft light. draw gets a canvas that measures in metres. */
-function wallTexture(color, draw) {
+function wallTexture(color, tone, draw) {
   return canvasTexture(1024, 666, (ctx, w, h) => {
     ctx.fillStyle = css(color);
     ctx.fillRect(0, 0, w, h);
@@ -33,7 +33,7 @@ function wallTexture(color, draw) {
     const down = ctx.createLinearGradient(0, 0, 0, HEIGHT);
     down.addColorStop(0, 'rgba(255,255,255,0.28)');
     down.addColorStop(0.55, 'rgba(255,255,255,0.05)');
-    down.addColorStop(1, 'rgba(6,58,85,0.22)');
+    down.addColorStop(1, `rgba(${tone},0.22)`);
     ctx.fillStyle = down;
     ctx.fillRect(0, 0, 4, HEIGHT);
     draw(ctx);
@@ -55,35 +55,36 @@ function patch(ctx, x, y, rx, ry, color, alpha) {
 }
 
 /** A blurred rectangle, for the shade that things leave on the wall. */
-function shade(ctx, x, y, w, h, blur, alpha) {
+function shade(ctx, tone, x, y, w, h, blur, alpha) {
   const k = ctx.getTransform().a;
   ctx.save();
   // Drawn far away: only its shadow falls on the wall.
-  ctx.shadowColor = `rgba(6,58,85,${alpha})`;
+  ctx.shadowColor = `rgba(${tone},${alpha})`;
   ctx.shadowBlur = blur * k;
   ctx.shadowOffsetX = 40 * k;
   ctx.fillRect(x - 40, y, w, h);
   ctx.restore();
 }
 
-const SHADE = '6,58,85';
+const painted = (map, look) => new THREE.MeshLambertMaterial({ map, color: new THREE.Color().setScalar(look.bright) });
 
 function backWall(look) {
   // The canvas starts at the top left corner, seen from inside the room: x grows to the left of the world.
   const X = (x) => 2 - x;
   const Y = (y) => HEIGHT - (y - FLOOR);
-  const texture = wallTexture(look.wall, (ctx) => {
+  const tone = look.shade;
+  const texture = wallTexture(look.wall, tone, (ctx) => {
     patch(ctx, X(PANE.x), Y(PANE.y), 1.1, 0.95, look.glow, look.glowAmount);
     // The corner, the desk and everything that hangs on the wall.
     const corner = ctx.createLinearGradient(X(-1.3), 0, X(-0.85), 0);
-    corner.addColorStop(0, `rgba(${SHADE},0.3)`);
-    corner.addColorStop(1, `rgba(${SHADE},0)`);
+    corner.addColorStop(0, `rgba(${tone},0.3)`);
+    corner.addColorStop(1, `rgba(${tone},0)`);
     ctx.fillStyle = corner;
     ctx.fillRect(X(-0.85), 0, 0.45, HEIGHT);
-    patch(ctx, X(0), Y(0.0), 1.2, 0.55, SHADE, 0.3);
-    shade(ctx, X(PANE.x) - PANE.w / 2 - 0.05, Y(PANE.y) - PANE.h / 2 - 0.02, PANE.w + 0.1, PANE.h + 0.1, 0.05, 0.35);
-    shade(ctx, X(0.72) - 0.155, Y(0.85) - 0.2, 0.31, 0.45, 0.03, 0.4);
-    shade(ctx, X(0) - 0.44, Y(1.16), 0.88, 0.12, 0.09, 0.4);
+    patch(ctx, X(0), Y(0.0), 1.2, 0.55, tone, 0.3);
+    shade(ctx, tone, X(PANE.x) - PANE.w / 2 - 0.05, Y(PANE.y) - PANE.h / 2 - 0.02, PANE.w + 0.1, PANE.h + 0.1, 0.05, 0.35);
+    shade(ctx, tone, X(0.72) - 0.155, Y(0.85) - 0.2, 0.31, 0.45, 0.03, 0.4);
+    shade(ctx, tone, X(0) - 0.44, Y(1.16), 0.88, 0.12, 0.09, 0.4);
   });
   const shape = new THREE.Shape([[-2, 0], [2, 0], [2, HEIGHT], [-2, HEIGHT]].map(([x, y]) => new THREE.Vector2(x, y)));
   const [x, y, w, h] = [-PANE.x, PANE.y - FLOOR, PANE.w / 2, PANE.h / 2];
@@ -91,19 +92,20 @@ function backWall(look) {
   const g = new THREE.ShapeGeometry(shape);
   const uv = g.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) + 2) / 4, uv.getY(i) / HEIGHT);
-  const wall = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: texture }));
+  const wall = new THREE.Mesh(g, painted(texture, look));
   wall.position.set(0, FLOOR, BACK);
   wall.rotation.y = Math.PI;
   return wall;
 }
 
 function sideWall(look) {
-  const texture = wallTexture(look.side, (ctx) => {
+  const tone = look.shade;
+  const texture = wallTexture(look.side, tone, (ctx) => {
     patch(ctx, 1.7, 1.0, 1.3, 1.1, look.glow, look.glowAmount * 0.55);
     // The corner with the window wall is at 1.25 m from the middle.
     const corner = ctx.createLinearGradient(0.75, 0, 1.2, 0);
-    corner.addColorStop(0, `rgba(${SHADE},0.32)`);
-    corner.addColorStop(1, `rgba(${SHADE},0)`);
+    corner.addColorStop(0, `rgba(${tone},0.32)`);
+    corner.addColorStop(1, `rgba(${tone},0)`);
     ctx.fillStyle = corner;
     ctx.fillRect(0.75, 0, 0.45, HEIGHT);
   });
@@ -111,7 +113,7 @@ function sideWall(look) {
   const g = new THREE.PlaneGeometry(4, HEIGHT);
   g.attributes.position.setX(0, -BACK).setX(2, -BACK);
   g.attributes.uv.setX(0, 0.5 - BACK / 4).setX(2, 0.5 - BACK / 4);
-  const wall = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: texture }));
+  const wall = new THREE.Mesh(g, painted(texture, look));
   wall.position.set(-1.3, FLOOR + HEIGHT / 2, 0);
   wall.rotation.y = Math.PI / 2;
   return wall;
@@ -177,34 +179,45 @@ function skyTexture(period) {
   });
 }
 
+/** An original dragon that flies over green hills, in the style of the desktop of the page. */
 function poster() {
-  return canvasTexture(384, 540, (ctx, w, h) => {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#ffffff');
-    g.addColorStop(0.25, PALETTE.aqua);
-    g.addColorStop(1, PALETTE.sky);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    ctx.scale(1.5, 1.5);
-    // An original dragon over a mountain.
-    const hill = ctx.createLinearGradient(0, 170, 0, 360);
-    hill.addColorStop(0, PALETTE.leaf);
-    hill.addColorStop(1, PALETTE.green);
-    ctx.fillStyle = hill;
-    ctx.beginPath();
-    ctx.moveTo(0, 300); ctx.quadraticCurveTo(70, 190, 130, 250); ctx.quadraticCurveTo(190, 150, 256, 280); ctx.lineTo(256, 360); ctx.lineTo(0, 360);
-    ctx.fill();
-    ctx.fillStyle = PALETTE.deep;
-    ctx.beginPath();
-    ctx.moveTo(60, 150); ctx.lineTo(120, 120); ctx.lineTo(135, 80); ctx.lineTo(150, 115); ctx.lineTo(220, 70);
-    ctx.lineTo(180, 140); ctx.lineTo(200, 160); ctx.lineTo(140, 150); ctx.lineTo(110, 175);
-    ctx.fill();
+  return canvasTexture(512, 720, (ctx, w, h) => {
+    const fill = (from, to, y0, y1, draw) => {
+      const g = ctx.createLinearGradient(0, y0, 0, y1);
+      g.addColorStop(0, from);
+      g.addColorStop(1, to);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      draw();
+      ctx.fill();
+    };
+    fill('#ffffff', PALETTE.sky, 0, h, () => ctx.rect(0, 0, w, h));
+    ctx.scale(2, 2);
+    patch(ctx, 196, 128, 74, 74, '255,250,214', 1);
+    fill(PALETTE.sunLight, PALETTE.sun, 104, 152, () => ctx.arc(196, 128, 24, 0, 7));
+    fill(PALETTE.leaf, PALETTE.green, 200, 340, () => { ctx.moveTo(0, 262); ctx.bezierCurveTo(70, 200, 150, 214, 256, 268); ctx.lineTo(256, 360); ctx.lineTo(0, 360); });
+    fill('#b5f08f', PALETTE.leaf, 250, 360, () => { ctx.moveTo(0, 330); ctx.bezierCurveTo(90, 300, 160, 238, 256, 244); ctx.lineTo(256, 360); ctx.lineTo(0, 360); });
+    const wing = (tone) => fill(tone, PALETTE.blue, 86, 160, () => { ctx.moveTo(122, 164); ctx.bezierCurveTo(108, 118, 84, 92, 44, 86); ctx.quadraticCurveTo(66, 108, 56, 130); ctx.quadraticCurveTo(76, 124, 82, 146); ctx.quadraticCurveTo(100, 138, 104, 168); });
+    // The far wing is the same one, turned and smaller. Then the horns.
+    ctx.save();
+    ctx.translate(128, 162);
+    ctx.rotate(0.62);
+    ctx.scale(0.8, 0.9);
+    ctx.translate(-122, -164);
+    wing(PALETTE.blue);
+    ctx.restore();
+    fill(PALETTE.aqua, PALETTE.sky, 92, 122, () => { ctx.moveTo(160, 121); ctx.quadraticCurveTo(152, 104, 136, 101); ctx.quadraticCurveTo(152, 98, 170, 117); });
+    // Tail, body, neck and head in one line that swells and closes.
+    fill(PALETTE.blue, PALETTE.deep, 120, 214, () => { ctx.moveTo(34, 196); ctx.bezierCurveTo(56, 214, 82, 206, 98, 180); ctx.bezierCurveTo(108, 162, 126, 158, 138, 150); ctx.bezierCurveTo(150, 138, 146, 124, 162, 118); ctx.bezierCurveTo(178, 113, 190, 122, 200, 132); ctx.bezierCurveTo(204, 142, 188, 146, 174, 144); ctx.bezierCurveTo(168, 166, 156, 194, 126, 200); ctx.bezierCurveTo(96, 206, 62, 226, 34, 196); });
+    wing(PALETTE.sky);
+    fill('#ffffff', '#ffffff', 0, 1, () => ctx.arc(171, 127, 4.4, 0, 7));
+    fill(PALETTE.ink, PALETTE.ink, 0, 1, () => ctx.arc(172.5, 127, 2.5, 0, 7));
     ctx.fillStyle = PALETTE.ink;
     ctx.font = `bold 26px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.fillText(tr('poster')[0], 128, 40);
+    ctx.fillText(tr('poster')[0], 128, 42);
     ctx.font = `600 18px ${FONT}`;
-    ctx.fillText(tr('poster')[1], 128, 64);
+    ctx.fillText(tr('poster')[1], 128, 66);
   });
 }
 
@@ -224,6 +237,17 @@ function floorTexture(tone) {
         ctx.fillRect(x, z, 0.005, board);
       }
     }
+    const wall = (x0, z0, x1, z1) => {
+      const g = ctx.createLinearGradient(x0, z0, x1, z1);
+      g.addColorStop(0, `rgba(${tone},0.4)`);
+      g.addColorStop(1, `rgba(${tone},0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(-2, -2, 4, 4);
+    };
+    wall(0, BACK, 0, BACK - 0.6);
+    wall(-1.3, 0, -0.8, 0);
+    patch(ctx, 0, 0.6, 1.05, 0.8, tone, 0.45);
+    patch(ctx, 0, 0, 0.42, 0.42, tone, 0.6);
   });
 }
 
@@ -285,7 +309,7 @@ export function createRoom(period, pieces) {
   const look = LOOKS[period];
   const room = new THREE.Group();
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshLambertMaterial({ map: floorTexture() }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshLambertMaterial({ map: floorTexture(look.shade) }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = FLOOR;
   floor.receiveShadow = true;

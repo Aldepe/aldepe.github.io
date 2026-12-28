@@ -41,11 +41,12 @@ export const ROOM = {
   dragon: { body: 0x66cc3f, belly: n(PALETTE.sunLight), wing: n(PALETTE.leaf), horn: 0xfff8e6, spike: 0x2f9a1c, blush: 0xff9a86, line: 0x1c5a12 },
 };
 
-// Walls and the view from the window at each time of day.
+// Walls and the view from the window at each time of day. shade is the colour of the soft shadows
+// painted on the walls, and bright how much light the walls take.
 export const LOOKS = {
-  day: { sky: [PALETTE.sky, '#e4f9ff'], city: '#9fcfe0', lights: 0.05, sun: '#ffffff', stars: 0, shine: 1.25, strip: 0.03, wall: 0xc4ecfa, side: 0xb4e4f5, glow: '255,255,255', glowAmount: 0.55, back: 0xd9f6ff },
-  sunset: { sky: ['#4b9cc4', '#ffd3b0', '#ffb45e'], city: '#3a6f86', lights: 0.25, sun: PALETTE.sunLight, stars: 10, shine: 1.15, strip: 0.16, wall: 0xffe3d6, side: 0xffd6c8, glow: '255,214,140', glowAmount: 0.6, back: 0x2c5470 },
-  night: { sky: [PALETTE.ink, PALETTE.deep], city: '#0a3a55', lights: 0.4, sun: '#f4fbff', stars: 60, shine: 1, strip: 0.55, wall: 0x9fd6ea, side: 0x92cbe0, glow: '120,200,240', glowAmount: 0.25, back: n(PALETTE.ink) },
+  day: { sky: [PALETTE.sky, '#e4f9ff'], city: '#9fcfe0', lights: 0.05, sun: '#ffffff', stars: 0, shine: 1.25, strip: 0.03, wall: 0xc4ecfa, side: 0xb4e4f5, shade: '6,58,85', bright: 1, glow: '255,255,255', glowAmount: 0.55 },
+  sunset: { sky: ['#4b9cc4', '#ffd3b0', '#ffb45e'], city: '#3a6f86', lights: 0.25, sun: PALETTE.sunLight, stars: 10, shine: 1.15, strip: 0.16, wall: 0xffe9cf, side: 0xffddba, shade: '176,92,58', bright: 1.25, glow: '255,240,196', glowAmount: 0.75 },
+  night: { sky: [PALETTE.ink, PALETTE.deep], city: '#0a3a55', lights: 0.4, sun: '#f4fbff', stars: 60, shine: 1, strip: 0.55, wall: 0x9fd6ea, side: 0x92cbe0, shade: '6,58,85', bright: 1, glow: '120,200,240', glowAmount: 0.25 },
 };
 
 // The light at each time of day (ADR-0026). Each colour comes with how strong it is. The height of
