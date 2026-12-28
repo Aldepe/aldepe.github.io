@@ -54,11 +54,15 @@ What appears and what happens in the scene stays the same. Only the way it looks
   works out how much each bone moves each point.
 - **Phones.** Fewer triangles, no reflection on the desk, no light through the skin, and shadows
   worked out once.
-- **Slow computers.** Under 40 frames per second, the scene is drawn with fewer pixels.
+- **Slow computers.** Under 40 frames per second, the scene is drawn with fewer pixels. Without a
+  graphics card there is no intro: the site starts on the desktop.
+- **Start.** On a first visit the graphics card has to prepare about 30 small programs. They are
+  prepared at the same time, while the page still answers, and the reflection uses the same ones.
 
 ## Consequences
 
-- A frame takes about 10 ms on the same laptop, and 5 ms the phone version.
+- A frame takes about 10 ms on the same laptop, and 5 ms the phone version. A first visit is ready in
+  3.4 s. One by one, those programs took it to 9.3 s.
 - The character went from 1765 to 1008 kB, and from 640 to 352 kB on phones. The 3D code went from
   170 to 189 kB, with a limit of 200.
 - The additions to the materials must be checked again when three.js is updated.
