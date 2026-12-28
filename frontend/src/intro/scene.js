@@ -52,11 +52,11 @@ const boot = document.getElementById('boot');
 // Phones, small machines and slow networks get the light version: less detail and fewer pixels.
 const slow = navigator.connection?.saveData || /2g|3g/.test(navigator.connection?.effectiveType ?? '');
 const light = params.has('light') || slow || matchMedia('(max-width: 820px), (pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4;
-const dpr = Math.min(window.devicePixelRatio || 1, light ? 1.25 : 2);
+const dpr = Math.min(window.devicePixelRatio || 1, light ? 1.5 : 2);
 // Without WebGL there is no scene, and the site starts on the desktop.
 let renderer = null;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: !light, preserveDrawingBuffer: import.meta.env.DEV && params.has('debug') });
+  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: import.meta.env.DEV && params.has('debug') });
   renderer.setPixelRatio(dpr);
   stage.append(renderer.domElement);
 } catch (error) {
@@ -82,7 +82,7 @@ desktop.typed = 40;
 let nextScreen = 10;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(lookOf(period).back);
+scene.background = new THREE.Color(lookOf(period).side);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.02, 20);
 
 // Over his right shoulder, far enough to see the screen and, when he turns, his face.

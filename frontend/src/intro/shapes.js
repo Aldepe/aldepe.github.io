@@ -90,13 +90,16 @@ export function cushion(w, h, d, r, puff, parts = 10) {
   return merged;
 }
 
-/** Moves each side outwards by dx and dy, keeping its corners: how the monitor follows the shape of the window. */
-export function stretch(geometry, dx, dy = 0) {
+/**
+ * Moves each side outwards by dx, keeping its corners: how the monitor follows the shape of the window.
+ * Its back gets narrower, so there everything grows in proportion. half is how far the sides were.
+ */
+export function stretch(geometry, dx, back, half) {
   const p = geometry.attributes.position;
   const base = (geometry.userData.base ??= p.array.slice());
   for (let i = 0; i < p.count; i++) {
-    p.setX(i, base[i * 3] + Math.sign(base[i * 3]) * dx);
-    p.setY(i, base[i * 3 + 1] + Math.sign(base[i * 3 + 1]) * dy);
+    const x = base[i * 3];
+    p.setX(i, p.getZ(i) < back ? x * (1 + dx / half) : x + Math.sign(x) * dx);
   }
   p.needsUpdate = true;
   geometry.computeBoundingSphere();

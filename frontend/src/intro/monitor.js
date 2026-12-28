@@ -98,7 +98,7 @@ export function createMonitor(screenTexture) {
     fit(aspect) {
       const wide = THREE.MathUtils.clamp(aspect, 0.42, 2.4) * SCREEN.height;
       const dx = (wide - SCREEN.width) / 2;
-      for (const m of [frame, shell, tube, border]) stretch(m.geometry, dx);
+      for (const m of [frame, shell, tube, border]) stretch(m.geometry, dx, -0.0225, SCREEN.width / 2 + RIM);
       screen.scale.x = wide / SCREEN.width;
       power.position.set(wide / 2 - 0.01, -SCREEN.height / 2 - FRAME * 0.53, 0.0098);
     },
