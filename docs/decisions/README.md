@@ -17,7 +17,7 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0011](0011-linkedin-posts-from-the-official-export.md) | ~~LinkedIn posts imported from the official data export~~ (withdrawn by 0021) |
 | [0012](0012-static-export-and-publish-workflow.md) | Static export from OpenAPI and publish workflow to GitHub Pages |
 | [0013](0013-arcade-frontend.md) | ~~Arcade look, title menu~~ and hash routes for the frontend (look replaced by 0014 and 0015) |
-| [0014](0014-3d-intro-and-desktop-site.md) | 3D intro as the home page and a desktop look for the sections |
+| [0014](0014-3d-intro-and-desktop-site.md) | 3D intro as the home page and a desktop look for the sections (comic shading replaced by 0026) |
 | [0015](0015-frutiger-aero-visual-style.md) | One visual style for the whole site, in the Frutiger Aero manner |
 | [0016](0016-sections-as-floating-windows.md) | The sections open as floating windows on the desktop (window behaviour replaced by 0020) |
 | [0017](0017-sections-that-sell-the-developer.md) | New set of sections, named plainly |
@@ -29,3 +29,4 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0023](0023-career-path-in-the-cv.md) | The career path as a climb up a hill, inside the CV |
 | [0024](0024-desktop-by-time-of-day.md) | The desktop follows the time of day |
 | [0025](0025-projects-with-private-code.md) | Projects with private code are written by hand |
+| [0026](0026-glossy-3d-look.md) | A glossy 3D look for the intro, with real light |

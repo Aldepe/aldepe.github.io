@@ -1,6 +1,6 @@
 # ADR-0014: 3D intro as the home page and a desktop look for the sections
 
-- **Status:** Accepted
+- **Status:** Accepted. The comic shading is replaced by ADR-0026
 - **Date:** 2026-12-22
 
 ## Context
