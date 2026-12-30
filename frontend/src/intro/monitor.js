@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { solid, KIND } from './materials.js';
 import { loft, stretch } from './shapes.js';
-import { DESK_TOP } from './desk.js';
+import { DESK_TOP } from './skeleton.js';
 import { PALETTE, ROOM } from './theme.js';
 
 // The old monitor: a white frame, a see-through aqua shell with the tube inside, and a round foot.

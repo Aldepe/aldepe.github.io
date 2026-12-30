@@ -2,14 +2,13 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { solid, KIND } from './materials.js';
 import { loft, softBox, joined, canvasTexture } from './shapes.js';
-import { FLOOR } from './skeleton.js';
+import { DESK_TOP, FLOOR } from './skeleton.js';
 import { t as tr } from './i18n.js';
 import { FONT, PALETTE, ROOM } from './theme.js';
 
 // The desk in front of him: a glossy white top, a keyboard with real keys, a mug with steam,
 // a yellow D20 and a pile of role-playing books.
 
-export const DESK_TOP = 0.12;
 /** Where the mug and the die are while nobody touches them, and where the coffee goes if the mug falls. */
 export const MUG_HOME = new THREE.Vector3(0.32, DESK_TOP, 0.42);
 export const MUG_TURN = -0.56;
