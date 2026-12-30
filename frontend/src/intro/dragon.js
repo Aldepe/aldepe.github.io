@@ -113,6 +113,16 @@ export function createDragon(geometry) {
     group,
     head,
     touch,
+    /** In the air: the wings beat and the legs hang. */
+    fly(time) {
+      this.animate(time, 0);
+      const beat = Math.sin(time * 9.5);
+      for (const { wing, side } of wings) {
+        wing.rotation.set(0.05, side * 0.2, side * (0.12 + beat * 0.75));
+        wing.scale.set(side * 1.9, 1.9, 1.9);
+      }
+      return beat;
+    },
     /** walk: how fast the legs move, 0 when standing. sneeze: 0..1 */
     animate(time, walk, sneeze = 0) {
       for (const { leg, phase } of legs) leg.rotation.x = Math.sin(time * 14 + phase) * 0.55 * walk;

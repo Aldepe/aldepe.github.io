@@ -29,9 +29,15 @@ function pick() {
 
 export const lang = pick();
 
+// Changing the language loads the page again. The intro is told, so it does not start from the clouds.
+const CHANGED_KEY = 'aldepe.lang.changed';
+export const comesFromLanguage = readSaved(CHANGED_KEY) === 'yes';
+if (comesFromLanguage) save(CHANGED_KEY, 'no');
+
 /** Saves the language and loads the page again in it, keeping the open section. */
 export function setLang(code) {
   save(LANG_KEY, code);
+  save(CHANGED_KEY, 'yes');
   const url = new URL(location.href);
   url.searchParams.delete('lang');
   history.replaceState(null, '', url);
@@ -40,6 +46,7 @@ export function setLang(code) {
 
 const TEXTS = {
   en: {
+    'who.job': 'Java backend and BPM developer',
     'start.hint': 'Press Enter or tap the screen',
     'start.tip': 'Click the things on the desk · or him',
     'cv': 'Skip to the CV',
@@ -67,10 +74,7 @@ const TEXTS = {
     'tip.die': 'Roll the die',
     'tip.mug': 'Buy him a coffee',
     'tip.dragon': 'Pet Bug',
-    'tip.window': 'Call the storm?',
     'tip.hero': 'Say hello',
-    'boot.edition': 'v2.0 · CV edition',
-    'boot.lines': ['Loading profile: Álvaro Delgado', 'Mounting /experience', 'Mounting /projects', 'Connecting to GitHub', 'Warming up the JVM', 'Starting the desktop'],
     'desk.console': 'Console',
     'desk.start': 'Start',
     'poster': ['DRAGONS', '& DEPLOYS'],
@@ -141,6 +145,7 @@ const TEXTS = {
     'contact.privacy': 'Privacy and terms',
   },
   ca: {
+    'who.job': 'Desenvolupador backend Java i BPM',
     'start.hint': 'Prem Enter o toca la pantalla',
     'start.tip': 'Fes clic a les coses de la taula · o a ell',
     'cv': 'Veure el CV directe',
@@ -168,10 +173,7 @@ const TEXTS = {
     'tip.die': 'Tirar el dau',
     'tip.mug': 'Convidar-lo a un cafè',
     'tip.dragon': 'Acariciar en Bug',
-    'tip.window': 'I si crides la tempesta?',
     'tip.hero': 'Saludar',
-    'boot.edition': 'v2.0 · edició currículum',
-    'boot.lines': ['Carregant perfil: Álvaro Delgado', 'Muntant /experiencia', 'Muntant /projectes', 'Connectant amb GitHub', 'Escalfant la JVM', 'Arrencant l\'escriptori'],
     'desk.console': 'Consola',
     'desk.start': 'Inici',
     'poster': ['DRACS', 'I DEPLOYS'],
@@ -242,6 +244,7 @@ const TEXTS = {
     'contact.privacy': 'Privacitat i condicions',
   },
   es: {
+    'who.job': 'Desarrollador backend Java y BPM',
     'start.hint': 'Pulsa Enter o toca la pantalla',
     'start.tip': 'Haz clic en las cosas de la mesa · o en él',
     'cv': 'Ver CV directo',
@@ -269,10 +272,7 @@ const TEXTS = {
     'tip.die': 'Tirar el dado',
     'tip.mug': 'Invitarle a un café',
     'tip.dragon': 'Acariciar a Bug',
-    'tip.window': '¿Y si llamas a la tormenta?',
     'tip.hero': 'Saludar',
-    'boot.edition': 'v2.0 · edición currículum',
-    'boot.lines': ['Cargando perfil: Álvaro Delgado', 'Montando /experiencia', 'Montando /proyectos', 'Conectando con GitHub', 'Calentando la JVM', 'Arrancando el escritorio'],
     'desk.console': 'Consola',
     'desk.start': 'Inicio',
     'poster': ['DRAGONES', 'Y DEPLOYS'],

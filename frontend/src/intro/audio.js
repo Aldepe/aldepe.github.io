@@ -180,18 +180,13 @@ export function play(name) {
     case 'sip':
       noise(t, 0.5, { volume: 0.03, from: 400, to: 700, type: 'bandpass', q: 3 });
       break;
-    case 'whoosh':
-      noise(t, 2.2, { volume: 0.06, from: 200, to: 1800 });
-      break;
-    case 'beep':
-      tone(note(84), t, 0.25, { volume: 0.025 });
-      break;
-    case 'crt':
-      tone(note(77), t, 1.2, { volume: 0.04 });
-      tone(note(84), t + 0.12, 1.4, { volume: 0.03 });
-      break;
-    case 'thunder':
-      noise(t, 3, { volume: 0.12, from: 160, to: 50 });
+    case 'splash':
+      noise(t, 1.5, { volume: 0.09, from: 2400, to: 260 });
+      // Bubbles that go up, each one a bit higher.
+      for (let i = 0; i < 9; i++) {
+        const f = 300 + i * 70 + Math.random() * 160;
+        tone(f, t + 0.08 + i * 0.12 + Math.random() * 0.05, 0.09, { volume: 0.035, to: f * 1.7, attack: 0.004 });
+      }
       break;
     case 'pop':
       tone(500, t, 0.12, { volume: 0.05, to: 900, attack: 0.005 });

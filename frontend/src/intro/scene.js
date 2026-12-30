@@ -5,10 +5,12 @@ import { loadFacePhoto } from './facephoto.js';
 import { DESK_TOP } from './skeleton.js';
 import { createDesk, DIE_HOME, MUG_HOME, MUG_TURN, SPILL } from './desk.js';
 import { createDragon } from './dragon.js';
-import { drawSequence, GLITCH_END, TUNNEL_END, BOOT_END, POWER_END } from './transition.js';
+import { createWorld } from './world/world.js';
+import { ARRIVAL, cameraAt, dragonAt, diveShot, restShot } from './journey.js';
+import { createGlow } from './glow.js';
+import { createDive, DIVE } from './dive.js';
 import { toggleSound, play, armSound, sound } from './audio.js';
 import { say, placeBubble, hideBubble, shout, confetti } from './fx.js';
-import { createRoom, lookOf } from './room.js';
 import { createChair } from './chair.js';
 import { periodOf } from './time.js';
 import { createMonitor, SCREEN } from './monitor.js';
@@ -17,7 +19,7 @@ import { createMirror, MIRRORED } from './mirror.js';
 import { aimHand, pointAt, restTargets, lapTargets } from './rig.js';
 import { addOutlines, SHARED, useSimpleMaterials } from './materials.js';
 import { drawDesktop, createDesktopState, layout, CODE_LENGTH, ICONS } from './desktop.js';
-import { t as tr, lang, setLang, LANGS, LANG_NAMES, GREETINGS } from './i18n.js';
+import { t as tr, lang, setLang, comesFromLanguage, LANGS, LANG_NAMES, GREETINGS } from './i18n.js';
 import { PALETTE } from './theme.js';
 import './intro.css';
 
@@ -26,8 +28,12 @@ const params = new URLSearchParams(location.search);
 // The intro lives in its own layer over the site. The desktop icons lead to the sections.
 const root = document.createElement('div');
 root.id = 'intro';
+// The name comes in letter by letter, but it is read as one.
+const NAME = 'Álvaro Delgado';
+const letters = [...NAME].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
 root.innerHTML = `
   <div id="stage" aria-hidden="true"></div>
+  <div id="who"><h1 aria-label="${NAME}"><span aria-hidden="true">${letters}</span></h1><p>${tr('who.job')}</p></div>
   <div id="start">
     <span class="stars"><span class="press aero" role="button" tabindex="0">PRESS START</span></span>
     <div class="note"><p class="hint">${tr('start.hint')}</p><p class="tip">${tr('start.tip')}</p></div>
@@ -48,6 +54,7 @@ document.documentElement.lang = lang;
 const stage = document.getElementById('stage');
 const page = document.getElementById('menu');
 const start = document.getElementById('start');
+const who = document.getElementById('who');
 const cvButton = document.getElementById('cv');
 const languages = document.getElementById('languages');
 const boot = document.getElementById('boot');
@@ -87,57 +94,54 @@ desktop.typed = 40;
 let nextScreen = 10;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(lookOf(period).side);
-const camera = new THREE.PerspectiveCamera(42, 1, 0.02, 20);
-
-// Over his right shoulder, far enough to see the screen and, when he turns, his face.
-const startPos = new THREE.Vector3(0.78, 0.95, -0.86);
-const startLook = new THREE.Vector3(-0.08, 0.44, 0.52);
-// On tall screens the shot opens up and moves back, so the monitor still fits.
-const START = startPos.clone();
-let baseFov = 42;
-function fitShot() {
-  const tall = THREE.MathUtils.clamp(1.25 - camera.aspect, 0, 1);
-  baseFov = 42 + tall * 22;
-  startPos.copy(START).addScaledVector(START.clone().sub(startLook).normalize(), tall * 0.5);
-}
-const FINAL_DISTANCE = 0.3;
-const endPos = new THREE.Vector3(SCREEN.center.x, SCREEN.center.y, SCREEN.center.z - FINAL_DISTANCE);
-const finalFov = THREE.MathUtils.radToDeg(2 * Math.atan(SCREEN.height / 2 / FINAL_DISTANCE));
-const path = new THREE.CatmullRomCurve3([startPos, new THREE.Vector3(0.38, 0.72, 0.0), new THREE.Vector3(0.17, 0.5, 0.26), endPos]);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.03, 420);
+// How upright the screen is, from 0 on a computer to 1, and where the camera waits (journey.js).
+let tall = 0;
+let rest = restShot(0);
+// Where it is now.
+const view = { position: rest.position.clone(), target: rest.target.clone(), fov: rest.fov };
 
 let hero;
 let desk;
-let room;
+let world;
+let glow;
+let dive;
 let chair;
 let monitor;
 let mirror;
 let dragon;
+let flyer;
 const swivel = new THREE.Group();
 
 function build(pieces, photo) {
   if (light) useSimpleMaterials();
   hero = createHero(pieces, photo, light);
   desk = createDesk();
-  room = createRoom(period);
+  world = createWorld(renderer, period, light);
   chair = createChair(pieces);
   monitor = createMonitor(screenTexture);
+  dive = createDive(screenTexture);
+  // The one of the desk, as big as a hand, and the one that flies, as big as a horse.
   dragon = createDragon(pieces.dragon);
   dragon.group.visible = false;
+  flyer = createDragon(pieces.dragon);
+  flyer.group.traverse((o) => { if (o.material?.transparent) o.renderOrder = 16; });
   swivel.add(hero.root, chair.seat);
-  scene.add(swivel, chair.foot, desk.group, room.room, monitor.group, dragon.group);
+  scene.add(swivel, chair.foot, desk.group, world.group, monitor.group, dragon.group, flyer.group);
   hero.glasses.traverse((o) => {
     if (o.userData.isLens) lenses.push(o);
   });
-  for (const part of [swivel, chair.foot, desk.group, monitor.group, dragon.group]) addOutlines(part);
+  for (const part of [swivel, chair.foot, desk.group, monitor.group, dragon.group, flyer.group]) addOutlines(part);
   shades = [
     [desk.mug, 0, 0.034, 0, 0.037], [desk.die, 0, 0, 0, 0.026], [dragon.group, 0, 0.022, 0, 0.034],
     ...['-', '+'].flatMap((side) => [[hero.bones[`hand${side}`], 0, -0.004, 0.045, 0.034], [hero.bones[`hand${side}`], 0, -0.03, 0.105, 0.028]]),
   ];
   if (light) for (const part of [swivel, dragon.group, desk.mug, desk.die]) part.traverse((o) => { o.castShadow = false; });
-  createLight(renderer, scene, period, light);
+  flyer.group.traverse((o) => { o.castShadow = false; });
+  createLight(renderer, scene, period, world, light);
   // What the glossy desk reflects: the things on it, his arms and the lights they need.
   if (!light) {
+    glow = createGlow(renderer, world.place, world.direction);
     mirror = createMirror(DESK_TOP);
     mirror.apply(desk.top.material);
     const reflected = [desk.things, monitor.group, dragon.group, hero.hoodie, ...hero.hands];
@@ -155,13 +159,18 @@ function sharpen(ratio) {
   renderer?.setPixelRatio(sharp);
   mirror?.resize((width * sharp) / 2, (height * sharp) / 2);
 }
-/** When it goes under 40 frames per second, the scene gets fewer pixels, so it keeps moving well. */
+/** Under 40 frames per second the scene gets fewer pixels, and then less grass, so it keeps moving well. */
 let pace = 1 / 60;
+let thinned = 0;
 function keepPace(delta) {
   pace += (Math.min(delta, 0.1) - pace) * 0.02;
-  if (pace < 1 / 40 || sharp <= 1) return;
+  if (pace < 1 / 40) return;
+  if (sharp > 1) sharpen(Math.max(1, sharp - 0.5));
+  else if (thinned < 2) {
+    thinned += 1;
+    world.simplify();
+  } else return;
   pace = 1 / 60;
-  sharpen(Math.max(1, sharp - 0.5));
 }
 
 const pageCanvas = document.getElementById('desktop');
@@ -174,8 +183,8 @@ function resize() {
   height = window.innerHeight;
   renderer?.setSize(width, height);
   camera.aspect = width / height;
-  fitShot();
-  camera.updateProjectionMatrix();
+  tall = THREE.MathUtils.clamp(1.25 - camera.aspect, 0, 1);
+  rest = restShot(tall);
   for (const c of [screenCanvas, pageCanvas]) {
     c.width = Math.round(width * dpr);
     c.height = Math.round(height * dpr);
@@ -192,48 +201,22 @@ function resize() {
 window.addEventListener('resize', resize);
 
 const now = () => performance.now() / 1000;
-const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const smooth01 = (t, a, b) => THREE.MathUtils.smoothstep(t, a, b);
 
-// "loading". "idle": typing, with a hello now and then. "zoom": into the screen. "done": the page.
+// "loading". "arrival": the camera comes down. "idle": he types, with a hello now and then. "dive": into the
+// screen and through the water. "done": the page.
 let state = 'loading';
-let zoomStart = 0;
 const clock = new THREE.Timer();
 
-// After PRESS START: glitch, tunnel of code, boot screen, monitor switching on.
-let seqStart = Infinity;
-function openDesktop() {
-  if (desktop.mode === 'desktop') return;
-  desktop.mode = 'desktop';
-  desktop.selected = 0;
-}
-const SEQ_SOUNDS = [[0, 'pop'], [GLITCH_END, 'whoosh'], ...[0, 1, 2, 3, 4, 5].map((i) => [TUNNEL_END + 0.45 + i * 0.27, 'beep']), [BOOT_END, 'crt']];
-let lastSeq = -1;
 function drawScreen(ctx) {
-  const t = now() - seqStart;
-  for (const [at, name] of SEQ_SOUNDS) if (lastSeq < at && t >= at && t < POWER_END) play(name);
-  lastSeq = t;
-  if (t >= 0 && t < POWER_END) {
-    drawSequence(ctx, width, height, dpr, t, (c) => drawDesktop(c, width, height, dpr, now(), desktop), (c) => {
-      openDesktop();
-      drawDesktop(c, width, height, dpr, now(), desktop);
-    });
-  } else {
-    // If the tab was in the background, the sequence may have ended without being drawn.
-    if (t >= POWER_END) openDesktop();
-    drawDesktop(ctx, width, height, dpr, now(), desktop);
-  }
-}
-/** Jumps to the monitor switching on, for anyone who does not want to wait. */
-function skipSequence() {
-  if (now() - seqStart < BOOT_END) seqStart = now() - BOOT_END;
+  drawDesktop(ctx, width, height, dpr, now(), desktop);
 }
 
-// The taskbar and the first window wait until the monitor has switched on and the desktop shows.
-let announced = false;
+// The taskbar and the first window wait a moment, so the desktop is seen first.
+let announceAt = Infinity;
 function announceDesktop() {
-  if (announced || now() - seqStart < POWER_END + 0.4) return;
-  announced = true;
+  if (now() < announceAt) return;
+  announceAt = Infinity;
   document.body.classList.add('desk-on');
   window.dispatchEvent(new Event('aldepe:desktop'));
 }
@@ -243,16 +226,16 @@ function showPage(skip = false) {
   state = 'done';
   resize();
   boot.classList.add('gone');
-  if (skip) {
-    seqStart = -Infinity;
-    openDesktop();
-  }
+  desktop.mode = 'desktop';
+  desktop.selected = 0;
+  announceAt = skip ? 0 : now() + 0.35;
   drawScreen(pageCtx);
   page.classList.add('on');
   root.classList.add('done');
   announceDesktop();
   stage.style.display = 'none';
   start.classList.add('gone');
+  who.classList.add('gone');
   languages.classList.add('gone');
   links[0].focus({ preventScroll: true });
   renderer?.setAnimationLoop(null);
@@ -287,16 +270,40 @@ function burst() {
   }
 }
 
-function beginZoom() {
+// Going into the screen lasts this long, and then comes the water.
+const INTO = 1.1;
+let dived = 0;
+const from = { position: new THREE.Vector3(), target: new THREE.Vector3(), fov: 42 };
+const button = { x: 0.5, y: 0.5 };
+function beginDive() {
+  if (state === 'arrival') return finishArrival();
   if (state !== 'idle') return;
+  const rect = start.querySelector('.press').getBoundingClientRect();
+  Object.assign(button, { x: (rect.left + rect.width / 2) / width, y: 1 - (rect.top + rect.height / 2) / height });
   burst();
   start.classList.add('pressed');
+  who.classList.add('pressed');
   languages.classList.add('gone');
   play('chime');
-  state = 'zoom';
-  seqStart = now() + 1.1;
   resetProps();
-  zoomStart = clock.getElapsed();
+  state = 'dive';
+  desktop.mode = 'desktop';
+  from.position.copy(view.position);
+  from.target.copy(view.target);
+  from.fov = view.fov;
+}
+
+// The camera comes down from the clouds. The name appears a bit before it stops, and the button after.
+const NAME_AT = ARRIVAL - 0.5;
+const HELLO_AT = ARRIVAL - 1.35;
+let arrived = 0;
+function finishArrival() {
+  arrived = Math.max(arrived, ARRIVAL);
+  flown = Math.max(flown, ARRIVAL);
+  who.classList.add('on');
+  start.classList.add('on');
+  world.puffs.show(0);
+  state = 'idle';
 }
 
 // Enter or space start. Other keys are typed, and some words do things.
@@ -312,7 +319,7 @@ const WORDS = [
   [['hola', 'hello'], () => tryAct('hello')],
 ];
 window.addEventListener('keydown', (e) => {
-  if (state === 'done') return skipSequence();
+  if (state === 'done') return;
   if (e.key === 'Escape') {
     return showPage(true);
   }
@@ -320,7 +327,7 @@ window.addEventListener('keydown', (e) => {
     // On a button, these keys press that button.
     if (e.target.closest?.('button')) return;
     e.preventDefault();
-    return beginZoom();
+    return beginDive();
   }
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   pressed = [...pressed, key].slice(-KONAMI.length);
@@ -357,16 +364,6 @@ function konami() {
   tryAct('dragon');
 }
 
-let stormAt = -10;
-function storm() {
-  stormAt = clock.getElapsed();
-  play('thunder');
-  const flash = document.createElement('div');
-  flash.className = 'flash';
-  document.body.append(flash);
-  flash.animate([{ opacity: 0.6 }, { opacity: 0 }, { opacity: 0.35 }, { opacity: 0 }], { duration: 600 }).onfinish = () => flash.remove();
-}
-
 function hearts(x, y) {
   for (let i = 0; i < 8; i++) {
     const h = document.createElement('i');
@@ -388,7 +385,7 @@ function pick(e) {
     ['die', desk.die],
     ['mug', desk.mug],
     ['dragon', dragon.group.visible ? dragon.touch : null],
-    ['window', room.glass],
+    ['flyer', flyer.touch],
     ['hero', hero.touch],
   ];
   let best = null;
@@ -399,7 +396,7 @@ function pick(e) {
   }
   return best?.name;
 }
-const TIPS = Object.fromEntries(['die', 'mug', 'dragon', 'window', 'hero'].map((k) => [k, tr(`tip.${k}`)]));
+const TIPS = Object.fromEntries(['die', 'mug', 'dragon', 'hero'].map((k) => [k, tr(`tip.${k}`)]));
 let lastHover = 0;
 stage.addEventListener('pointermove', (e) => {
   if (state !== 'idle' || performance.now() - lastHover < 90) return;
@@ -417,23 +414,20 @@ stage.addEventListener('pointerdown', (e) => {
     if (name === 'mug') {
       return tryAct('coffee');
     }
-    if (name === 'dragon') {
+    if (name === 'dragon' || name === 'flyer') {
       play('sneeze');
       hearts(e.clientX, e.clientY);
       return say(tr('dragon.pet'));
     }
-    if (name === 'window') return storm();
     if (name === 'hero') return tryAct('hello');
   }
-  beginZoom();
+  beginDive();
 });
-start.addEventListener('pointerdown', beginZoom);
+const press = start.querySelector('.press');
+press.addEventListener('pointerdown', beginDive);
 // Screen readers and other aids send only a click.
-start.addEventListener('click', beginZoom);
-cvButton.addEventListener('click', () => {
-  if (state === 'done') return skipSequence();
-  showPage(true);
-});
+press.addEventListener('click', beginDive);
+cvButton.addEventListener('click', () => showPage(true));
 languages.addEventListener('click', (e) => {
   const code = e.target.closest('button')?.dataset.code;
   if (code && code !== lang) setLang(code);
@@ -445,7 +439,6 @@ soundButton.addEventListener('click', () => {
   soundButton.textContent = tr(on ? 'sound.on' : 'sound.off');
   soundButton.classList.toggle('green', on);
 });
-page.addEventListener('pointerdown', skipSequence);
 links.forEach((link, i) => {
   link.addEventListener('focus', () => (desktop.selected = i));
 });
@@ -477,7 +470,9 @@ function hello(t) {
   posture.twist = fade(t, 0, 0.09, 0.1, 0.3) * 0.2 - fade(t, 0.76, 0.86, 0.88, 1) * 0.16;
   posture.lean = -0.03 * greet + 0.05 * reach;
   posture.tilt = -0.05 * reach;
-  posture.look.set(greet * -0.17 + reach * 0.05, greet * 0.72, fade(t, 0.55, 0.62, 0.7, 0.76) * -0.12);
+  const { position } = rest;
+  const up = Math.atan2(position.y - 0.6, Math.hypot(position.x, position.z));
+  posture.look.set(greet * -0.58 * up + reach * 0.05, greet * 0.72, fade(t, 0.55, 0.62, 0.7, 0.76) * -0.12);
   hero.sit(posture);
   const handsAway = fade(t, 0.02, 0.18, 0.82, 0.98);
   hero.glasses.position.y = fade(t, 0.4, 0.46, 0.85, 0.95) * 0.004;
@@ -578,7 +573,7 @@ function prepareDice() {
   const f = (roll - 1) * 3;
   const a = new V().fromBufferAttribute(pos, f);
   const n = new V().fromBufferAttribute(pos, f + 1).sub(a).cross(new V().fromBufferAttribute(pos, f + 2).sub(a)).normalize();
-  const want = new V(0, 1, 0).lerp(startPos.clone().sub(dieTo).normalize(), 0.45).normalize();
+  const want = new V(0, 1, 0).lerp(rest.position.clone().sub(dieTo).normalize(), 0.45).normalize();
   dieEnd.setFromUnitVectors(n, want).premultiply(new THREE.Quaternion().setFromAxisAngle(want, (Math.random() - 0.5) * 0.8));
   dieSpin.set(8 + Math.random() * 6, 5 + Math.random() * 6, 3 + Math.random() * 4);
 }
@@ -712,7 +707,7 @@ function dragonWalk(t, time) {
   const tangent = dragonPath.getTangent(u);
   let face = Math.atan2(tangent.x, tangent.z);
   const stop = fade(t, 0.38, 0.44, 0.56, 0.62);
-  const toCam = Math.atan2(startPos.x - p.x, startPos.z - p.z);
+  const toCam = Math.atan2(rest.position.x - p.x, rest.position.z - p.z);
   face += Math.atan2(Math.sin(toCam - face), Math.cos(toCam - face)) * stop;
   g.rotation.y = face;
   g.scale.setScalar(1.9 * fade(t, 0, 0.04, 0.96, 1));
@@ -742,7 +737,7 @@ const ORDER = ['hello', 'dice', 'coffee', 'dragon'];
 const QUOTES = tr('quotes');
 let act = null;
 let order = 0;
-let nextAct = 0.8;
+let nextAct = Infinity;
 let nextQuote = 9;
 
 // Each hello is in a different language.
@@ -785,7 +780,7 @@ function playAct(name, t, time, delta) {
 }
 
 function runScenes(time, delta) {
-  if (state === 'idle' && !act && time > nextAct) startAct(ORDER[order++ % ORDER.length], time);
+  if ((state === 'idle' || state === 'arrival') && !act && time > nextAct) startAct(ORDER[order++ % ORDER.length], time);
   if (act) {
     const t = (time - act.at) / ACTS[act.name].duration;
     if (t < 1) return playAct(act.name, t, time, delta);
@@ -811,13 +806,60 @@ function shadeDesk() {
   });
 }
 
-const lookAt = new V();
-function placeCamera(t) {
-  camera.position.copy(path.getPoint(t));
-  lookAt.lerpVectors(startLook, SCREEN.center, smooth01(t, 0, 0.8));
-  camera.lookAt(lookAt);
-  camera.fov = THREE.MathUtils.lerp(baseFov, finalFov, smooth01(t, 0.2, 1));
+// The mouse moves the camera a little, so the depth is felt.
+const mouse = { x: 0, y: 0, toX: 0, toY: 0 };
+if (matchMedia('(hover: hover)').matches) {
+  window.addEventListener('pointermove', (e) => Object.assign(mouse, { toX: (e.clientX / width) * 2 - 1, toY: (e.clientY / height) * 2 - 1 }));
+}
+const right = new V();
+
+function moveCamera(time, delta) {
+  camera.up.set(0, 1, 0);
+  if (state === 'dive') diveShot(from, SCREEN.center.clone().setZ(SCREEN.center.z - 0.17), Math.min(1, dived / INTO), view);
+  else {
+    const shot = state === 'arrival' ? cameraAt(arrived, tall) : rest;
+    view.position.copy(shot.position);
+    view.target.copy(shot.target);
+    view.fov = shot.fov;
+    if (shot.roll) camera.up.set(Math.sin(shot.roll), Math.cos(shot.roll), 0);
+    const follow = 1 - Math.exp(-delta * 5);
+    mouse.x += (mouse.toX - mouse.x) * follow;
+    mouse.y += (mouse.toY - mouse.y) * follow;
+    const free = smooth01(arrived, ARRIVAL - 0.4, ARRIVAL + 0.8);
+    right.subVectors(view.target, view.position).cross(UP).normalize();
+    view.position.addScaledVector(right, mouse.x * 0.1 * free + Math.sin(time * 0.5) * 0.008);
+    view.position.y -= mouse.y * 0.045 * free;
+  }
+  camera.position.copy(view.position);
+  // On the way in, it turns to the screen before it gets there.
+  camera.lookAt(state === 'dive' ? tmpA.lerpVectors(from.target, SCREEN.center, smooth01(dived, 0, 0.7)) : view.target);
+  camera.fov = view.fov;
   camera.updateProjectionMatrix();
+}
+
+// The big dragon shows the way and stays around.
+let flown = 0;
+const [ahead, behind] = [new V(), new V()];
+const heading = new THREE.Object3D();
+function moveFlyer(time) {
+  const { group } = flyer;
+  dragonAt(flown, group.position, tall);
+  dragonAt(flown + 0.12, ahead, tall);
+  dragonAt(flown - 0.12, behind, tall);
+  heading.position.copy(group.position);
+  heading.lookAt(ahead);
+  group.quaternion.copy(heading.quaternion);
+  const [out, into] = [ahead.sub(group.position).normalize(), behind.subVectors(group.position, behind).normalize()];
+  group.rotateZ(THREE.MathUtils.clamp(-out.cross(into).y * 7, -0.7, 0.7));
+  group.position.y -= flyer.fly(time) * 0.05;
+  group.scale.setScalar(THREE.MathUtils.lerp(15, 21, smooth01(flown, 3, 4.5)));
+}
+
+function draw() {
+  // From the clouds the desk is too small to see what it reflects.
+  if (state !== 'arrival' || arrived > 1.8) mirror?.render(renderer, scene, camera);
+  if (glow) glow.render(scene, camera);
+  else renderer.render(scene, camera);
 }
 
 const bubbleAt = new V();
@@ -827,7 +869,33 @@ function frame() {
   clock.update();
   keepPace(clock.getDelta());
   const delta = Math.min(clock.getDelta(), 0.05);
+  // The journey does not go on while the page is hidden.
+  const passed = Math.min(clock.getDelta(), 0.5);
   const time = clock.getElapsed();
+  if (state === 'dive') {
+    dived += passed;
+    drawScreen(screenCtx);
+    screenTexture.needsUpdate = true;
+    if (dived > INTO) {
+      if (dived - passed <= INTO) play('splash');
+      const under = dived - INTO;
+      if (under >= DIVE) return showPage();
+      dive.update(under, width / height);
+      glow?.wave(0.5, 0.5, Math.exp(-under * 2.4) * 1.1, under * 1.1);
+      glow?.strength(1 - under / DIVE);
+      return glow ? glow.render(dive.scene, dive.camera) : renderer.render(dive.scene, dive.camera);
+    }
+    glow?.wave(button.x, button.y, Math.exp(-dived * 1.5) * smooth01(dived, 0, 0.1), dived * 1.3);
+  }
+  if (state === 'arrival') {
+    arrived += passed;
+    world.puffs.show(1 - smooth01(arrived, 1.3, 2.2));
+    if (arrived > NAME_AT) who.classList.add('on');
+    if (arrived > HELLO_AT && nextAct === Infinity) nextAct = 0;
+    // A slow computer would show it in jumps: better to be there already.
+    if (arrived > ARRIVAL || (frames > 6 && pace > 1 / 14)) finishArrival();
+  }
+  flown += passed;
 
   const freeze = window.intro?.freeze;
   if (freeze) {
@@ -836,17 +904,11 @@ function frame() {
   // He breathes.
   posture.lean -= Math.sin(time * 1.4) * 0.006;
   hero.settle(posture, delta);
+  moveFlyer(time);
   scene.updateMatrixWorld();
   shadeDesk();
   desk.update(time);
-  room.update(time, delta);
-  if (period === 'night' && state === 'idle' && time > (frame.nextStorm ??= 20 + Math.random() * 20)) {
-    frame.nextStorm = time + 25 + Math.random() * 30;
-    stormAt = time;
-    play('thunder');
-  }
-  const bolt = Math.max(0, 1 - (time - stormAt) / 0.7);
-  room.lightning(bolt * (Math.sin(time * 70) > 0 ? 1 : 0.3));
+  world.update(time);
 
   // Fogged glasses clear up slowly.
   fog = Math.max(0, fog - delta * 0.22);
@@ -854,47 +916,35 @@ function frame() {
     lens.material.opacity = 0.06 + fog * 0.7;
   }
 
-  if (state === 'idle') {
-    // While waiting, the screen moves between the console, a team chat, a podcast and music.
-    if (time > nextScreen) {
-      const modes = ['console', 'chat', 'podcast', 'music'];
-      desktop.mode = modes[(modes.indexOf(desktop.mode) + 1) % modes.length];
-      desktop.sceneAt = now();
-      nextScreen = time + (desktop.mode === 'chat' ? 10 : 8);
-    }
-    camera.position.copy(startPos).add(new V(Math.sin(time * 0.5) * 0.008, Math.sin(time * 0.8) * 0.005, 0));
-    camera.lookAt(startLook);
-    camera.fov = baseFov;
-    camera.updateProjectionMatrix();
-  } else if (state === 'zoom') {
-    const raw = Math.min(1, (time - zoomStart) / 3.2);
-    if (desktop.mode === 'console') desktop.typed = Math.min(CODE_LENGTH, desktop.typed + delta * 90);
-    placeCamera(ease(raw));
-    if (raw >= 1) {
-      showPage();
-      return;
-    }
+  // While waiting, the screen moves between the console, a team chat, a podcast and music.
+  if (state === 'idle' && time > nextScreen) {
+    const modes = ['console', 'chat', 'podcast', 'music'];
+    desktop.mode = modes[(modes.indexOf(desktop.mode) + 1) % modes.length];
+    desktop.sceneAt = now();
+    nextScreen = time + (desktop.mode === 'chat' ? 10 : 8);
   }
+  moveCamera(time, delta);
   if (window.intro?.hold) window.intro.hold();
+  world.fit(height * sharp, camera.fov);
 
   // The speech bubble follows his head.
   hero.face.getWorldPosition(bubbleAt);
   bubbleAt.y += 0.15;
+  camera.updateMatrixWorld();
   bubbleAt.project(camera);
   placeBubble((bubbleAt.x * 0.5 + 0.5) * width, (-bubbleAt.y * 0.5 + 0.5) * height);
 
   // From far away the monitor can go at half the pace.
-  if (state === 'zoom' || frames % 2) {
+  if (state !== 'dive' && frames % 2) {
     drawScreen(screenCtx);
     screenTexture.needsUpdate = true;
   }
-  mirror?.render(renderer, scene, camera);
-  renderer.render(scene, camera);
+  draw();
 }
 
 // A note for the curious who open the developer tools.
 console.log('%cAldepeOS', 'font: 20px monospace; color: #4fffe0; background: #0b1230; padding: 4px 10px');
-console.log('Curious? Everything in this room is made in code with three.js, with no downloaded models. Code at https://github.com/Aldepe. Try typing "sudo", "coffee" or "bug", or the usual code: ↑↑↓↓←→←→BA.');
+console.log('Curious? This whole island is made in code with three.js, with no downloaded models. Code at https://github.com/Aldepe. Try typing "sudo", "coffee" or "bug", or the usual code: ↑↑↓↓←→←→BA.');
 
 /** Loads the photo and the character made at build time, then starts the scene. */
 async function loadScene() {
@@ -910,11 +960,12 @@ async function loadScene() {
     // The graphics card gets everything ready at once, while the page still answers.
     await renderer.compileAsync(scene, camera);
     if (state === 'done') return;
-    state = 'idle';
+    state = 'arrival';
     clock.reset();
+    // After changing the language he is already there.
+    if (comesFromLanguage) finishArrival();
     frame();
     boot.classList.add('gone');
-    start.classList.add('on');
     renderer.setAnimationLoop(frame);
   } catch (error) {
     console.error(error);
@@ -928,13 +979,16 @@ else loadScene();
 if (import.meta.env.DEV && params.has('debug')) {
   window.intro = {
     get state() { return state; },
-    camera, clock, scene, desktop, swivel, renderer,
+    THREE, camera, clock, scene, desktop, swivel, renderer, draw,
     get mirror() { return mirror; },
     get hero() { return hero; },
     look(p, t, fov = 40) {
       this.hold = () => { camera.position.set(...p); camera.lookAt(...t); camera.fov = fov; camera.updateProjectionMatrix(); };
     },
-    at(t) { this.hold = () => placeCamera(t); },
+    get world() { return world; },
+    get flyer() { return flyer; },
+    /** Goes to a second of the arrival. */
+    arrive(t) { arrived = flown = t; },
     play(name, forced) { forcedRoll = forced ?? 0; resetProps(); startAct(name, clock.getElapsed()); },
     get dragon() { return dragon; },
     get chair() { return chair.seat; },

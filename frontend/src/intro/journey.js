@@ -60,7 +60,7 @@ const LEAD = [
   [2.7, [-1.2, 3.1, -5]], [3.4, [-8.5, 4.6, -5.5]], [4.1, [-14, 4.7, 1.5]], [4.8, [-14.6, 4.3, 8]], [5.6, [-11, 4.2, 13]],
 ];
 // Then it flies in circles, on the side of the sky with no letters.
-const CIRCLE = { wide: [-10.2, 4.7, 8.9, 3.4, 3], tall: [-7.4, 6.9, 10.8, 2, 2.6] };
+const CIRCLE = { wide: [-11.6, 4.9, 7.8, 2.6, 2.8], tall: [-7.4, 6.9, 10.8, 2, 2.6] };
 const LAP = 7.5;
 
 /** Where the dragon is at a second, for as long as the visitor waits. */
