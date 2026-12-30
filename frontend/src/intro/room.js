@@ -14,13 +14,6 @@ const HEIGHT = 2.6;
 const PANE = { x: -0.75, y: 0.85, w: 0.74, h: 0.58 };
 const REVEAL = 0.1;
 
-// What the window shows depends on the visitor's clock.
-export function periodOf(hour) {
-  if (hour >= 8 && hour < 18) return 'day';
-  if ((hour >= 18 && hour < 21) || (hour >= 6 && hour < 8)) return 'sunset';
-  return 'night';
-}
-
 export const lookOf = (period) => LOOKS[period];
 
 const css = (hex) => `#${new THREE.Color(hex).getHexString()}`;
@@ -254,20 +247,6 @@ function floorTexture(tone) {
 
 const box = (w, h, d, x, y, z, soft) => softBox(w, h, d, soft * 1.5, soft).translate(x, y, z);
 
-/** His chair (sculpt/chair.js): what turns with him, and the foot, that stays still. */
-function chair({ chairFrame, chairPanel, chairSeat, chairFoot }) {
-  const seat = new THREE.Group();
-  const frame = solid(chairFrame, KIND.gloss);
-  const cushion = solid(chairSeat, KIND.cloth, { sheenColor: PALETTE.sky });
-  const panel = solid(chairPanel, KIND.clear, { color: ROOM.plastic.shell, opacity: 0.5, glow: 0.35 });
-  panel.renderOrder = 2;
-  seat.add(frame, cushion, panel);
-  const foot = solid(chairFoot, KIND.gloss);
-  frame.userData.line = foot.userData.line = ROOM.chair.line;
-  cushion.userData.line = ROOM.chair.seatLine;
-  return { seat, foot };
-}
-
 /** The window: a white frame sunk in the wall, a sheet of glass and the sky some way behind. */
 function windowParts(period) {
   const g = new THREE.Group();
@@ -300,7 +279,7 @@ function windowParts(period) {
   return { group: g, sky, glass };
 }
 
-export function createRoom(period, pieces) {
+export function createRoom(period) {
   const look = LOOKS[period];
   const room = new THREE.Group();
 
@@ -343,7 +322,6 @@ export function createRoom(period, pieces) {
 
   return {
     room,
-    ...chair(pieces),
     /** What a click on the window hits. */
     glass: view.glass,
     /** A lightning flash in the window, from 1 down to 0. */

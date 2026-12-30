@@ -7,7 +7,9 @@ import { createDragon } from './dragon.js';
 import { drawSequence, GLITCH_END, TUNNEL_END, BOOT_END, POWER_END } from './transition.js';
 import { toggleSound, play, armSound, sound } from './audio.js';
 import { say, placeBubble, hideBubble, shout, confetti } from './fx.js';
-import { createRoom, periodOf, lookOf } from './room.js';
+import { createRoom, lookOf } from './room.js';
+import { createChair } from './chair.js';
+import { periodOf } from './time.js';
 import { createMonitor, SCREEN } from './monitor.js';
 import { createLight } from './light.js';
 import { createMirror, MIRRORED } from './mirror.js';
@@ -106,6 +108,7 @@ const path = new THREE.CatmullRomCurve3([startPos, new THREE.Vector3(0.38, 0.72,
 let hero;
 let desk;
 let room;
+let chair;
 let monitor;
 let mirror;
 let dragon;
@@ -115,16 +118,17 @@ function build(pieces, photo) {
   if (light) useSimpleMaterials();
   hero = createHero(pieces, photo, light);
   desk = createDesk();
-  room = createRoom(period, pieces);
+  room = createRoom(period);
+  chair = createChair(pieces);
   monitor = createMonitor(screenTexture);
   dragon = createDragon(pieces.dragon);
   dragon.group.visible = false;
-  swivel.add(hero.root, room.seat);
-  scene.add(swivel, room.foot, desk.group, room.room, monitor.group, dragon.group);
+  swivel.add(hero.root, chair.seat);
+  scene.add(swivel, chair.foot, desk.group, room.room, monitor.group, dragon.group);
   hero.glasses.traverse((o) => {
     if (o.userData.isLens) lenses.push(o);
   });
-  for (const part of [swivel, room.foot, desk.group, monitor.group, dragon.group]) addOutlines(part);
+  for (const part of [swivel, chair.foot, desk.group, monitor.group, dragon.group]) addOutlines(part);
   shades = [
     [desk.mug, 0, 0.034, 0, 0.037], [desk.die, 0, 0, 0, 0.026], [dragon.group, 0, 0.022, 0, 0.034],
     ...['-', '+'].flatMap((side) => [[hero.bones[`hand${side}`], 0, -0.004, 0.045, 0.034], [hero.bones[`hand${side}`], 0, -0.03, 0.105, 0.028]]),
@@ -932,7 +936,7 @@ if (import.meta.env.DEV && params.has('debug')) {
     at(t) { this.hold = () => placeCamera(t); },
     play(name, forced) { forcedRoll = forced ?? 0; resetProps(); startAct(name, clock.getElapsed()); },
     get dragon() { return dragon; },
-    get chair() { return room.seat; },
+    get chair() { return chair.seat; },
   };
 }
 

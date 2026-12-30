@@ -1,9 +1,6 @@
-import { expect, test, vi } from 'vitest';
-import { periodOf } from '../../src/intro/room.js';
+import { expect, test } from 'vitest';
+import { periodOf } from '../../src/intro/time.js';
 import { WALLPAPERS } from '../../src/intro/theme.js';
-
-// The real texts need a browser.
-vi.mock('../../src/intro/i18n.js', () => ({ t: (key) => key }));
 
 test('the day is split into day, sunset and night', () => {
   const hours = { day: [8, 12, 17], sunset: [6, 7, 18, 20], night: [21, 23, 0, 5] };
