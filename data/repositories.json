@@ -1,4 +1,19 @@
 {
+  "taverna-api": {
+    "en": "A campaign manager and virtual tabletop to play D&D with my friends from the browser. The map, the character sheets, the dice and the fights move at once on everybody's screen, and what the game master hides never leaves the server. The back end is Spring Boot with hexagonal modules, WebSocket and PostgreSQL; the web is Angular, with the map and the dice in 3D.",
+    "ca": "Un gestor de campanyes i taula virtual per jugar a D&D amb els meus amics des del navegador. El mapa, les fitxes, els daus i els combats es mouen alhora a la pantalla de tothom, i el que el màster amaga mai surt del servidor. El backend és Spring Boot amb mòduls hexagonals, WebSocket i PostgreSQL; la web és Angular, amb el mapa i els daus en 3D.",
+    "es": "Un gestor de campañas y mesa virtual para jugar a D&D con mis amigos desde el navegador. El mapa, las fichas, los dados y los combates se mueven a la vez en la pantalla de todos, y lo que el máster esconde nunca sale del servidor. El backend es Spring Boot con módulos hexagonales, WebSocket y PostgreSQL; la web es Angular, con el mapa y los dados en 3D."
+  },
+  "taverna-web": {
+    "en": "The web of Taverna, made with Angular: the book of the campaign, the shared map in 3D, the fights, the character sheets and the dice.",
+    "ca": "La web de Taverna, feta amb Angular: el llibre de la campanya, el mapa compartit en 3D, els combats, les fitxes i els daus.",
+    "es": "La web de Taverna, hecha con Angular: el libro de la campaña, el mapa compartido en 3D, los combates, las fichas y los dados."
+  },
+  "ostraka": {
+    "en": "A mobile web app to play a week of photo challenges with a few friends. The rules are a single function, the same one on the server and in the demo, and each challenge is described with data. What a player must not see never leaves the server. I am building it now, with Angular, Supabase and Cloudflare.",
+    "ca": "Una web de mòbil per jugar una setmana a reptes de fotos amb uns quants amics. Les regles són una sola funció, la mateixa al servidor i a la demo, i cada repte es descriu amb dades. El que un jugador no ha de veure mai surt del servidor. L'estic fent ara, amb Angular, Supabase i Cloudflare.",
+    "es": "Una web de móvil para jugar una semana a retos de fotos con unos cuantos amigos. Las reglas son una sola función, la misma en el servidor y en la demo, y cada reto se describe con datos. Lo que un jugador no debe ver nunca sale del servidor. La estoy haciendo ahora, con Angular, Supabase y Cloudflare."
+  },
   "aldepe.github.io": {
     "en": "This website. A Spring Boot backend with hexagonal architecture gathers my CV and my GitHub projects and exports them; the front end opens with a hand-made 3D intro and turns into a 2000s-style desktop.",
     "ca": "Aquesta web. Un backend Spring Boot amb arquitectura hexagonal reuneix el meu CV i els meus projectes de GitHub i els exporta; el frontend comença amb una intro 3D feta a mà i acaba en un escriptori d'estil anys 2000.",

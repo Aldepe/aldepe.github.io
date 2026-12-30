@@ -20,6 +20,9 @@ portfolio:
     token: ${GITHUB_TOKEN:}
     # In this order on the site. Empty repositories and untouched templates are left out (ADR-0019).
     featured:
+      - taverna-api
+      - taverna-web
+      - ostraka
       - aldepe.github.io
       - workout-api
       - workout-web

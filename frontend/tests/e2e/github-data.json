@@ -1,6 +1,36 @@
 {
  "repositories": [
   {
+   "name": "taverna-api",
+   "description": "A campaign manager and virtual tabletop to play D&D with my friends from the browser. The map, the character sheets, the dice and the fights move at once on everybody's screen, and what the game master hides never leaves the server. The back end is Spring Boot with hexagonal modules, WebSocket and PostgreSQL; the web is Angular, with the map and the dice in 3D.",
+   "url": "https://github.com/Aldepe/taverna-api",
+   "language": "Java",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2026-12-30T21:00:00Z",
+   "topics": []
+  },
+  {
+   "name": "taverna-web",
+   "description": "The web of Taverna, made with Angular: the book of the campaign, the shared map in 3D, the fights, the character sheets and the dice.",
+   "url": "https://github.com/Aldepe/taverna-web",
+   "language": "TypeScript",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2026-12-30T21:00:00Z",
+   "topics": []
+  },
+  {
+   "name": "ostraka",
+   "description": "A mobile web app to play a week of photo challenges with a few friends. The rules are a single function, the same one on the server and in the demo, and each challenge is described with data. What a player must not see never leaves the server. I am building it now, with Angular, Supabase and Cloudflare.",
+   "url": "https://github.com/Aldepe/ostraka",
+   "language": "TypeScript",
+   "stars": 0,
+   "forks": 0,
+   "lastPush": "2026-12-30T21:00:00Z",
+   "topics": []
+  },
+  {
    "name": "aldepe.github.io",
    "description": "This website. A Spring Boot backend with hexagonal architecture gathers my CV and my GitHub projects and exports them; the front end opens with a hand-made 3D intro and turns into a 2000s-style desktop.",
    "url": "https://github.com/Aldepe/aldepe.github.io",
