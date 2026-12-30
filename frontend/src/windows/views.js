@@ -143,7 +143,7 @@ async function renderCv(body) {
 }
 
 /** One project as a card. Without links when its code is private. */
-function projectCard({ name, title, description, chips, note, live, url }, i) {
+function projectCard({ name, title, description, chips, note, live, url, web }, i) {
   const img = picture(name);
   const image = `<img src="${img}" alt="" loading="lazy">`;
   const link = live ?? url;
@@ -161,7 +161,8 @@ function projectCard({ name, title, description, chips, note, live, url }, i) {
         </p>
         ${link ? `<p class="project-links">
           ${live ? `<a class="aero sun" href="${escape(live)}" target="_blank" rel="noopener">${escape(tr('projects.live'))}</a>` : ''}
-          <a class="aero" href="${escape(url)}" target="_blank" rel="noopener">${escape(tr('projects.code'))}</a>
+          <a class="aero" href="${escape(url)}" target="_blank" rel="noopener">${escape(tr(web ? 'projects.codeApi' : 'projects.code'))}</a>
+          ${web ? `<a class="aero" href="${escape(web.url)}" target="_blank" rel="noopener">${escape(tr('projects.codeWeb'))}</a>` : ''}
         </p>` : ''}
       </div>
     </article>`;
@@ -178,10 +179,11 @@ async function renderProjects(body) {
   const month = (iso) => new Date(iso).toLocaleDateString(lang, { month: 'short', year: 'numeric' });
   const cards = Object.keys(FEATURED).filter((name) => byName.has(name)).flatMap((name) => {
     const r = byName.get(name);
+    const web = byName.get(FEATURED[name].web);
     return [
       {
-        name, title: titleOf(name, lang), description: r.description, chips: r.language ? [r.language] : [],
-        note: `${tr('projects.updated')}: ${month(r.lastPush)}`, live: FEATURED[name].live, url: r.url,
+        name, title: titleOf(name, lang), description: r.description, chips: [r.language, web?.language].filter(Boolean),
+        note: `${tr('projects.updated')}: ${month(r.lastPush)}`, live: FEATURED[name].live, url: r.url, web,
       },
       ...PRIVATE.filter((p) => p.after === name).map((p) => ({
         name: p.name, title: p.title[lang], description: p.description[lang], chips: p.tech, note: tr('projects.private'),
