@@ -49,8 +49,8 @@ export const ROOM = {
 export const PLACES = {
   day: {
     exposure: 1, reflections: 0.72,
-    sun: { side: -58, up: 15.5, color: '#fff0d2', amount: 4.2, shine: [1, 0.97, 0.86], size: 9 },
-    fill: { color: '#fff6ea', amount: 1.6 }, screen: { color: '#9fe4ff', amount: 0.12 },
+    sun: { side: -58, up: 15.5, color: '#fff0d2', amount: 3.3, shine: [1, 0.97, 0.86], size: 9 },
+    fill: { color: '#ffe9d6', amount: 2.2 }, screen: { color: '#9fe4ff', amount: 0.12 },
     rim: { color: '#fff3dc', amount: 0.9, screen: 0.25 },
     sky: { top: '#1a7fd2', middle: '#58c4f5', low: '#dff7ff', cloud: '#ffffff', shade: '#a4d2ee', haze: '#cfeffc', thick: 0.0068, stars: 0 },
     grass: { root: '#1d7a14', tip: '#c9f25a', dark: '#3f9f22', light: '#9be252' },
@@ -60,8 +60,8 @@ export const PLACES = {
   },
   sunset: {
     exposure: 1.02, reflections: 0.9,
-    sun: { side: -57, up: 6.5, color: '#ffa95a', amount: 4.4, shine: [1, 0.72, 0.36], size: 11 },
-    fill: { color: '#fff0e0', amount: 1.25 }, screen: { color: '#9fe4ff', amount: 0.2 },
+    sun: { side: -57, up: 6.5, color: '#ffa95a', amount: 3.6, shine: [1, 0.72, 0.36], size: 11 },
+    fill: { color: '#ffe6d2', amount: 1.7 }, screen: { color: '#9fe4ff', amount: 0.2 },
     rim: { color: '#ffb45a', amount: 1.2, screen: 0.35 },
     sky: { top: '#3d6fb5', middle: '#f3a08a', low: '#ffd98c', cloud: '#ffd9b8', shade: '#c9788e', haze: '#ffcf9a', thick: 0.009, stars: 0.15 },
     grass: { root: '#2c6a1c', tip: '#e2d95a', dark: '#5a8f2c', light: '#b9c04a' },

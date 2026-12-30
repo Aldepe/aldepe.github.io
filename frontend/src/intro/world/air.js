@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import puffs from '../assets/puffs.webp';
 import { FLOOR } from '../skeleton.js';
 import { chance } from './shape.js';
 import { cameraAt } from '../journey.js';
@@ -131,7 +130,7 @@ export function createSparks({ sparks }, time, light) {
 }
 
 /** Loose clouds around the way of the camera. amount goes from 1 to 0 as they are left behind. */
-export function createPuffs({ sky }, light) {
+export function createPuffs({ sky }, picture, light) {
   const count = light ? 20 : 34;
   const list = Array.from({ length: count }, (_, i) => {
     const from = cameraAt(0.04 + chance(i, 66) * 1.45, 0).position;
@@ -144,12 +143,11 @@ export function createPuffs({ sky }, light) {
   // The ones that are farther from the start go first, so the near ones cover them.
   }).sort((a, b) => a.at.z - b.at.z);
   const amount = { value: 1 };
-  const texture = new THREE.TextureLoader().load(puffs);
   const color = (hex) => ({ value: new THREE.Color(hex) });
   const mesh = new THREE.Mesh(
     repeated(new THREE.PlaneGeometry(1, 0.75), count, { at: [4, list.flatMap(({ at, size }) => [...at, size])], own: [2, list.flatMap(({ kind, tone }) => [kind, tone])] }),
     new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, fog: false, uniforms: { uPuffs: { value: texture }, uAmount: amount, uCloud: color(sky.cloud), uShade: color(sky.shade) },
+      transparent: true, depthWrite: false, fog: false, uniforms: { uPuffs: { value: picture }, uAmount: amount, uCloud: color(sky.cloud), uShade: color(sky.shade) },
       vertexShader: /* glsl */ `
         attribute vec4 at;
         attribute vec2 own;

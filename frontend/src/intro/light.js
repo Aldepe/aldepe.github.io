@@ -13,8 +13,8 @@ export function createLight(renderer, scene, period, { direction, reflections },
   renderer.toneMappingExposure = place.exposure;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  // On phones the shadows are worked out once, for what stays still.
-  renderer.shadowMap.autoUpdate = !light;
+  // The scene says when. On phones they are worked out once, for what stays still.
+  renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   scene.environment = reflections;
   scene.environmentIntensity = place.reflections;
@@ -46,8 +46,8 @@ export function createLight(renderer, scene, period, { direction, reflections },
 
   scene.add(sun, sun.target, fill, screen);
   if (place.lamp) {
-    const lamp = new THREE.PointLight(place.lamp.color, place.lamp.amount, 1.3, 2);
-    lamp.position.set(0.62, 0.92, -0.42);
+    const lamp = new THREE.PointLight(place.lamp.color, place.lamp.amount, 1.8, 2);
+    lamp.position.set(0.28, 0.92, -0.75);
     scene.add(lamp);
   }
 }

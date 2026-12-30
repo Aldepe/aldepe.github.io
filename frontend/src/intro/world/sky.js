@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import clouds from '../assets/clouds.webp';
 
 // The sky is a painted ball around the camera: its colours, the sun or the moon, the stars and the clouds,
 // that come from a picture (scripts/bake-clouds.js). Ribbons of light wave over the lake.
@@ -46,17 +45,11 @@ const FRAGMENT = /* glsl */ `
     #include <colorspace_fragment>
   }`;
 
-/** Loads the picture of the clouds. The sky starts clear and they appear when they arrive. */
-function cloudPicture() {
-  const texture = new THREE.TextureLoader().load(clouds);
-  Object.assign(texture, { wrapS: THREE.RepeatWrapping, generateMipmaps: false, minFilter: THREE.LinearFilter });
-  return texture;
-}
-
-export function createSky({ sky, sun }, direction, time) {
+export function createSky({ sky, sun }, direction, clouds, time) {
+  Object.assign(clouds, { wrapS: THREE.RepeatWrapping, generateMipmaps: false, minFilter: THREE.LinearFilter });
   const color = (hex) => ({ value: new THREE.Color(hex) });
   const uniforms = {
-    uTime: time, uClouds: { value: cloudPicture() }, uSun: { value: direction }, uShine: { value: new THREE.Color(...sun.shine) }, uSize: { value: sun.size }, uDisc: { value: 14 }, uStars: { value: sky.stars },
+    uTime: time, uClouds: { value: clouds }, uSun: { value: direction }, uShine: { value: new THREE.Color(...sun.shine) }, uSize: { value: sun.size }, uDisc: { value: 14 }, uStars: { value: sky.stars },
     uTop: color(sky.top), uMiddle: color(sky.middle), uLow: color(sky.low), uCloud: color(sky.cloud), uShade: color(sky.shade),
   };
   const ball = new THREE.Mesh(

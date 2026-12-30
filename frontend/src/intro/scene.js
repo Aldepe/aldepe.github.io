@@ -5,7 +5,7 @@ import { loadFacePhoto } from './facephoto.js';
 import { DESK_TOP } from './skeleton.js';
 import { createDesk, DIE_HOME, MUG_HOME, MUG_TURN, SPILL } from './desk.js';
 import { createDragon } from './dragon.js';
-import { createWorld } from './world/world.js';
+import { createWorld, loadClouds } from './world/world.js';
 import { ARRIVAL, cameraAt, dragonAt, diveShot, restShot } from './journey.js';
 import { createGlow } from './glow.js';
 import { createDive, DIVE } from './dive.js';
@@ -30,7 +30,7 @@ const root = document.createElement('div');
 root.id = 'intro';
 // The name comes in letter by letter, but it is read as one.
 const NAME = 'Álvaro Delgado';
-const letters = [...NAME].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+const letters = [...NAME.replace(' ', '\u00a0')].map((c, i) => `<span style="--i:${i}" data-letter="${c}">${c}</span>`).join('');
 root.innerHTML = `
   <div id="stage" aria-hidden="true"></div>
   <div id="who"><h1 aria-label="${NAME}"><span aria-hidden="true">${letters}</span></h1><p>${tr('who.job')}</p></div>
@@ -67,7 +67,8 @@ const dpr = Math.min(window.devicePixelRatio || 1, light ? 1.5 : 2);
 // as in the virtual desktops of some companies: each frame would take seconds.
 let renderer = null;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, failIfMajorPerformanceCaveat: true, preserveDrawingBuffer: import.meta.env.DEV && params.has('debug') });
+  // With the glow the edges are smoothed before they get to the canvas (glow.js).
+  renderer = new THREE.WebGLRenderer({ antialias: light, failIfMajorPerformanceCaveat: true, preserveDrawingBuffer: import.meta.env.DEV && params.has('debug') });
   renderer.setPixelRatio(dpr);
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
   stage.append(renderer.domElement);
@@ -113,11 +114,11 @@ let dragon;
 let flyer;
 const swivel = new THREE.Group();
 
-function build(pieces, photo) {
+function build(pieces, photo, clouds) {
   if (light) useSimpleMaterials();
   hero = createHero(pieces, photo, light);
   desk = createDesk();
-  world = createWorld(renderer, period, light);
+  world = createWorld(renderer, period, clouds, light);
   chair = createChair(pieces);
   monitor = createMonitor(screenTexture);
   dive = createDive(screenTexture);
@@ -162,7 +163,12 @@ function sharpen(ratio) {
 /** Under 40 frames per second the scene gets fewer pixels, and then less grass, so it keeps moving well. */
 let pace = 1 / 60;
 let thinned = 0;
+// How many frames in a row have been very slow.
+let stuck = 0;
 function keepPace(delta) {
+  stuck = delta > 1 / 12 ? stuck + 1 : 0;
+  // The first moments are always slower.
+  if (clock.getElapsed() < 1) return;
   pace += (Math.min(delta, 0.1) - pace) * 0.02;
   if (pace < 1 / 40) return;
   if (sharp > 1) sharpen(Math.max(1, sharp - 0.5));
@@ -855,15 +861,18 @@ function moveFlyer(time) {
   group.scale.setScalar(THREE.MathUtils.lerp(15, 21, smooth01(flown, 3, 4.5)));
 }
 
+let frames = 0;
 function draw() {
-  // From the clouds the desk is too small to see what it reflects.
-  if (state !== 'arrival' || arrived > 1.8) mirror?.render(renderer, scene, camera);
-  if (glow) glow.render(scene, camera);
+  // The shadows take turns with the reflection of the desk and the glow, one in each frame. From the clouds the
+  // desk is too small to see what it reflects.
+  const turn = frames % 2 === 0;
+  if (!light) renderer.shadowMap.needsUpdate = turn;
+  if (!turn && (state !== 'arrival' || arrived > 1.8)) mirror?.render(renderer, scene, camera);
+  if (glow) glow.render(scene, camera, !turn);
   else renderer.render(scene, camera);
 }
 
 const bubbleAt = new V();
-let frames = 0;
 function frame() {
   frames += 1;
   clock.update();
@@ -893,7 +902,7 @@ function frame() {
     if (arrived > NAME_AT) who.classList.add('on');
     if (arrived > HELLO_AT && nextAct === Infinity) nextAct = 0;
     // A slow computer would show it in jumps: better to be there already.
-    if (arrived > ARRIVAL || (frames > 6 && pace > 1 / 14)) finishArrival();
+    if (arrived > ARRIVAL || stuck > 3) finishArrival();
   }
   flown += passed;
 
@@ -946,6 +955,32 @@ function frame() {
 console.log('%cAldepeOS', 'font: 20px monospace; color: #4fffe0; background: #0b1230; padding: 4px 10px');
 console.log('Curious? This whole island is made in code with three.js, with no downloaded models. Code at https://github.com/Aldepe. Try typing "sudo", "coffee" or "bug", or the usual code: ↑↑↓↓←→←→BA.');
 
+/** Waits until the graphics card has done everything it was asked for. */
+const finished = () => new Promise((done) => {
+  const gl = renderer.getContext();
+  const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  const look = () => (gl.clientWaitSync(mark, 0, 0) === gl.TIMEOUT_EXPIRED ? setTimeout(look, 20) : done());
+  look();
+});
+
+/** Draws each part once behind the loading screen, so nothing stops the pictures later. */
+async function rehearse() {
+  // The graphics card gets everything ready at once, while the page still answers.
+  await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(dive.scene, dive.camera)]);
+  if (state === 'done') return;
+  dive.update(0, width / height);
+  if (glow) glow.render(dive.scene, dive.camera);
+  else renderer.render(dive.scene, dive.camera);
+  moveCamera(0, 0);
+  // Twice, because some things take turns.
+  for (let i = 0; i < 2; i++) {
+    frames += 1;
+    draw();
+  }
+  await finished();
+}
+
 /** Loads the photo and the character made at build time, then starts the scene. */
 async function loadScene() {
   try {
@@ -953,12 +988,11 @@ async function loadScene() {
     await new Promise((resolve) => setTimeout(resolve));
     if (state === 'done') return;
     // Without the photo he gets a sculpted face.
-    const [pieces, photo] = await Promise.all([loadBaked(`./intro/${light ? 'hero-lite' : 'hero'}.bin`), loadFacePhoto().catch(() => null)]);
+    const [pieces, photo, clouds] = await Promise.all([loadBaked(`./intro/${light ? 'hero-lite' : 'hero'}.bin`), loadFacePhoto().catch(() => null), loadClouds()]);
     if (state === 'done') return;
-    build(pieces, photo);
+    build(pieces, photo, clouds);
     resize();
-    // The graphics card gets everything ready at once, while the page still answers.
-    await renderer.compileAsync(scene, camera);
+    await rehearse();
     if (state === 'done') return;
     state = 'arrival';
     clock.reset();
@@ -979,13 +1013,15 @@ else loadScene();
 if (import.meta.env.DEV && params.has('debug')) {
   window.intro = {
     get state() { return state; },
-    THREE, camera, clock, scene, desktop, swivel, renderer, draw,
+    THREE, camera, clock, scene, desktop, swivel, renderer,
+    draw() { frames += 1; draw(); },
     get mirror() { return mirror; },
     get hero() { return hero; },
     look(p, t, fov = 40) {
       this.hold = () => { camera.position.set(...p); camera.lookAt(...t); camera.fov = fov; camera.updateProjectionMatrix(); };
     },
     get world() { return world; },
+    get glow() { return glow; },
     get flyer() { return flyer; },
     /** Goes to a second of the arrival. */
     arrive(t) { arrived = flown = t; },

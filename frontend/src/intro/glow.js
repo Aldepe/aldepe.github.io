@@ -83,7 +83,8 @@ export function createGlow(renderer, { glow }, sun) {
   const beams = small();
   // With the same colours as the screen, so three.js does not prepare every material twice. The format is
   // said here because it would choose a different one for the smooth edges, and then the copy fails.
-  const picture = new THREE.WebGLRenderTarget(1, 1, { samples: 4, colorSpace: THREE.SRGBColorSpace, internalFormat: 'RGBA8' });
+  // On a sharp screen two samples for each edge look the same as four, and cost half.
+  const picture = new THREE.WebGLRenderTarget(1, 1, { samples: renderer.getPixelRatio() > 1.1 ? 2 : 4, colorSpace: THREE.SRGBColorSpace, internalFormat: 'RGBA8' });
   picture.isXRRenderTarget = true;
   const size = new THREE.Vector2();
   const place = new THREE.Vector3();
@@ -97,6 +98,7 @@ export function createGlow(renderer, { glow }, sun) {
   }
 
   return {
+    picture,
     /** The wave after pressing START: where it opens, how strong it is and how far it has gone. */
     wave(x, y, strength, distance) {
       const u = last.uniforms;
@@ -106,7 +108,8 @@ export function createGlow(renderer, { glow }, sun) {
     },
     /** How much light spreads, from 0 to 1. */
     strength(k) { last.uniforms.uAmount.value = glow.amount * k; },
-    render(scene, camera) {
+    /** Draws a scene. The light can be left as it was in the last picture, that looks the same and costs less. */
+    render(scene, camera, spread = true) {
       renderer.getDrawingBufferSize(size);
       if (picture.width !== size.x || picture.height !== size.y) {
         picture.setSize(size.x, size.y);
@@ -119,20 +122,22 @@ export function createGlow(renderer, { glow }, sun) {
       renderer.render(scene, camera);
       const { autoClear } = renderer;
       renderer.autoClear = false;
-      run(bright, picture, levels[0]);
-      place.copy(sun).multiplyScalar(300).project(camera);
-      const seen = place.z < 1 && Math.abs(place.x) < 1.5 && Math.abs(place.y) < 1.6;
-      if (seen) {
-        rays.uniforms.uSun.value.set(place.x * 0.5 + 0.5, place.y * 0.5 + 0.5);
-        rays.uniforms.uAspect.value = aspect;
-        run(rays, levels[0], beams);
-      }
-      for (let i = 1; i < LEVELS; i++) run(smaller, levels[i - 1], levels[i]);
-      for (let i = LEVELS - 1; i > 0; i--) run(bigger, levels[i], levels[i - 1]);
       const u = last.uniforms;
+      if (spread) {
+        run(bright, picture, levels[0]);
+        place.copy(sun).multiplyScalar(300).project(camera);
+        const seen = place.z < 1 && Math.abs(place.x) < 1.5 && Math.abs(place.y) < 1.6;
+        if (seen) {
+          rays.uniforms.uSun.value.set(place.x * 0.5 + 0.5, place.y * 0.5 + 0.5);
+          rays.uniforms.uAspect.value = aspect;
+          run(rays, levels[0], beams);
+        }
+        u.uRayAmount.value = seen ? glow.rays : 0;
+        for (let i = 1; i < LEVELS; i++) run(smaller, levels[i - 1], levels[i]);
+        for (let i = LEVELS - 1; i > 0; i--) run(bigger, levels[i], levels[i - 1]);
+      }
       u.uGlow.value = levels[0].texture;
       u.uRays.value = beams.texture;
-      u.uRayAmount.value = seen ? glow.rays : 0;
       u.uAspect.value = aspect;
       run(last, picture, null);
       renderer.autoClear = autoClear;
