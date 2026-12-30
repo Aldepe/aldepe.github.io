@@ -134,7 +134,15 @@
   #start:not(.gone) { align-items: center; }
 }
 @media (min-width: 861px) { .bubble { font-size: 20px; padding: 12px 22px; border-radius: 26px; } }
-/* On narrow screens they go below the buttons of the corner. */
-@media (max-width: 860px) { #languages { top: 104px; } }
+/* On upright screens they go below the buttons of the corner. */
+@media (max-width: 860px) and (max-aspect-ratio: 1/1) { #languages { top: 104px; } }
+/* On low screens, like a phone lying down, everything is smaller and closer. */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  #languages { top: 12px; }
+  #languages button { font-size: 15px; padding: 6px 14px; }
+  #who { top: 52px; }
+  #start { top: 38vh; }
+  #start .press { font-size: 28px; }
+}
 @media (max-width: 600px) { #languages { gap: 8px; } #languages button { font-size: 17px; padding: 10px 16px; } }
 @media (max-width: 600px) { .shout { font-size: 40px; } .bubble { font-size: 13px; max-width: 200px; } #cv, #sound { font-size: 12px; padding: 6px 12px; } }

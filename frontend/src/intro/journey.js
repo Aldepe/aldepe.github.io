@@ -60,7 +60,7 @@ const LEAD = [
   [2.7, [-1.2, 3.1, -5]], [3.4, [-8.5, 4.6, -5.5]], [4.1, [-14, 4.7, 1.5]], [4.8, [-14.6, 4.3, 8]], [5.6, [-11, 4.2, 13]],
 ];
 // Then it flies in circles, on the side of the sky with no letters.
-const CIRCLE = { wide: [-11.6, 4.9, 7.8, 2.6, 2.8], tall: [-7.4, 6.9, 10.8, 2, 2.6] };
+const CIRCLE = { wide: [-11.6, 4.9, 7.8, 2.6, 2.8], tall: [-12.7, 2.1, 20.4, 3.4, 2.6] };
 const LAP = 7.5;
 
 /** Where the dragon is at a second, for as long as the visitor waits. */
@@ -70,7 +70,16 @@ export function dragonAt(t, out, tall = 0) {
   const [side, ahead] = [Math.cos(turn) * wide, Math.sin(turn) * deep];
   out.set(x - side * 0.67 - ahead * 0.74, y + Math.sin(turn + 1) * 0.6, z - side * 0.74 + ahead * 0.67);
   const lead = smooth((t - 4) / 1.5);
-  return lead < 1 ? out.lerp(new Vector3(...along(LEAD, t)), 1 - lead) : out;
+  if (lead >= 1) return out;
+  const way = new Vector3(...along(LEAD, t));
+  // A phone sees less to the sides, so there it goes closer to the middle until it is over the desk.
+  const middle = tall * 0.7 * (1 - smooth((t - 0.9) / 0.9));
+  if (middle > 0) {
+    const { position, target } = cameraAt(Math.max(0, t), tall);
+    const far = way.distanceTo(position);
+    way.lerp(target.sub(position).setLength(far).add(position), middle);
+  }
+  return out.lerp(way, 1 - lead);
 }
 
 /** From where it waits into the screen, k from 0 to 1. */

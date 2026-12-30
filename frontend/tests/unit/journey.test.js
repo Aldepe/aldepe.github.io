@@ -34,19 +34,19 @@ describe.each(screens)('the arrival on %s', (_, tall) => {
   });
 });
 
-test('the dragon never stops nor jumps, however long the visitor waits', () => {
+test.each(screens)('the dragon never stops nor jumps on %s, however long the visitor waits', (_, tall) => {
   const [a, b] = [new Vector3(), new Vector3()];
   for (const t of seconds(0, 60)) {
-    const step = dragonAt(t, a).distanceTo(dragonAt(t + 1 / 60, b));
+    const step = dragonAt(t, a, tall).distanceTo(dragonAt(t + 1 / 60, b, tall));
     expect(step, `at ${t.toFixed(2)} s`).toBeGreaterThan(0.005);
     expect(step, `at ${t.toFixed(2)} s`).toBeLessThan(0.8);
   }
 });
 
-test('the dragon flies over the ground', () => {
+test.each(screens)('the dragon flies over the ground on %s', (_, tall) => {
   const p = new Vector3();
   for (const t of seconds(0, 30)) {
-    dragonAt(t, p);
+    dragonAt(t, p, tall);
     expect(p.y - heightAt(p.x, p.z), `at ${t.toFixed(2)} s`).toBeGreaterThan(1);
   }
 });

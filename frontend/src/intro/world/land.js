@@ -82,7 +82,7 @@ export function createGrass({ grass, sun }, direction, time, light) {
   const wide = light ? 1.7 : 1.2;
   let n = 0;
   for (let i = 0; n < count; i++) {
-    const r = 0.25 + 14 * chance(i, 1) ** 1.7;
+    const r = 0.04 + 14.2 * chance(i, 1) ** 1.7;
     const angle = chance(i, 2) * TURN;
     const [x, z] = spot(r, angle);
     const clump = waves(x * 1.7 + 3, z * 1.7 + 8);
