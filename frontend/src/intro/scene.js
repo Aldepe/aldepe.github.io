@@ -851,9 +851,11 @@ const [ahead, behind] = [new V(), new V()];
 const heading = new THREE.Object3D();
 function moveFlyer(time) {
   const { group } = flyer;
-  dragonAt(flown, group.position, tall);
-  dragonAt(flown + 0.12, ahead, tall);
-  dragonAt(flown - 0.12, behind, tall);
+  // On upright screens the name is in the middle (intro.css), so the dragon flies under it.
+  const upright = camera.aspect <= 1 ? 1 : 0;
+  dragonAt(flown, group.position, upright);
+  dragonAt(flown + 0.12, ahead, upright);
+  dragonAt(flown - 0.12, behind, upright);
   heading.position.copy(group.position);
   heading.lookAt(ahead);
   group.quaternion.copy(heading.quaternion);

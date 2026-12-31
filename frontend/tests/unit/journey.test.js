@@ -43,17 +43,21 @@ test.each(screens)('the dragon never stops nor jumps on %s, however long the vis
   }
 });
 
-test.each([['a wide screen', 0, 16 / 9], ['a phone', 1, 390 / 844]])('the dragon stays in sight on %s while the visitor waits', (_, tall, aspect) => {
-  const rest = restShot(tall);
+test.each([['a wide screen', 16 / 9], ['a tablet lying down', 4 / 3], ['a square window', 0.9], ['a tablet', 820 / 1180], ['a phone', 390 / 844]])('the dragon stays in sight on %s while the visitor waits', (_, aspect) => {
+  // The same sums as the scene.
+  const rest = restShot(Math.min(1, Math.max(0, 1.25 - aspect)));
+  const upright = aspect <= 1 ? 1 : 0;
   const camera = new PerspectiveCamera(rest.fov, aspect);
   camera.position.copy(rest.position);
   camera.lookAt(rest.target);
   camera.updateMatrixWorld();
   const p = new Vector3();
   for (const t of seconds(6, 30)) {
-    dragonAt(t, p, tall).project(camera);
+    dragonAt(t, p, upright).project(camera);
     expect(Math.abs(p.x), `at ${t.toFixed(2)} s`).toBeLessThan(0.95);
-    expect(Math.abs(p.y), `at ${t.toFixed(2)} s`).toBeLessThan(0.88);
+    // On upright screens the name takes the top third, and his head the middle.
+    expect(p.y, `at ${t.toFixed(2)} s`).toBeLessThan(upright ? 0.4 : 0.88);
+    expect(p.y, `at ${t.toFixed(2)} s`).toBeGreaterThan(0.1);
   }
 });
 
