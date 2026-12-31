@@ -25,8 +25,7 @@ I made three versions with the real scene, and chose from their videos.
   front of me and stops over my shoulder. My name and what I do appear, and then the button, next to the
   desk and not on top of it. Pressing it goes into the screen as if it were water, and comes out on the
   desktop. Where the camera and the dragon are at each second is in `journey.js`, as plain sums with tests.
-- **The land** is also plain sums (`world/shape.js`), so the grass, the trees and the camera know how high
-  the ground is without looking at the picture.
+- **The land** is also plain sums (`world/shape.js`). Everything that stands on it asks there how high it is.
 - **What costs is done before.** The clouds are painted once (`npm run bake:clouds`) and saved as two
   pictures. The ground, the leaves and the water read one small picture of random hills. In the first
   version all of that was worked out for each pixel of each frame.
