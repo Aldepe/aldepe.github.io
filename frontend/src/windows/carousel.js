@@ -74,6 +74,8 @@ export function carousel(box, cards, describe) {
   }
 
   function go(i) {
+    // It has not been placed yet: it will start there.
+    if (!middles.length) return show(i);
     const run = ++runs;
     const from = row.scrollLeft;
     const way = middles[i] - row.clientWidth / 2 - from;
@@ -116,11 +118,13 @@ export function carousel(box, cards, describe) {
   }));
   items.forEach((item, i) => item.classList.toggle('opens', Boolean(cards[order[i]].link)));
 
+  show(step(1, 0, total));
+  // It is placed when the window gives it a size, and again if that size changes.
   new ResizeObserver(() => {
     if (!row.clientWidth) return;
     wide = items[0].offsetWidth;
     middles = items.map((item) => item.offsetLeft + item.offsetWidth / 2);
-    row.scrollLeft = middles[now < 0 ? step(1, 0, total) : now] - row.clientWidth / 2;
+    row.scrollLeft = middles[now] - row.clientWidth / 2;
     turn();
   }).observe(row);
 }

@@ -69,12 +69,13 @@ for (const lang of ['en', 'ca', 'es']) {
     await page.setViewportSize({ width: 320, height: 640 });
     await open(page, 'cv', lang);
     expect(await page.locator('#bar').evaluate((bar) => bar.scrollWidth)).toBeLessThanOrEqual(320);
-    const close = await page.locator('.win-close').boundingBox();
+    // Where things are in the window, also while it is still moving.
+    const close = await page.locator('.win-close').evaluate((button) => button.offsetLeft);
     for (const section of SECTIONS) {
       await page.evaluate((id) => document.querySelector(`#menu a[href="#/${id}"]`).click(), section);
       await expect(page.getByRole('dialog')).toHaveAttribute('data-section', section);
       const wide = await page.locator('.win h2').evaluate((h2) => h2.offsetLeft + h2.scrollWidth);
-      expect(wide, section).toBeLessThanOrEqual(close.x);
+      expect(wide, section).toBeLessThanOrEqual(close);
     }
   });
 }
@@ -123,13 +124,15 @@ test.describe('the carousel of projects', () => {
     await expect(title(page)).toHaveText('Poultry shop accounts');
     await page.locator('.flow').press('ArrowLeft');
     await expect(title(page)).toHaveText('Taverna');
-    // The picture at the left of the first one is the last one.
-    await page.locator('.flow-card').first().click({ position: { x: 20, y: 60 }, force: true });
+    // The picture at the left of the first one is the last one. It is pressed when the row has stopped.
+    await page.locator('.flow-card').first().click({ position: { x: 20, y: 60 } });
     await expect(title(page)).toHaveText('Habit-Tracker');
   });
 
   test('follows the finger', async ({ page }) => {
     await open(page, 'projects');
+    // It has its place once there is one in front.
+    await expect(page.locator('.flow-card.front')).toHaveCount(1);
     await page.locator('.flow').evaluate((row) => row.scrollBy({ left: row.querySelector('.flow-card').offsetWidth }));
     await expect(title(page)).toHaveText('Poultry shop accounts');
     await expect(page.locator('.flow-card.front')).toHaveCount(1);
