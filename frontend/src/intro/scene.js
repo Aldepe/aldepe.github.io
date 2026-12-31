@@ -111,41 +111,74 @@ let dragon;
 let flyer;
 const swivel = new THREE.Group();
 
-function build(pieces, photo, clouds) {
+// The graphics card gets its programs ready apart, while the page does other things. So each part is asked for as
+// soon as it is there, and nobody waits for any of them until everything is built.
+const asked = [];
+function prepare(...parts) {
+  for (const part of parts) asked.push(renderer.compileAsync(part, camera, scene));
+  renderer.getContext().flush();
+}
+function place(...parts) {
+  scene.add(...parts);
+  prepare(...parts);
+}
+/** Goes through something that draws by itself without drawing it: it only asks for what it needs. */
+function rehearse(draw) {
+  const { render } = renderer;
+  renderer.render = (what, eye) => asked.push(renderer.compileAsync(what, eye));
+  try {
+    return draw();
+  } finally {
+    renderer.render = render;
+  }
+}
+
+/** The island and what is on the desk. It needs no files, so it is made while they come. */
+function buildIsland(clouds) {
   if (light) useSimpleMaterials();
-  hero = createHero(pieces, photo, light);
-  desk = createDesk();
   world = createWorld(renderer, period, clouds, light);
-  chair = createChair(pieces);
+  createLight(renderer, scene, period, world, light);
+  // Still empty: it is painted when its programs are ready.
+  scene.environment = rehearse(world.reflections.paint);
+  place(world.group);
+  desk = createDesk();
   monitor = createMonitor(wallpaperTexture, screenTexture);
+  // What the glossy desk reflects: the things on it, his arms and the lights they need.
+  if (!light) {
+    glow = createGlow(renderer, world.place, world.direction);
+    mirror = createMirror(DESK_TOP);
+    mirror.apply(desk.top.material);
+    scene.traverse((o) => o.isLight && o.layers.enable(MIRRORED));
+    reflect(desk.things, monitor.group);
+  }
+  for (const part of [desk.group, monitor.group]) addOutlines(part);
+  place(desk.group, monitor.group);
   dive = createDive(wallpaperTexture);
+}
+const reflect = (...parts) => parts.forEach((part) => part.traverse((o) => !o.userData.isOutline && o.layers.enable(MIRRORED)));
+
+function buildHim(pieces, photo) {
+  hero = createHero(pieces, photo, light);
+  chair = createChair(pieces);
   // The one of the desk, as big as a hand, and the one that flies, as big as a horse.
   dragon = createDragon(pieces.dragon);
   dragon.group.visible = false;
   flyer = createDragon(pieces.dragon);
   flyer.group.traverse((o) => { if (o.material?.transparent) o.renderOrder = 16; });
   swivel.add(hero.root, chair.seat);
-  scene.add(swivel, chair.foot, desk.group, world.group, monitor.group, dragon.group, flyer.group);
   hero.glasses.traverse((o) => {
     if (o.userData.isLens) lenses.push(o);
   });
-  for (const part of [swivel, chair.foot, desk.group, monitor.group, dragon.group, flyer.group]) addOutlines(part);
+  if (!light) reflect(dragon.group, hero.hoodie, ...hero.hands);
+  for (const part of [swivel, chair.foot, dragon.group, flyer.group]) addOutlines(part);
   shades = [
     [desk.mug, 0, 0.034, 0, 0.037], [desk.die, 0, 0, 0, 0.026], [dragon.group, 0, 0.022, 0, 0.034],
     ...['-', '+'].flatMap((side) => [[hero.bones[`hand${side}`], 0, -0.004, 0.045, 0.034], [hero.bones[`hand${side}`], 0, -0.03, 0.105, 0.028]]),
   ];
   if (light) for (const part of [swivel, dragon.group, desk.mug, desk.die]) part.traverse((o) => { o.castShadow = false; });
   flyer.group.traverse((o) => { o.castShadow = false; });
-  createLight(renderer, scene, period, world, light);
-  // What the glossy desk reflects: the things on it, his arms and the lights they need.
-  if (!light) {
-    glow = createGlow(renderer, world.place, world.direction);
-    mirror = createMirror(DESK_TOP);
-    mirror.apply(desk.top.material);
-    const reflected = [desk.things, monitor.group, dragon.group, hero.hoodie, ...hero.hands];
-    for (const part of reflected) part.traverse((o) => !o.userData.isOutline && o.layers.enable(MIRRORED));
-    scene.traverse((o) => o.isLight && o.layers.enable(MIRRORED));
-  }
+  place(swivel, chair.foot, dragon.group, flyer.group);
+  prepare(hero.growHair());
 }
 
 // --- Page that takes over at the end. ---
@@ -948,14 +981,16 @@ const finished = () => new Promise((done) => {
   look();
 });
 
+const drawDive = () => (glow ? glow.render(dive.scene, dive.camera) : renderer.render(dive.scene, dive.camera));
+
 /** Draws each part once behind the loading screen, so nothing stops the pictures later. */
-async function rehearse() {
-  // The graphics card gets everything ready at once, while the page still answers.
-  await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(dive.scene, dive.camera)]);
-  if (state === 'done') return;
+async function drawAll() {
+  scene.environment = world.reflections.paint();
+  world.reflections.dispose();
+  refreshWallpaper();
+  refreshScreen();
   dive.update(0, width / height);
-  if (glow) glow.render(dive.scene, dive.camera);
-  else renderer.render(dive.scene, dive.camera);
+  drawDive();
   moveCamera(0, 0);
   // Twice, because some things take turns.
   for (let i = 0; i < 2; i++) {
@@ -965,21 +1000,32 @@ async function rehearse() {
   await finished();
 }
 
-/** Loads the photo and the character made at build time, then starts the scene. */
+/** Builds everything with the photo and the character made at build time, and starts the scene. */
 async function loadScene() {
   try {
     // A link straight to a section goes to the desktop at once: the character is not needed.
     await new Promise((resolve) => setTimeout(resolve));
     if (state === 'done') return;
+    const clouds = loadClouds();
     // Without the photo he gets a sculpted face.
-    const [pieces, photo, clouds] = await Promise.all([loadBaked(`./intro/${light ? 'hero-lite' : 'hero'}.bin`), loadFacePhoto().catch(() => null), loadClouds(), wallpaper.ready]);
+    const files = Promise.all([loadBaked(`./intro/${light ? 'hero-lite' : 'hero'}.bin`), loadFacePhoto().catch(() => null)]);
+    buildIsland(clouds.pictures);
+    const [pieces, photo] = await files;
     if (state === 'done') return;
-    build(pieces, photo, clouds);
+    buildHim(pieces, photo);
     resize();
-    refreshWallpaper();
-    refreshScreen();
+    moveCamera(0, 0);
+    camera.updateMatrixWorld();
+    rehearse(() => {
+      drawDive();
+      // From his chair the sun is in sight, and then the glow has one more step.
+      glow?.render(dive.scene, camera);
+    });
+    // This stops the page for a while. Now it is the graphics card that has work to do.
     prepareSound();
-    await rehearse();
+    await Promise.all([...asked, clouds.here, wallpaper.ready]);
+    if (state === 'done') return;
+    await drawAll();
     if (state === 'done') return;
     state = 'arrival';
     clock.reset();

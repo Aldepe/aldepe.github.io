@@ -14,22 +14,28 @@ import { HEAD, JOINT, OTHER_SIDE } from './skeleton.js';
 
 const LINES = { skin: 0x6b3a28, cloth: 0x06293c, jeans: 0x0c1c2b, shoe: 0x4d7488 };
 
-/** What goes on the head and does not bend: hair, beard, eyes and glasses. */
-function createFace(photo, light) {
+/** What goes on the head and does not bend: the eyes, the glasses and, later, the hair. */
+function createFace() {
   const face = new THREE.Group();
   face.position.subVectors(HEAD.centre, JOINT.head);
   face.scale.setScalar(HEAD.scale);
-  const hair = hairGeometry(light);
-  face.add(solid(hair.cap, KIND.hair, { color: COLORS.hair, anisotropy: 0, vertexColors: false }), solid(hair.locks, KIND.hair, { color: COLORS.hair }));
-  // The photo brings its own eyebrows.
-  if (!photo) face.add(solid(browGeometry(), KIND.hair, { color: COLORS.beard }));
-  face.add(solid(beardGeometry(light), KIND.hair, { color: COLORS.beard, roughness: 0.6 }));
-  // Thin locks would only get spots of shadow, and the shadow of the head needs just its round shape.
-  face.traverse((o) => { o.receiveShadow = false; o.castShadow = o.geometry === hair.cap; });
   const eyes = createEyes(COLORS.skin.clone().lerp(COLORS.shade, 0.35));
   const glasses = createGlasses();
   face.add(eyes.group, glasses);
   return { face, eyes: eyes.list, glasses };
+}
+
+/** The hair and the beard, lock by lock. It takes a while, so it is apart from the rest. */
+function createHair(photo, light) {
+  const group = new THREE.Group();
+  const { cap, locks } = hairGeometry(light);
+  group.add(solid(cap, KIND.hair, { color: COLORS.hair, anisotropy: 0, vertexColors: false }), solid(locks, KIND.hair, { color: COLORS.hair }));
+  // The photo brings its own eyebrows.
+  if (!photo) group.add(solid(browGeometry(), KIND.hair, { color: COLORS.beard }));
+  group.add(solid(beardGeometry(light), KIND.hair, { color: COLORS.beard, roughness: 0.6 }));
+  // Thin locks would only get spots of shadow, and the shadow of the head needs just its round shape.
+  group.traverse((o) => { o.receiveShadow = false; o.castShadow = !light && o.geometry === cap; });
+  return group;
 }
 
 /** Drawstrings with metal tips. */
@@ -75,7 +81,7 @@ export function createHero(pieces, photo, light = false) {
   const hoodie = bending(pieces.hoodie, KIND.cloth, { sheenColor: 0x2f9fd6, side: THREE.DoubleSide, photo: printAt(logoTexture(), 0.08, 0.3, 0.052, 0.026) }, LINES.cloth);
   const hands = [pieces.hand, mirrored(pieces.hand, OTHER_SIDE)].map((g) => bending(g, KIND.skin, {}, LINES.skin));
 
-  const { face, eyes, glasses } = createFace(photo, light);
+  const { face, eyes, glasses } = createFace();
   bones.head.add(face);
   bones.chest.add(createTrim());
 
@@ -85,7 +91,13 @@ export function createHero(pieces, photo, light = false) {
   for (const shoe of shoes) shoe.userData.line = LINES.shoe;
   root.add(jeans, ...shoes);
 
-  return { ...rig, face, eyes, glasses, hoodie, hands, touch: createTouch(face, root) };
+  /** Puts the hair on his head, and gives it. */
+  const growHair = () => {
+    const hair = createHair(photo, light);
+    face.add(hair);
+    return hair;
+  };
+  return { ...rig, face, eyes, glasses, hoodie, hands, growHair, touch: createTouch(face, root) };
 }
 
 /** Where a picture is printed on the chest: its middle and its size. */

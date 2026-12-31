@@ -63,20 +63,29 @@ export function createSky({ sky, sun }, direction, clouds, time) {
 }
 
 /** What shiny things reflect: this sky, and grass below. */
-export function reflectionsOf(ball, renderer, ground) {
+export function createReflections(ball, renderer, ground) {
   const scene = new THREE.Scene();
   const grass = new THREE.Mesh(new THREE.CircleGeometry(9, 32).rotateX(-Math.PI / 2).translate(0, -0.6, 0), new THREE.MeshBasicMaterial({ color: ground }));
-  const { uDisc } = ball.material.uniforms;
-  const disc = uDisc.value;
-  uDisc.value = 8;
   scene.add(new THREE.Mesh(ball.geometry, ball.material), grass);
+  const { uDisc } = ball.material.uniforms;
   const maker = new THREE.PMREMGenerator(renderer);
-  const { texture } = maker.fromScene(scene, 0, 0.1, 30);
-  maker.dispose();
-  grass.geometry.dispose();
-  grass.material.dispose();
-  uDisc.value = disc;
-  return texture;
+  let last = null;
+  return {
+    /** Paints it, in place of the last one. */
+    paint() {
+      const disc = uDisc.value;
+      uDisc.value = 8;
+      last?.dispose();
+      last = maker.fromScene(scene, 0, 0.1, 30);
+      uDisc.value = disc;
+      return last.texture;
+    },
+    dispose() {
+      maker.dispose();
+      grass.geometry.dispose();
+      grass.material.dispose();
+    },
+  };
 }
 
 const STEPS = 120;

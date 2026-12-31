@@ -78,13 +78,14 @@ function unpackMeshes(buffer) {
     mesh.at.forEach((at, k) => {
       const [name, Type, size] = PARTS[k];
       const raw = new Type(buffer, start + at, n * size);
-      if (name === 'skinIndex') return g.setAttribute(name, new THREE.BufferAttribute(raw, size));
+      // The bones as plain numbers too. With bytes the graphics card has to make each program again when it draws.
       const values = new Float32Array(n * size);
       for (let i = 0; i < raw.length; i++) {
         if (name === 'position') {
           const axis = i % 3;
           values[i] = mesh.min[axis] + ((raw[i] + 32768) / 65535) * mesh.size[axis];
         } else if (name === 'normal') values[i] = raw[i] / 127;
+        else if (name === 'skinIndex') values[i] = raw[i];
         else values[i] = raw[i] / 255;
       }
       g.setAttribute(name, new THREE.BufferAttribute(values, size));

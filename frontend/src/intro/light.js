@@ -7,7 +7,7 @@ import { SHARED } from './materials.js';
  * The light of the island. The sun or the moon makes soft shadows, and what shines reflects the sky around
  * (world/sky.js). The monitor lights him too, and at night a warm lamp keeps the colour of his face.
  */
-export function createLight(renderer, scene, period, { direction, reflections }, light) {
+export function createLight(renderer, scene, period, { direction }, light) {
   const place = PLACES[period];
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = place.exposure;
@@ -16,7 +16,6 @@ export function createLight(renderer, scene, period, { direction, reflections },
   // The scene says when. On phones they are worked out once, for what stays still.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
-  scene.environment = reflections;
   scene.environmentIntensity = place.reflections;
   scene.fog = new THREE.FogExp2(place.sky.haze, place.sky.thick);
 
