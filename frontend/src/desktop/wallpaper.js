@@ -33,9 +33,13 @@ const fragment = ({ sky, sun, cloud, hills, ribbons, stars }) => /* glsl */ `#ve
   in vec2 at;
   out vec4 color;
   uniform sampler2D uClouds;
-  uniform float uTime, uAspect, uPixel;
-  uniform vec2 uMouse;
-  uniform vec3 uBubbles[${BUBBLES}];
+  // What changes goes all together in the first block. This way the page does not have to ask where each thing is:
+  // if the graphics card is busy, it would wait for the answer.
+  layout(std140) uniform Now {
+    vec4 uBubbles[${BUBBLES}];
+    vec2 uMouse;
+    float uTime, uAspect, uPixel;
+  };
   const vec3 SUN = ${tone(sun.color)} * ${number(sun.power)};
 
   float chance(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -155,8 +159,7 @@ const picture = async (url) => {
 };
 
 /** Waits until the program is ready, without stopping the page. */
-async function linked(gl, program) {
-  const done = gl.getExtension('KHR_parallel_shader_compile')?.COMPLETION_STATUS_KHR;
+async function linked(gl, program, done) {
   while (done && !gl.getProgramParameter(program, done)) await new Promise((resolve) => setTimeout(resolve, 20));
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(`The background does not work: ${gl.getProgramInfoLog(program)}`);
 }
@@ -166,15 +169,15 @@ const random = (i, k) => {
   return x - Math.floor(x);
 };
 
-/** Where each bubble is at a second. They go up slowly, and the big ones follow the mouse more. */
-export function bubblesAt(time, aspect, mouse, out = new Float32Array(BUBBLES * 3)) {
+/** Where each bubble is at a second, and its size. They go up slowly, and the big ones follow the mouse more. */
+export function bubblesAt(time, aspect, mouse, out = new Float32Array(BUBBLES * 4)) {
   for (let i = 0; i < BUBBLES; i++) {
     const size = 0.012 + 0.045 * random(i, 2) ** 2.2;
     const up = (random(i, 5) + time * (0.012 + 0.02 * random(i, 8))) % 1;
     const near = 0.4 + size * 14;
-    out[i * 3] = (random(i, 1) - 0.5) * aspect * 1.05 + Math.sin(time * 0.5 + i * 2) * 0.02 - mouse.x * 0.09 * near;
-    out[i * 3 + 1] = -0.62 + up * 1.3 + mouse.y * 0.05 * near;
-    out[i * 3 + 2] = size;
+    out[i * 4] = (random(i, 1) - 0.5) * aspect * 1.05 + Math.sin(time * 0.5 + i * 2) * 0.02 - mouse.x * 0.09 * near;
+    out[i * 4 + 1] = -0.62 + up * 1.3 + mouse.y * 0.05 * near;
+    out[i * 4 + 2] = size;
   }
   return out;
 }
@@ -184,6 +187,8 @@ export function createWallpaper(look) {
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
+  // This has to be asked for before linking. If not, each time the page asks whether it is ready it waits for the answer.
+  const done = gl.getExtension('KHR_parallel_shader_compile')?.COMPLETION_STATUS_KHR;
   const program = gl.createProgram();
   for (const [kind, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment(look)]]) {
     const shader = gl.createShader(kind);
@@ -192,10 +197,10 @@ export function createWallpaper(look) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  const place = {};
-  const ready = Promise.all([picture(cloudsUrl), linked(gl, program)]).then(([clouds]) => {
+  const now = new Float32Array(BUBBLES * 4 + 8);
+  const ready = Promise.all([picture(cloudsUrl), linked(gl, program, done)]).then(([clouds]) => {
     gl.useProgram(program);
-    for (const name of ['uTime', 'uAspect', 'uPixel', 'uMouse', 'uBubbles']) place[name] = gl.getUniformLocation(program, name);
+    gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, gl.createBuffer());
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, clouds);
@@ -217,11 +222,9 @@ export function createWallpaper(look) {
     /** Paints it at a second of the clock of the page. mouse goes from -1 to 1, to the right and up. */
     draw(time, mouse = { x: 0, y: 0 }) {
       const aspect = canvas.width / canvas.height;
-      gl.uniform1f(place.uTime, time + 12);
-      gl.uniform1f(place.uAspect, aspect);
-      gl.uniform1f(place.uPixel, 1 / canvas.height);
-      gl.uniform2f(place.uMouse, mouse.x, mouse.y);
-      gl.uniform3fv(place.uBubbles, bubblesAt(time + 12, aspect, mouse));
+      bubblesAt(time + 12, aspect, mouse, now);
+      now.set([mouse.x, mouse.y, time + 12, aspect, 1 / canvas.height], BUBBLES * 4);
+      gl.bufferData(gl.UNIFORM_BUFFER, now, gl.DYNAMIC_DRAW);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
   };

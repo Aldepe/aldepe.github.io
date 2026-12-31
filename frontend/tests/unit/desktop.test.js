@@ -17,7 +17,7 @@ test.each(Object.entries(WALLPAPERS))('without a graphics card there are hills, 
 test('the bubbles go up and stay around the screen', () => {
   const still = { x: 0, y: 0 };
   const [before, after] = [bubblesAt(100, 1.8, still), bubblesAt(100.5, 1.8, still)];
-  for (let i = 0; i < before.length; i += 3) {
+  for (let i = 0; i < before.length; i += 4) {
     const [x, y, size] = before.slice(i, i + 3);
     expect(Math.abs(x)).toBeLessThan(1);
     expect(y).toBeGreaterThan(-0.63);

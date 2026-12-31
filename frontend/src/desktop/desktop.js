@@ -90,9 +90,9 @@ function paintOnce() {
   wallpaper.draw(seconds(), mouse);
 }
 
-// It covers the plain one when it is ready. If it fails, the plain one stays.
+// It covers the plain one when it is ready. If it fails, the plain one stays. It is not painted until it is going to
+// be seen: under the intro that would only make it wait.
 const ready = wallpaper && wallpaper.ready.then(() => {
-  paintOnce();
   wallpaper.canvas.classList.add('on');
   return true;
 }).catch((error) => console.warn(error));
