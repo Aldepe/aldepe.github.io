@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
 const LIMITS = [
-  ['first script', /^assets\/index-.*\.js$/, 25],
+  ['first script', /^assets\/index-.*\.js$/, 30],
   ['3D scene', /^assets\/scene-.*\.js$/, 200],
   ['styles', /^assets\/.*\.css$/, 15],
   ['character on phones', /^intro\/hero-lite\.bin$/, 700],

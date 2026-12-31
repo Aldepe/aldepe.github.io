@@ -10,6 +10,19 @@ test('the intro ends on the desktop with About me open', async ({ page }) => {
   await expect(page.locator('#start.on')).toBeVisible({ timeout: 80_000 });
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog', { name: 'About me' })).toBeVisible({ timeout: 80_000 });
+  // The background of the monitor is now the one of the page.
+  await expect(page.locator('#desktop canvas.on')).toBeVisible();
+  await expect(page.locator('#intro')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('Escape goes straight to the desktop, also while it loads', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/?lang=en&light');
+  await expect(page.locator('#boot')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'About me' })).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(3000);
   expect(errors).toEqual([]);
 });
 
