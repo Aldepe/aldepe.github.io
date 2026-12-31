@@ -48,7 +48,8 @@ Measured on my laptop, that has no separate graphics card, at 1440x810:
 | Time to draw one frame | 10 ms | 44 ms | about 13 ms |
 | The same on the phone version | 5 ms | - | 5 ms |
 
-- It runs at 50 to 57 frames per second. A first visit is ready in 4 to 5 seconds.
+- It runs at 50 to 57 frames per second. A first visit is ready in 4 to 7 seconds, depending on what else the
+  computer is doing. With the computer very busy, the old and the new intro took the same.
 - The 3D code went from 190 to 197 kB, with a limit of 200. The clouds add 152 kB.
 - The scenes of the desk are the same as before: the hello, the die, the coffee and the small dragon.
   The storm in the window is gone with the window.
