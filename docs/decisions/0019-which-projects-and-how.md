@@ -35,6 +35,11 @@ calendar" and the picture leaves the header out. The link still goes to the real
 **Live links.** Only for sites that answer today. Archivo Infernal and the calendar are published on Pages
 but answer 404 right now, so their cards have no live button until they work again.
 
+**Added on 2026-12-31.** Taverna, Rumbo and Ostraka, before this website and next to the shop accounts:
+they are what I am working on now. Taverna has two repositories and one card, with a link to each.
+Rumbo is private (ADR-0025). Its picture uses the made-up person of its tests, and the one of Ostraka
+its public demo.
+
 ## Consequences
 
 - A new repository does not appear until I add it to `github.featured` and write its description.

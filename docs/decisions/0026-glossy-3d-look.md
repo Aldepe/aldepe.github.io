@@ -1,6 +1,6 @@
 # ADR-0026: A glossy 3D look for the intro, with real light
 
-- **Status:** Accepted, replaces the comic shading of ADR-0014
+- **Status:** Accepted, replaces the comic shading of ADR-0014. The light of the room is replaced by ADR-0027
 - **Date:** 2026-12-28
 
 ## Context
