@@ -33,3 +33,20 @@ go up with `..`. In tests the classpath is a folder, so the problem did not show
 
 **Chosen.** The `file:` prefix. It is a one line change that uses Spring's own conversion.
 A comment in `application.yml` explains why it is there.
+
+## The row of projects went back by itself
+
+**Symptom.** After pressing a picture of the carousel while it was still turning, that project came to the
+front, and then the row went back some places with nobody touching it. It did not always happen, so a test
+failed now and then.
+
+**Cause.** The row stops at a picture with CSS scroll snap, and the browser uses the place of each card for that.
+The cards were also what turned, so the place to stop changed while the row moved, and the browser followed it.
+
+**Options.**
+- Stop using scroll snap, and decide by hand where the row stops when the finger lets go.
+- Leave the cards still, and turn only the picture inside each one.
+
+**Chosen.** The second one. The finger works as in any other page and there is less code to look after.
+Each card has its own perspective, from the middle of the row. With one 3D space for all of them, the
+pictures were blurred on phones.

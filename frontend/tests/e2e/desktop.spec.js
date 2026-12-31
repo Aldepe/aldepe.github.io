@@ -99,6 +99,8 @@ test('the sound can be turned off, and it is remembered', async ({ page }) => {
 
 test.describe('the carousel of projects', () => {
   const title = (page) => page.locator('.flow-what h3');
+  /** Waits until the pictures stop. While they turn by themselves the browser is not allowed to stop them. */
+  const still = (page) => expect.poll(() => page.locator('.flow').evaluate((row) => getComputedStyle(row).scrollSnapType)).toBe('x mandatory');
 
   test('starts with the first one and goes round', async ({ page }) => {
     await open(page, 'projects');
@@ -131,8 +133,9 @@ test.describe('the carousel of projects', () => {
     await expect(title(page)).toHaveText('Poultry shop accounts');
     await page.locator('.flow').press('ArrowLeft');
     await expect(title(page)).toHaveText('Taverna');
-    // The picture at the left of the first one is the last one. It is pressed when the row has stopped.
-    await page.locator('.flow-card').first().click({ position: { x: 20, y: 60 } });
+    // The picture at the left of the first one is the last one.
+    await still(page);
+    await page.locator('.flow-pic').first().click({ position: { x: 20, y: 60 } });
     await expect(title(page)).toHaveText('Habit-Tracker');
   });
 
@@ -144,6 +147,65 @@ test.describe('the carousel of projects', () => {
     await page.locator('.flow-what p').first().click();
     await page.keyboard.press('ArrowLeft');
     await expect(title(page)).toHaveText('Taverna');
+  });
+
+  test('a press while they turn is not lost', async ({ page }) => {
+    await open(page, 'projects');
+    await expect(page.locator('.flow-card.front')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Next project' }).click();
+    // The picture has moved away when the mouse goes up, so the browser says that the whole row was pressed.
+    const pressed = await page.locator('.flow').evaluate((row) => {
+      const card = row.children[4];
+      card.firstElementChild.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+      row.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      return card.querySelector('img').src;
+    });
+    await expect(page.locator('.flow-card.front img')).toHaveAttribute('src', new RegExp(pressed.split('/').pop()));
+    await expect(title(page)).toHaveText('Ostraka');
+  });
+
+  test('it stays at the picture that was pressed', async ({ page }) => {
+    await open(page, 'projects');
+    await expect(page.locator('.flow-card.front')).toHaveCount(1);
+    const row = await page.locator('.flow').boundingBox();
+    for (let i = 0; i < 3; i++) {
+      await page.getByRole('button', { name: 'Next project' }).click();
+      // The one at the right, while they still turn.
+      await page.waitForTimeout(250);
+      await page.mouse.click(row.x + row.width * 0.88, row.y + row.height * 0.35, { delay: 60 });
+      const name = await title(page).innerText();
+      // Once there, the browser does not pull the row to another place.
+      await page.waitForTimeout(1500);
+      await expect(title(page)).toHaveText(name);
+      const away = await page.locator('.flow').evaluate((el) => {
+        const card = el.querySelector('.front');
+        return Math.abs(card.offsetLeft + card.offsetWidth / 2 - el.clientWidth / 2 - el.scrollLeft);
+      });
+      expect(away).toBeLessThan(3);
+    }
+    // It stops at the place of the cards, so they cannot move. Only the picture inside turns.
+    const turned = await page.locator('.flow-card').evaluateAll((cards) => cards.filter((card) => getComputedStyle(card).transform !== 'none').length);
+    expect(turned).toBe(0);
+  });
+
+  test('a double press on a picture brings it to the front and does not open it', async ({ page }) => {
+    await open(page, 'projects');
+    await expect(page.locator('.flow-card.front')).toHaveCount(1);
+    await page.evaluate(() => {
+      window.opened = 0;
+      window.open = () => { window.opened += 1; };
+    });
+    const row = await page.locator('.flow').boundingBox();
+    const press = () => page.mouse.click(row.x + row.width * 0.12, row.y + row.height * 0.35);
+    await press();
+    await press();
+    await expect(title(page)).toHaveText('Habit-Tracker');
+    await expect(page.locator('.flow-card.front img')).toHaveAttribute('src', /Habit-Tracker/);
+    expect(await page.evaluate(() => window.opened)).toBe(0);
+    // Once it is in front and still, a press opens it.
+    await still(page);
+    await page.locator('.front .flow-pic').click();
+    expect(await page.evaluate(() => window.opened)).toBe(1);
   });
 
   test('follows the finger', async ({ page }) => {

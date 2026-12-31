@@ -13,6 +13,8 @@ export function lookAt(places) {
     transform: `translateX(${((-near * 0.34 - beyond * 0.62) * 100).toFixed(2)}%) translateZ(${(-Math.abs(near) * 150 - Math.abs(beyond) * 60).toFixed(1)}px) rotateY(${(-near * 48).toFixed(2)}deg)`,
     zIndex: 50 - Math.round(Math.abs(places) * 6),
     opacity: Math.max(0, Math.min(1, 3.4 - Math.abs(places))),
+    // All of them are looked at from the middle of the row.
+    perspectiveOrigin: `${((0.5 - places) * 100).toFixed(2)}% calc(50% + 22px)`,
   };
 }
 
@@ -31,7 +33,7 @@ export function carousel(box, cards, describe) {
   const order = cards.map((_, i) => step(i, -1, total));
   box.innerHTML = `
     <div class="flow rise" style="--i:0" role="group" aria-label="${escape(tr('sec.projects'))}" tabindex="0" data-keys>${order.map((n) => `
-      <div class="flow-card"><img src="${cards[n].image}" alt="" loading="lazy" draggable="false"></div>`).join('')}
+      <div class="flow-card"><div class="flow-pic"><img src="${cards[n].image}" alt="" loading="lazy" draggable="false"></div></div>`).join('')}
     </div>
     <div class="flow-go rise" style="--i:1">
       ${arrow(-1, 'projects.before', 'M15 5l-7 7 7 7')}
@@ -60,13 +62,18 @@ export function carousel(box, cards, describe) {
     if (!first && !calm) what.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   }
 
-  /** Turns each picture depending on where the row is. */
+  /**
+   * Turns each picture depending on where the row is. Its card stays still, because the browser stops the row
+   * at the place of the cards: if they moved, it would pull the row to another one.
+   */
   function turn() {
     const middle = row.scrollLeft + row.clientWidth / 2;
     let closest = 0;
     items.forEach((item, i) => {
       const places = (middles[i] - middle) / wide;
-      Object.assign(item.style, lookAt(places));
+      const { zIndex, perspectiveOrigin, ...look } = lookAt(places);
+      Object.assign(item.style, { zIndex, perspectiveOrigin });
+      Object.assign(item.firstElementChild.style, look);
       item.classList.toggle('front', Math.abs(places) < 0.4);
       if (Math.abs(middles[i] - middle) < Math.abs(middles[closest] - middle)) closest = i;
     });
@@ -96,12 +103,22 @@ export function carousel(box, cards, describe) {
     };
     move();
   }
-  // The finger takes over.
-  row.addEventListener('pointerdown', () => {
-    if (aim === null) return;
+  // The pictures may be turning, so what counts is the one that was there when the mouse or the finger went down.
+  let pressed = { i: -1 };
+  row.addEventListener('pointerdown', (event) => {
+    pressed = { i: items.indexOf(event.target.closest('.flow-card')), still: aim === null };
+    // The finger takes over. The mouse does not drag the row.
+    if (pressed.still || event.pointerType === 'mouse') return;
     runs++;
     aim = null;
     row.style.scrollSnapType = '';
+  });
+  row.addEventListener('click', () => {
+    if (pressed.i < 0) return;
+    const { link } = cards[order[pressed.i]];
+    if (pressed.i !== now) go(pressed.i);
+    // The second press of a double one does not open it.
+    else if (link && pressed.still) window.open(link, '_blank', 'noopener');
   });
   row.addEventListener('scroll', turn, { passive: true });
   row.addEventListener('keydown', (event) => {
@@ -112,11 +129,6 @@ export function carousel(box, cards, describe) {
     go(step(now, steps, total));
   });
   box.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => go(step(now, Number(button.dataset.go), total))));
-  items.forEach((item, i) => item.addEventListener('click', () => {
-    const { link } = cards[order[i]];
-    if (i !== now) go(i);
-    else if (link) window.open(link, '_blank', 'noopener');
-  }));
   items.forEach((item, i) => item.classList.toggle('opens', Boolean(cards[order[i]].link)));
 
   show(step(1, 0, total));
