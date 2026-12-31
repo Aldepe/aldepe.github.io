@@ -47,8 +47,8 @@ Measured on my laptop, that has no separate graphics card, at 1440x810:
 |---|---|---|
 | Script that a link to the CV downloads | 219 kB | 27 kB |
 | CV ready to read with a slow 3G network | 10.3 s | 2.8 s |
-| The picture stops when pressing START | about 0.5 s | about 0.1 s |
-| Frames per second with a window open | 52 to 57 | 49 to 52 |
+| The picture stops when pressing START | at least 0.5 s | less than 0.1 s |
+| Frames per second with a window open | 52 to 57 | 59 to 60 |
 
 - Painting the background once takes about 2 ms.
 - The first script goes from 22 to 27 kB, because the desktop is now there. Its limit goes from 25 to 30.
