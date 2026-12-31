@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { solid, material, KIND } from './materials.js';
+import { solid, material, KIND, NO_PHOTO } from './materials.js';
 import { canvasTexture, mirrored } from './shapes.js';
 import { COLORS } from './colors.js';
 import { hairGeometry, browGeometry, beardGeometry } from './hair.js';
@@ -79,7 +79,8 @@ export function createHero(pieces, photo, light = false) {
   // The cloth takes a soft light on its edges, and has a small logo printed on the chest. Under a raised
   // arm some folds turn over, so it is drawn on both sides.
   const hoodie = bending(pieces.hoodie, KIND.cloth, { sheenColor: 0x2f9fd6, side: THREE.DoubleSide, photo: printAt(logoTexture(), 0.08, 0.3, 0.052, 0.026) }, LINES.cloth);
-  const hands = [pieces.hand, mirrored(pieces.hand, OTHER_SIDE)].map((g) => bending(g, KIND.skin, {}, LINES.skin));
+  // The same program as the head, with nothing on the photo.
+  const hands = [pieces.hand, mirrored(pieces.hand, OTHER_SIDE)].map((g) => bending(g, KIND.skin, { photo: photo && NO_PHOTO }, LINES.skin));
 
   const { face, eyes, glasses } = createFace();
   bones.head.add(face);

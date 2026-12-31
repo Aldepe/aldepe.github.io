@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { solid, material, KIND } from './materials.js';
+import { solid, KIND } from './materials.js';
 import { canvasTexture } from './shapes.js';
 import { EYE, eyeEdge } from './headshape.js';
 
@@ -128,7 +128,7 @@ export function createGlasses() {
   const rim = new THREE.ExtrudeGeometry(front, { depth: 0.0026, bevelEnabled: true, bevelSize: 0.0006, bevelThickness: 0.0009, bevelSegments: 3, curveSegments: 10 });
   g.add(solid(smoothed(bend(rim.translate(0, 0, GLASSES_Z))), KIND.gloss, black));
   for (const l of lenses) {
-    const lens = new THREE.Mesh(bend(new THREE.ShapeGeometry(rounded(l), 10).translate(0, 0, GLASSES_Z + 0.0013)), material(KIND.clear, { color: 0xe8f6ff, opacity: 0.06, glow: 0, side: THREE.DoubleSide }));
+    const lens = solid(bend(new THREE.ShapeGeometry(rounded(l), 10).translate(0, 0, GLASSES_Z + 0.0013)), KIND.clear, { color: 0xe8f6ff, opacity: 0.06, glow: 0, side: THREE.DoubleSide });
     lens.userData.isLens = true;
     lens.renderOrder = 3;
     g.add(lens);

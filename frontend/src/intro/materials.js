@@ -305,9 +305,21 @@ export function material(kind, { photo = null, beard = 0x1b1412, glow = 0.25, un
   return m;
 }
 
-/** A mesh of one of the kinds, that casts and takes shadows. */
+/** A picture of one point. */
+const dot = (...color) => Object.assign(new THREE.DataTexture(new Uint8Array(color), 1, 1), { needsUpdate: true });
+const WHITE = dot(255, 255, 255, 255);
+/** A photo with nothing in it. */
+export const NO_PHOTO = { texture: dot(0, 0, 0, 0) };
+
+/**
+ * A mesh of one of the kinds, that casts and takes shadows. The simple kinds all have a colour in each point, a
+ * picture and some varnish, even if they are white or almost nothing. If not, each combination would be one more
+ * big program to prepare at the start.
+ */
 export function solid(geometry, kind, options = {}) {
-  const mesh = new THREE.Mesh(geometry, material(kind, { vertexColors: !!geometry.attributes.color, ...options }));
+  if (!geometry.attributes.color) geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count * 3).fill(1), 3));
+  const same = ['matte', 'satin', 'gloss'].includes(kind) && { map: WHITE, clearcoat: KINDS[kind].clearcoat ?? 0.0001 };
+  const mesh = new THREE.Mesh(geometry, material(kind, { vertexColors: true, ...same, ...options }));
   mesh.castShadow = kind !== 'clear';
   mesh.receiveShadow = kind !== 'clear';
   return mesh;

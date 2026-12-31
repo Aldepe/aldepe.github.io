@@ -32,6 +32,47 @@ test('if the scripts do not arrive there is a way out', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('could not be loaded');
 });
 
+test('while it loads it does not wait for the graphics card, nor give it too much work', async ({ page }) => {
+  await page.addInitScript(() => {
+    const gl = WebGL2RenderingContext.prototype;
+    const { getExtension, linkProgram, getProgramParameter, getUniformLocation } = gl;
+    const READY = 0x91b1;
+    const watching = new WeakSet();
+    const linked = new WeakMap();
+    const early = new Set();
+    window.seen = { programs: 0, unwatched: 0, get early() { return early.size; } };
+    // Here there is no graphics card. This answers like one: each program is ready a moment after it is asked for.
+    const ready = (program) => performance.now() - linked.get(program) > 100;
+    gl.getExtension = function (name) {
+      if (name !== 'KHR_parallel_shader_compile') return getExtension.call(this, name);
+      watching.add(this);
+      return { COMPLETION_STATUS_KHR: READY };
+    };
+    gl.linkProgram = function (program) {
+      window.seen.programs += 1;
+      // If it is not turned on before, asking whether a program is ready also waits.
+      if (!watching.has(this)) window.seen.unwatched += 1;
+      linked.set(program, performance.now());
+      return linkProgram.call(this, program);
+    };
+    gl.getProgramParameter = function (program, what) {
+      return what === READY ? ready(program) : getProgramParameter.call(this, program, what);
+    };
+    // This question waits until the program is ready.
+    gl.getUniformLocation = function (program, name) {
+      if (!ready(program)) early.add(program);
+      return getUniformLocation.call(this, program, name);
+    };
+  });
+  await page.goto('/?lang=en&light');
+  await expect(page.locator('#boot.gone')).toBeAttached({ timeout: 80_000 });
+  const { programs, unwatched, early } = await page.evaluate(() => ({ ...window.seen, early: window.seen.early }));
+  expect(unwatched).toBe(0);
+  // The one of the shadows, that three.js makes when it draws them. It is small.
+  expect(early).toBeLessThanOrEqual(1);
+  expect(programs).toBeLessThanOrEqual(43);
+});
+
 test('the mug can be touched without starting', async ({ page }) => {
   await page.goto('/?lang=en&light');
   const start = page.locator('#start');
