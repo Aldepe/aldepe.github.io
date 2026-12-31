@@ -16,6 +16,8 @@ export function createDive(desktop) {
   const time = { value: 0 };
   const deep = { value: 1 };
   const aspect = { value: 1 };
+  // The bubbles go away at the end.
+  const left = { value: 1 };
   const water = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false, toneMapped: false, fog: false,
     uniforms: { uDesktop: { value: desktop }, uTime: time, uDeep: deep, uAspect: aspect },
@@ -62,7 +64,7 @@ export function createDive(desktop) {
   g.setAttribute('own', new THREE.InstancedBufferAttribute(new Float32Array(own), 4));
   g.instanceCount = BUBBLES;
   const bubbles = new THREE.Mesh(g, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, toneMapped: false, fog: false, uniforms: { uTime: time },
+    transparent: true, depthWrite: false, toneMapped: false, fog: false, uniforms: { uTime: time, uLeft: left },
     vertexShader: /* glsl */ `
       attribute vec4 own;
       uniform float uTime;
@@ -78,12 +80,13 @@ export function createDive(desktop) {
         gl_Position = projectionMatrix * vec4(at, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform float uTime;
+      uniform float uTime, uLeft;
       varying vec3 vNormal, vEye;
       varying float vOwn;
       ${GLASS}
       void main() {
         gl_FragColor = glass(normalize(vNormal), normalize(vEye), vOwn, uTime, vec3(0.2, 0.87, 0.46));
+        gl_FragColor.a *= uLeft;
       }`,
   }));
   bubbles.frustumCulled = false;
@@ -97,6 +100,7 @@ export function createDive(desktop) {
       time.value = t;
       deep.value = (1 - k * k * (3 - 2 * k)) ** 1.4;
       aspect.value = wide;
+      left.value = 1 - THREE.MathUtils.smoothstep(k, 0.62, 0.96);
       if (camera.aspect !== wide) {
         camera.aspect = wide;
         camera.updateProjectionMatrix();

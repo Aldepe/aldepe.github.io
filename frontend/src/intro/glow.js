@@ -6,6 +6,7 @@ import * as THREE from 'three';
 const VERTEX = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const LEVELS = 5;
+const EDGE = 0.2;
 
 /** A step over the whole picture. */
 const step = (uniforms, fragmentShader, blending = THREE.NoBlending) => new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: `varying vec2 vUv; uniform sampler2D uFrom; ${fragmentShader}`, uniforms: { uFrom: { value: null }, ...uniforms }, depthTest: false, depthWrite: false, toneMapped: false, blending });
@@ -51,7 +52,7 @@ const RAYS = /* glsl */ `
 const LAST = /* glsl */ `
   uniform sampler2D uGlow, uRays;
   uniform vec2 uCentre;
-  uniform float uAspect, uAmount, uRayAmount, uWave, uWaveAt;
+  uniform float uAspect, uAmount, uRayAmount, uWave, uWaveAt, uEdge;
   void main() {
     vec2 at = vUv;
     // A wave that opens from the button, as when something falls into the water.
@@ -64,8 +65,9 @@ const LAST = /* glsl */ `
     vec3 c = texture2D(uFrom, at).rgb;
     vec3 light = min(texture2D(uGlow, at).rgb * uAmount + texture2D(uRays, at).rgb * uRayAmount, 1.0);
     c += light * (1.0 - c);
+    // A bit darker towards the corners.
     vec2 m = vUv - 0.5;
-    c *= 1.0 - 0.2 * smoothstep(0.12, 0.62, dot(m, m) * 1.5);
+    c *= 1.0 - uEdge * smoothstep(0.12, 0.62, dot(m, m) * 1.5);
     gl_FragColor = vec4(c, 1.0);
   }`;
 
@@ -77,7 +79,7 @@ export function createGlow(renderer, { glow }, sun) {
   const smaller = step({ uTexel: texel() }, SMALLER);
   const bigger = step({ uTexel: texel() }, BIGGER, THREE.AdditiveBlending);
   const rays = step({ uSun: texel(), uAspect: { value: 1 } }, RAYS);
-  const last = step({ uGlow: { value: null }, uRays: { value: null }, uCentre: { value: new THREE.Vector2(0.5, 0.5) }, uAspect: { value: 1 }, uAmount: { value: glow.amount }, uRayAmount: { value: glow.rays }, uWave: { value: 0 }, uWaveAt: { value: 0 } }, LAST);
+  const last = step({ uGlow: { value: null }, uRays: { value: null }, uCentre: { value: new THREE.Vector2(0.5, 0.5) }, uAspect: { value: 1 }, uAmount: { value: glow.amount }, uRayAmount: { value: glow.rays }, uWave: { value: 0 }, uWaveAt: { value: 0 }, uEdge: { value: EDGE } }, LAST);
   const small = () => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
   const levels = Array.from({ length: LEVELS }, small);
   const beams = small();
@@ -106,8 +108,11 @@ export function createGlow(renderer, { glow }, sun) {
       u.uWave.value = strength;
       u.uWaveAt.value = distance;
     },
-    /** How much light spreads, from 0 to 1. */
-    strength(k) { last.uniforms.uAmount.value = glow.amount * k; },
+    /** How much all of this shows, from 1 to 0, where the picture is left as it is. */
+    strength(k) {
+      last.uniforms.uAmount.value = glow.amount * k;
+      last.uniforms.uEdge.value = EDGE * k;
+    },
     /** Draws a scene. The light can be left as it was in the last picture, that looks the same and costs less. */
     render(scene, camera, spread = true) {
       renderer.getDrawingBufferSize(size);

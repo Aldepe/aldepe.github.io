@@ -309,6 +309,8 @@ function finishArrival() {
   who.classList.add('on');
   start.classList.add('on');
   world.puffs.show(0);
+  // If the journey was skipped, he has not said hello yet.
+  nextAct = Math.min(nextAct, clock.getElapsed());
   state = 'idle';
 }
 
@@ -391,7 +393,7 @@ function pick(e) {
     ['die', desk.die],
     ['mug', desk.mug],
     ['dragon', dragon.group.visible ? dragon.touch : null],
-    ['flyer', flyer.touch],
+    ['dragon', flyer.touch],
     ['hero', hero.touch],
   ];
   let best = null;
@@ -420,7 +422,7 @@ stage.addEventListener('pointerdown', (e) => {
     if (name === 'mug') {
       return tryAct('coffee');
     }
-    if (name === 'dragon' || name === 'flyer') {
+    if (name === 'dragon') {
       play('sneeze');
       hearts(e.clientX, e.clientY);
       return say(tr('dragon.pet'));
@@ -900,7 +902,7 @@ function frame() {
     arrived += passed;
     world.puffs.show(1 - smooth01(arrived, 1.3, 2.2));
     if (arrived > NAME_AT) who.classList.add('on');
-    if (arrived > HELLO_AT && nextAct === Infinity) nextAct = 0;
+    if (arrived > HELLO_AT) nextAct = Math.min(nextAct, time);
     // A slow computer would show it in jumps: better to be there already.
     if (arrived > ARRIVAL || stuck > 3) finishArrival();
   }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { Vector3 } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
 import { ARRIVAL, cameraAt, dragonAt, restShot } from '../../src/intro/journey.js';
 import { heightAt } from '../../src/intro/world/shape.js';
 import { DESK_TOP } from '../../src/intro/skeleton.js';
@@ -40,6 +40,20 @@ test.each(screens)('the dragon never stops nor jumps on %s, however long the vis
     const step = dragonAt(t, a, tall).distanceTo(dragonAt(t + 1 / 60, b, tall));
     expect(step, `at ${t.toFixed(2)} s`).toBeGreaterThan(0.005);
     expect(step, `at ${t.toFixed(2)} s`).toBeLessThan(0.8);
+  }
+});
+
+test.each([['a wide screen', 0, 16 / 9], ['a phone', 1, 390 / 844]])('the dragon stays in sight on %s while the visitor waits', (_, tall, aspect) => {
+  const rest = restShot(tall);
+  const camera = new PerspectiveCamera(rest.fov, aspect);
+  camera.position.copy(rest.position);
+  camera.lookAt(rest.target);
+  camera.updateMatrixWorld();
+  const p = new Vector3();
+  for (const t of seconds(6, 30)) {
+    dragonAt(t, p, tall).project(camera);
+    expect(Math.abs(p.x), `at ${t.toFixed(2)} s`).toBeLessThan(0.95);
+    expect(Math.abs(p.y), `at ${t.toFixed(2)} s`).toBeLessThan(0.88);
   }
 });
 

@@ -59,8 +59,9 @@ const LEAD = [
   [-0.4, [-10.6, 13.9, 46]], [0.35, [-7.6, 11.4, 36]], [1.05, [-2.6, 7.2, 22]], [1.65, [0.7, 3.9, 10]], [2.15, [0.9, 2.35, 2]],
   [2.7, [-1.2, 3.1, -5]], [3.4, [-8.5, 4.6, -5.5]], [4.1, [-14, 4.7, 1.5]], [4.8, [-14.6, 4.3, 8]], [5.6, [-11, 4.2, 13]],
 ];
-// Then it flies in circles, on the side of the sky with no letters.
-const CIRCLE = { wide: [-11.6, 4.9, 7.8, 2.6, 2.8], tall: [-12.7, 2.1, 20.4, 3.4, 2.6] };
+// Then it flies in circles, in the part of the sky with no letters. Its middle, and how far it goes to the
+// sides and ahead, as the camera sees it.
+const CIRCLE = { wide: [-11.9, 3.9, 10.6, 2.3, 2.4], tall: [-12.7, 2.6, 20.4, 3.4, 2.6] };
 const LAP = 7.5;
 
 /** Where the dragon is at a second, for as long as the visitor waits. */
@@ -68,7 +69,7 @@ export function dragonAt(t, out, tall = 0) {
   const [x, y, z, wide, deep] = mix(CIRCLE.wide, CIRCLE.tall, tall);
   const turn = ((t - 5) / LAP) * Math.PI * 2 + 2.6;
   const [side, ahead] = [Math.cos(turn) * wide, Math.sin(turn) * deep];
-  out.set(x - side * 0.67 - ahead * 0.74, y + Math.sin(turn + 1) * 0.6, z - side * 0.74 + ahead * 0.67);
+  out.set(x - side * 0.83 - ahead * 0.55, y + Math.sin(turn + 1) * 0.4, z - side * 0.55 + ahead * 0.83);
   const lead = smooth((t - 4) / 1.5);
   if (lead >= 1) return out;
   const way = new Vector3(...along(LEAD, t));
