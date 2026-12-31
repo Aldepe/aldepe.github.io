@@ -2,7 +2,7 @@ import { Color } from 'three';
 import { ellipsoid, roundCone, sphere, smin, smax } from '../src/intro/sdf.js';
 import { step } from '../src/intro/headshape.js';
 import { JOINTS } from '../src/intro/dragon.js';
-import { ROOM } from '../src/intro/theme.js';
+import { THINGS } from '../src/intro/theme.js';
 
 // Bug, the pet dragon, in one piece: a big head, a round belly and short legs, like a vinyl toy.
 // Units are metres, the origin is between his feet and he faces +z. Both sides are the same.
@@ -59,7 +59,7 @@ function dragon(x, y, z) {
   return Math.min(smin(d, nearest(spikes, ax, y, z), 0.0016), horn(ax, y, z), nearest(claws.flat(), ax, y, z));
 }
 
-const { body: GREEN, belly: YELLOW, horn: HORN, spike: SPIKE, blush: BLUSH, line: LINE } = Object.fromEntries(Object.entries(ROOM.dragon).map(([k, v]) => [k, new Color(v)]));
+const { body: GREEN, belly: YELLOW, horn: HORN, spike: SPIKE, blush: BLUSH, line: LINE } = Object.fromEntries(Object.entries(THINGS.dragon).map(([k, v]) => [k, new Color(v)]));
 function paint(x, y, z) {
   const ax = Math.abs(x);
   const c = GREEN.clone();

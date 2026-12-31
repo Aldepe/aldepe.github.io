@@ -1,7 +1,7 @@
 // Paints the clouds of the intro once and saves them as pictures, so visitors do not wait for them.
 // Writes src/intro/assets/clouds.webp (a strip that goes three times around the sky) and puffs.webp (two
 // loose clouds to fly through). White is lit and grey is in the shade; the page gives them their colour.
-// Only needed after changing this file: node scripts/bake-clouds.js. BROWSER_CHANNEL=msedge uses Edge.
+// Only needed after changing this file: npm run bake:clouds. BROWSER_CHANNEL=msedge uses Edge.
 import { writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 

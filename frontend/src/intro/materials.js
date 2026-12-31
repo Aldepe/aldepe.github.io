@@ -18,7 +18,7 @@ export const KIND = Object.fromEntries(Object.keys(KINDS).map((k) => [k, k]));
 
 /** What all the materials share. The rim is set once for each hour, and the balls move with the scene. */
 export const SHARED = {
-  // The light of the window and of the monitor on the edges of hair, cloth and skin.
+  // The light of the sun and of the monitor on the edges of hair, cloth and skin.
   uRimFrom: { value: new THREE.Vector3(0, 1, 0) },
   uRimColor: { value: new THREE.Color(0) },
   uRimScreen: { value: new THREE.Vector3() },
@@ -183,7 +183,7 @@ const SHADE = /* glsl */ `
   {
     float open = 1.0 - vExtra.x;
     #if defined(UNDER) || defined(RIM)
-      // Where this point is in the room.
+      // Where this point is in the scene.
       vec3 here = cameraPosition - vViewPosition * mat3(viewMatrix);
     #endif
     #ifdef UNDER
@@ -208,7 +208,7 @@ const SHADE = /* glsl */ `
       reflectedLight.directSpecular *= 1.0 - beard * 0.75;
     #endif
     #ifdef HAIR
-      // Thin locks would catch the window like pieces of metal.
+      // Thin locks would catch the sky like pieces of metal.
       reflectedLight.indirectSpecular *= 0.28;
       reflectedLight.directSpecular *= 0.5;
     #endif

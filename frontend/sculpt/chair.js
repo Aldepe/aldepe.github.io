@@ -1,7 +1,7 @@
 import { Color, CatmullRomCurve3, Vector3 } from 'three';
 import { ellipsoid, roundCone, sphere, smin, smax } from '../src/intro/sdf.js';
 import { step } from '../src/intro/headshape.js';
-import { ROOM } from '../src/intro/theme.js';
+import { THINGS } from '../src/intro/theme.js';
 import { hoodie } from './body.js';
 import { jeans } from './legs.js';
 
@@ -68,7 +68,7 @@ const chair = (x, y, z) => Math.min(frame(x, y, z), panel(x, y, z), seat(x, y, z
 const scene = (x, y, z) => Math.min(chair(x, y, z), y > -0.08 ? hoodie(x, y, z) : 1, jeans(x, y, z));
 
 const colour = (hex) => new Color(hex);
-const [WHITE, BLUE, PIPE, WHEEL] = [ROOM.chair.frame, ROOM.chair.seat, ROOM.chair.piping, ROOM.chair.wheels].map(colour);
+const [WHITE, BLUE, PIPE, WHEEL] = [THINGS.chair.frame, THINGS.chair.seat, THINGS.chair.piping, THINGS.chair.wheels].map(colour);
 const plain = (c) => () => ({ color: c.toArray() });
 
 export const CHAIR = {

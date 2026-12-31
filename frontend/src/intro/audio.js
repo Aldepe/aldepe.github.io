@@ -188,9 +188,6 @@ export function play(name) {
         tone(f, t + 0.08 + i * 0.12 + Math.random() * 0.05, 0.09, { volume: 0.035, to: f * 1.7, attack: 0.004 });
       }
       break;
-    case 'pop':
-      tone(500, t, 0.12, { volume: 0.05, to: 900, attack: 0.005 });
-      break;
     default:
   }
 }

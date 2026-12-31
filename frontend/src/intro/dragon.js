@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { solid, material, KIND } from './materials.js';
 import { eyeTexture } from './face.js';
-import { ROOM } from './theme.js';
+import { THINGS } from './theme.js';
 
 // Bug, the little pet dragon, about the size of a hand. His body is sculpted when the site is built
 // (sculpt/dragon.js) and bends with a few bones. The eyes and the see-through wings are added here.
@@ -76,7 +76,7 @@ export function createDragon(geometry) {
   skin.castShadow = true;
   skin.receiveShadow = true;
   skin.frustumCulled = false;
-  skin.userData.line = ROOM.dragon.line;
+  skin.userData.line = THINGS.dragon.line;
   group.add(skin);
   group.updateMatrixWorld(true);
   skin.bind(new THREE.Skeleton(Object.values(bones)));
@@ -87,8 +87,8 @@ export function createDragon(geometry) {
     const wing = new THREE.Group();
     wing.position.set(side * 0.0085, 0.0385, -0.005).sub(jointAt('body'));
     wing.scale.x = side;
-    const sheet = solid(shapes.skin, KIND.clear, { color: ROOM.dragon.wing, opacity: 0.55, glow: 0.45, side: THREE.DoubleSide });
-    wing.add(sheet, solid(shapes.bones, KIND.gloss, { color: ROOM.dragon.body }));
+    const sheet = solid(shapes.skin, KIND.clear, { color: THINGS.dragon.wing, opacity: 0.55, glow: 0.45, side: THREE.DoubleSide });
+    wing.add(sheet, solid(shapes.bones, KIND.gloss, { color: THINGS.dragon.body }));
     bones.body.add(wing);
     return { wing, side };
   });

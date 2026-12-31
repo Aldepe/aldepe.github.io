@@ -17,16 +17,12 @@ export const PALETTE = {
   glass: '#ffffff',
 };
 
-// The room and the things in it, as numbers for the 3D scene. Only the coffee keeps
+// The things around him, as numbers for the 3D scene. Only the coffee keeps
 // its own brown, and his skin, hair and hoodie live in hero.js.
 const n = (c) => parseInt(c.slice(1), 16);
-export const ROOM = {
-  floor: 0xe3cda6,
+export const THINGS = {
   chair: { frame: 0xf6fbfd, seat: n(PALETTE.blue), piping: n(PALETTE.aqua), wheels: n(PALETTE.sky), line: 0x5b93ad, seatLine: 0x08405f },
-  shelf: n(PALETTE.leaf),
   books: [n(PALETTE.blue), n(PALETTE.green), n(PALETTE.sky), n(PALETTE.sun), 0xffffff, n(PALETTE.deep)],
-  strip: n(PALETTE.sky),
-  frame: 0xffffff,
   // See-through aqua plastic, with the parts inside in deep blue.
   plastic: { shell: n(PALETTE.sky), core: n(PALETTE.blue) },
   monitor: { frame: 0xf6fbfd },

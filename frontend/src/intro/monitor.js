@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { solid, KIND } from './materials.js';
 import { loft, stretch } from './shapes.js';
 import { DESK_TOP } from './skeleton.js';
-import { PALETTE, ROOM } from './theme.js';
+import { PALETTE, THINGS } from './theme.js';
 
 // The old monitor: a white frame, a see-through aqua shell with the tube inside, and a round foot.
 // Everything is made for a screen of 0.4 x 0.3 and stretched to the shape of the window.
@@ -45,14 +45,14 @@ export function createMonitor(screenTexture) {
   body.rotation.y = Math.PI;
   group.add(body);
 
-  const frame = solid(loft(frameSections(), { steps: 8 }), KIND.gloss, { color: ROOM.monitor.frame, side: THREE.DoubleSide });
+  const frame = solid(loft(frameSections(), { steps: 8 }), KIND.gloss, { color: THINGS.monitor.frame, side: THREE.DoubleSide });
   body.add(frame);
 
-  const shell = solid(loft(shellSections(), { steps: 10, capEnd: true }), KIND.clear, { color: ROOM.plastic.shell, opacity: 0.5, glow: 0.4 });
+  const shell = solid(loft(shellSections(), { steps: 10, capEnd: true }), KIND.clear, { color: THINGS.plastic.shell, opacity: 0.5, glow: 0.4 });
   shell.renderOrder = 2;
   shell.castShadow = true;
   // The tube inside, seen through the shell.
-  const tube = solid(loft([around(FRAME + 0.008, -0.012), ...backSections(-0.03)], { steps: 8, capStart: true, capEnd: true }), KIND.satin, { color: ROOM.plastic.core });
+  const tube = solid(loft([around(FRAME + 0.008, -0.012), ...backSections(-0.03)], { steps: 8, capStart: true, capEnd: true }), KIND.satin, { color: THINGS.plastic.core });
   body.add(tube, shell);
 
   const border = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.width + 0.012, SCREEN.height + 0.012), new THREE.MeshBasicMaterial({ color: PALETTE.ink }));
@@ -65,14 +65,14 @@ export function createMonitor(screenTexture) {
   body.add(screen);
 
   // Power light, sunk in the frame.
-  const power = new THREE.Mesh(new THREE.SphereGeometry(0.0036, 14, 10).scale(1, 1, 0.5), new THREE.MeshBasicMaterial({ color: ROOM.power, toneMapped: false }));
+  const power = new THREE.Mesh(new THREE.SphereGeometry(0.0036, 14, 10).scale(1, 1, 0.5), new THREE.MeshBasicMaterial({ color: THINGS.power, toneMapped: false }));
   body.add(power);
 
   // Foot: a see-through pebble with a white neck.
   const foot = new THREE.Group();
   foot.position.set(0, DESK_TOP, SCREEN.center.z + 0.11);
   const bottom = SCREEN.center.y - SCREEN.height / 2 - RIM - DESK_TOP;
-  const neck = solid(new THREE.CylinderGeometry(0.034, 0.05, bottom + 0.05, 28, 1, true).translate(0, bottom / 2 + 0.03, 0), KIND.gloss, { color: ROOM.monitor.frame });
+  const neck = solid(new THREE.CylinderGeometry(0.034, 0.05, bottom + 0.05, 28, 1, true).translate(0, bottom / 2 + 0.03, 0), KIND.gloss, { color: THINGS.monitor.frame });
   const dome = (r, h) => {
     const points = [];
     for (let i = 0; i <= 12; i++) {
@@ -82,11 +82,11 @@ export function createMonitor(screenTexture) {
     points.unshift(new THREE.Vector2(r * 0.97, 0));
     return new THREE.LatheGeometry(points, 48);
   };
-  const base = solid(dome(0.125, 0.034), KIND.clear, { color: ROOM.plastic.shell, opacity: 0.5, glow: 0.4 });
+  const base = solid(dome(0.125, 0.034), KIND.clear, { color: THINGS.plastic.shell, opacity: 0.5, glow: 0.4 });
   base.scale.z = 0.82;
   base.castShadow = true;
   base.renderOrder = 2;
-  const inside = solid(dome(0.095, 0.018), KIND.satin, { color: ROOM.plastic.core });
+  const inside = solid(dome(0.095, 0.018), KIND.satin, { color: THINGS.plastic.core });
   inside.scale.z = 0.8;
   foot.add(neck, inside, base);
   group.add(foot);

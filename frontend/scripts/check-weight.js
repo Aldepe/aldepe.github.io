@@ -8,6 +8,7 @@ const LIMITS = [
   ['styles', /^assets\/.*\.css$/, 15],
   ['character on phones', /^intro\/hero-lite\.bin$/, 700],
   ['character', /^intro\/hero\.bin$/, 1900],
+  ['clouds', /^assets\/(clouds|puffs)-.*\.webp$/, 180],
   ['share image', /^og\.jpg$/, 300],
   ['About photo', /^assets\/about-.*\.webp$/, 250],
 ];

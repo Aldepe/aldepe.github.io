@@ -4,7 +4,7 @@ import { solid, KIND } from './materials.js';
 import { loft, softBox, joined, canvasTexture } from './shapes.js';
 import { DESK_TOP, FLOOR } from './skeleton.js';
 import { t as tr } from './i18n.js';
-import { FONT, PALETTE, ROOM } from './theme.js';
+import { FONT, PALETTE, THINGS } from './theme.js';
 
 // The desk in front of him: a glossy white top, a keyboard with real keys, a mug with steam,
 // a yellow D20 and a pile of role-playing books.
@@ -64,7 +64,7 @@ function deskTop() {
     uv[i * 2 + 1] = 0.5 - p.getZ(i) / TOP.d;
   }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  const top = solid(g, KIND.gloss, { map: texture, color: ROOM.desk, roughness: 0.6, specularIntensity: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.22, under: true });
+  const top = solid(g, KIND.gloss, { map: texture, color: THINGS.desk, roughness: 0.6, specularIntensity: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.22, under: true });
   top.position.set(0, DESK_TOP - 0.0175, TOP.z);
   return top;
 }
@@ -74,7 +74,7 @@ function deskLegs() {
   const high = DESK_TOP - 0.03 - FLOOR;
   const legs = [-1, 1].flatMap((x) => [-1, 1].map((z) => new THREE.CylinderGeometry(0.026, 0.016, high, 24)
     .translate(x * (TOP.w / 2 - 0.08), FLOOR + high / 2, TOP.z + z * (TOP.d / 2 - 0.08))));
-  return solid(mergeGeometries(legs), KIND.gloss, { color: ROOM.monitor.frame });
+  return solid(mergeGeometries(legs), KIND.gloss, { color: THINGS.monitor.frame });
 }
 
 // The rows as he sees them, from far to near.
@@ -89,9 +89,9 @@ function keycap(w, d) {
 function keyboard() {
   const group = new THREE.Group();
   // The same see-through aqua plastic as the monitor.
-  const core = solid(lay(softBox(0.415, 0.137, 0.013, 0.012, 0.005, 5)), KIND.satin, { color: ROOM.plastic.core, under: true });
+  const core = solid(lay(softBox(0.415, 0.137, 0.013, 0.012, 0.005, 5)), KIND.satin, { color: THINGS.plastic.core, under: true });
   core.position.y = 0.0095;
-  const shell = solid(lay(softBox(0.446, 0.168, 0.023, 0.022, 0.009, 6)), KIND.clear, { color: ROOM.plastic.shell, opacity: 0.42, glow: 0.35 });
+  const shell = solid(lay(softBox(0.446, 0.168, 0.023, 0.022, 0.009, 6)), KIND.clear, { color: THINGS.plastic.shell, opacity: 0.42, glow: 0.35 });
   shell.renderOrder = 1;
   shell.castShadow = true;
   shell.position.y = 0.0115;
@@ -116,7 +116,7 @@ function keyboard() {
   place(0, 0.069, 0.19);
   const turned = new THREE.Group();
   turned.rotation.y = Math.PI;
-  const caps = solid(mergeGeometries(keys), KIND.satin, { color: ROOM.keys, under: true });
+  const caps = solid(mergeGeometries(keys), KIND.satin, { color: THINGS.keys, under: true });
   const sheet = canvasTexture(cells * 48, ROWS.length * 48, (ctx) => {
     ctx.fillStyle = '#ffffff';
     ctx.font = `600 34px ${FONT}`;
@@ -153,11 +153,11 @@ function mug() {
   const { position, uv } = cup.attributes;
   for (let i = 0; i < uv.count; i++) uv.setY(i, i % profile.length < 9 ? position.getY(i) / 0.09 : 0.01);
   const body = solid(cup, KIND.gloss, { map: mugPrint(), roughness: 0.3 });
-  body.userData.line = ROOM.mugLine;
+  body.userData.line = THINGS.mugLine;
   group.add(body);
   const bend = new THREE.CatmullRomCurve3([[0.034, 0.073], [0.05, 0.076], [0.063, 0.063], [0.063, 0.036], [0.05, 0.02], [0.034, 0.021]].map(([x, y]) => new THREE.Vector3(x, y, 0)));
-  const handle = solid(new THREE.TubeGeometry(bend, 28, 0.0058, 12), KIND.gloss, { color: ROOM.mug, roughness: 0.3 });
-  handle.userData.line = ROOM.mugLine;
+  const handle = solid(new THREE.TubeGeometry(bend, 28, 0.0058, 12), KIND.gloss, { color: THINGS.mug, roughness: 0.3 });
+  handle.userData.line = THINGS.mugLine;
   group.add(handle);
   const coffee = solid(lay(new THREE.CircleGeometry(0.0333, 32)), KIND.satin, { color: 0x4a2614, roughness: 0.4, specularIntensity: 0.35 });
   coffee.position.y = 0.078;
@@ -229,7 +229,7 @@ function d20() {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.computeVertexNormals();
   const die = solid(g, KIND.gloss, { map: d20Sheet(), roughness: 0.3 });
-  die.userData.line = ROOM.dieLine;
+  die.userData.line = THINGS.dieLine;
   return die;
 }
 
@@ -294,9 +294,9 @@ function books() {
   const group = new THREE.Group();
   let y = 0;
   for (const [w, h, d, color, turn, title] of [
-    [0.15, 0.03, 0.2, ROOM.books[0], 0.1],
-    [0.14, 0.025, 0.19, ROOM.books[1], -0.08],
-    [0.13, 0.022, 0.18, ROOM.books[5], 0.2, tr('poster')],
+    [0.15, 0.03, 0.2, THINGS.books[0], 0.1],
+    [0.14, 0.025, 0.19, THINGS.books[1], -0.08],
+    [0.13, 0.022, 0.18, THINGS.books[5], 0.2, tr('poster')],
   ]) {
     const b = book(w, h, d, color, title);
     b.position.y = y;
