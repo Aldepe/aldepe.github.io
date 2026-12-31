@@ -14,6 +14,7 @@ const dot = (id) => `<span class="dot" style="--dark:${COLOURS[id][0]};--light:$
 
 const bar = document.createElement('div');
 bar.id = 'bar';
+bar.inert = true;
 bar.innerHTML = `
   <button type="button" class="start-button" aria-haspopup="true" aria-expanded="false" aria-controls="start-menu"><i class="start-orb"></i>${escape(tr('bar.start'))}</button>
   <nav id="start-menu" hidden aria-label="${escape(tr('bar.sections'))}">

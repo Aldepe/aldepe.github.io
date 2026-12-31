@@ -26,6 +26,12 @@ test('Escape goes straight to the desktop, also while it loads', async ({ page }
   expect(errors).toEqual([]);
 });
 
+test('if the scripts do not arrive there is a way out', async ({ page }) => {
+  await page.route('**/scene-*.js', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toContainText('could not be loaded');
+});
+
 test('the mug can be touched without starting', async ({ page }) => {
   await page.goto('/?lang=en&light');
   const start = page.locator('#start');

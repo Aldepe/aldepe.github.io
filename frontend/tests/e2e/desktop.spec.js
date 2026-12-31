@@ -2,13 +2,18 @@
 import { expect, test } from '@playwright/test';
 import { SECTIONS, collectErrors, open } from './helpers.js';
 
-test('a link to a section does not download the 3D', async ({ page }) => {
-  const asked = [];
-  page.on('request', (request) => asked.push(request.url()));
-  await open(page, 'cv');
-  await page.waitForLoadState('networkidle');
-  expect(asked.filter((url) => /scene-|hero|puffs/.test(url))).toEqual([]);
-});
+// These tests run without a graphics card, so the home page starts on the desktop too.
+for (const address of ['/?lang=en#/about', '/?lang=en']) {
+  test(`${address} opens About me and does not download the 3D`, async ({ page }) => {
+    const asked = [];
+    page.on('request', (request) => asked.push(request.url()));
+    await page.goto(address);
+    await expect(page.locator('.about-head')).toBeVisible();
+    await expect(page.locator('#first')).toHaveCount(0);
+    await page.waitForLoadState('networkidle');
+    expect(asked.filter((url) => /scene-|hero|puffs/.test(url))).toEqual([]);
+  });
+}
 
 test('the desktop changes by day, at sunset and at night', async ({ page }) => {
   const errors = collectErrors(page);

@@ -19,6 +19,8 @@ background.style.background = plain(WALLPAPERS[period]);
 const menu = document.createElement('nav');
 menu.id = 'menu';
 menu.setAttribute('aria-label', 'AldepeOS');
+// Nobody can get to it until the desktop shows. The taskbar and the windows do the same.
+menu.inert = true;
 menu.innerHTML = SECTIONS.map((id, i) => {
   const [dark, light] = COLOURS[id];
   return `<a href="#/${id}" style="--i:${i};--dark:${dark};--light:${light}"><i class="tile"></i><span>${tr(`sec.${id}`)}</span></a>`;
@@ -34,6 +36,8 @@ export const wallpaper = createWallpaper(WALLPAPERS[period]);
 if (wallpaper) background.append(wallpaper.canvas);
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+/** Without a graphics card, or when the visitor asks for less movement, there is no intro. */
+export const hasIntro = Boolean(wallpaper) && !calm.matches;
 const phone = matchMedia('(max-width: 820px)');
 const seconds = () => performance.now() / 1000;
 
@@ -101,6 +105,7 @@ export async function showDesktop(after = 0) {
   shown = true;
   document.getElementById('first')?.remove();
   document.body.classList.add('desk-on');
+  document.querySelectorAll('body > [inert]').forEach((part) => (part.inert = false));
   iconOf(SECTIONS[0]).focus({ preventScroll: true });
   setTimeout(() => window.dispatchEvent(new Event('aldepe:desktop')), after);
   if (!await ready) return;

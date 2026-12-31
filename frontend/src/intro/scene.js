@@ -9,7 +9,7 @@ import { createWorld, loadClouds } from './world/world.js';
 import { ARRIVAL, cameraAt, dragonAt, diveShot, restShot } from './journey.js';
 import { createGlow } from './glow.js';
 import { createDive, DIVE } from './dive.js';
-import { toggleSound, play, sound } from './audio.js';
+import { toggleSound, play, prepareSound, sound } from './audio.js';
 import { say, placeBubble, hideBubble, shout, confetti } from './fx.js';
 import { createChair } from './chair.js';
 import { createMonitor, SCREEN } from './monitor.js';
@@ -60,7 +60,7 @@ const dpr = Math.min(window.devicePixelRatio || 1, light ? 1.5 : 2);
 // Without WebGL there is no scene, and the site starts on the desktop. The same without a graphics card,
 // as in the virtual desktops of some companies: each frame would take seconds.
 let renderer = null;
-if (wallpaper) try {
+try {
   // With the glow the edges are smoothed before they get to the canvas (glow.js).
   renderer = new THREE.WebGLRenderer({ antialias: light, failIfMajorPerformanceCaveat: true, preserveDrawingBuffer: import.meta.env.DEV && params.has('debug') });
   renderer.setPixelRatio(dpr);
@@ -83,7 +83,7 @@ function moving(canvas) {
 }
 // The monitor has the background of the page, the same canvas that takes over at the end, and in front of it
 // what he is doing.
-const wallpaperTexture = wallpaper && moving(wallpaper.canvas);
+const wallpaperTexture = moving(wallpaper.canvas);
 const screenCanvas = document.createElement('canvas');
 const screenCtx = screenCanvas.getContext('2d');
 const screenTexture = moving(screenCanvas);
@@ -195,7 +195,7 @@ function resize() {
   screenCanvas.width = Math.round(width * screenScale);
   screenCanvas.height = Math.round(height * screenScale);
   if (state === 'dive') fitWallpaper();
-  else wallpaper?.fit(width * (BEHIND / longest), height * (BEHIND / longest));
+  else wallpaper.fit(width * (BEHIND / longest), height * (BEHIND / longest));
   monitor?.fit(camera.aspect);
   sharpen(sharp);
 }
@@ -228,11 +228,11 @@ function showPage(skip = false) {
   root.classList.add('done');
   // The icons come up first, and then the first window.
   showDesktop(skip ? 0 : 450);
-  // The graphics card gets back the memory of the island, once nothing is being prepared.
-  loading.then(() => {
+  // The graphics card gets back the memory of the island, once everything is quiet.
+  loading.then(() => setTimeout(() => {
     renderer?.dispose();
     renderer?.forceContextLoss();
-  });
+  }, 5000));
 }
 
 
@@ -978,6 +978,7 @@ async function loadScene() {
     resize();
     refreshWallpaper();
     refreshScreen();
+    prepareSound();
     await rehearse();
     if (state === 'done') return;
     state = 'arrival';
@@ -992,7 +993,7 @@ async function loadScene() {
     showPage(true);
   }
 }
-if (!renderer || matchMedia('(prefers-reduced-motion: reduce)').matches) showPage(true);
+if (!renderer) showPage(true);
 else loading = loadScene();
 
 // Test hooks, only while developing.

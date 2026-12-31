@@ -2,7 +2,10 @@
 #desktop, #desktop canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
 #desktop canvas { opacity: 0; }
 #desktop canvas.on { opacity: 1; transition: opacity .6s; }
-body:not(.desk-on) #desktop, body:not(.desk-on) #menu { visibility: hidden; }
+/* During the intro everything is already there, under the background, where nobody sees it. Drawing it all for the
+   first time at the end stopped the picture. */
+body:not(.desk-on) :is(#menu, #bar, #windows) { z-index: -1; }
+body:not(.desk-on) :is(#bar, #windows) *, body:not(.desk-on) :is(#bar, #windows) *::before, body:not(.desk-on) :is(#bar, #windows) *::after { animation: none; }
 
 /* One column that shrinks on low screens, and more columns if that is not enough. */
 #menu {
@@ -10,7 +13,7 @@ body:not(.desk-on) #desktop, body:not(.desk-on) #menu { visibility: hidden; }
   position: fixed; left: 10px; top: 12px; height: calc(100dvh - 60px); display: grid; grid: repeat(auto-fill, calc(var(--tile) + 28px)) / auto-flow 112px;
   font-family: var(--font); pointer-events: none;
 }
-#menu a { display: grid; justify-items: center; align-content: start; gap: 4px; color: #fff; text-decoration: none; outline: none; pointer-events: auto; }
+#menu a { display: grid; justify-items: center; align-content: start; gap: 4px; color: #fff; text-decoration: none; pointer-events: auto; }
 #menu span { font: 600 14px/1.2 var(--font); text-align: center; text-shadow: 0 1px 2px var(--ink), 0 0 5px rgb(6 58 85 / 90%), 0 0 12px rgb(6 58 85 / 80%); }
 
 /* A glossy tile with the colour of its section. */
@@ -20,15 +23,17 @@ body:not(.desk-on) #desktop, body:not(.desk-on) #menu { visibility: hidden; }
   box-shadow: 0 9px 20px rgb(3 40 64 / 34%), inset 0 -8px 16px rgb(255 255 255 / 30%), inset 0 0 0 1px rgb(255 255 255 / 25%);
   transition: transform .35s cubic-bezier(.2, 1.4, .4, 1), box-shadow .35s;
 }
-.tile canvas { width: 66%; height: 66%; filter: drop-shadow(0 2px 3px rgb(0 40 70 / 45%)); }
-#menu a:hover .tile, #menu a:focus-visible .tile { transform: translateY(-5px) rotate(-4deg) scale(1.12); box-shadow: 0 18px 28px rgb(3 40 64 / 36%), 0 0 30px var(--light), inset 0 -8px 16px rgb(255 255 255 / 40%); }
+.tile canvas { width: 74%; height: 74%; }
+/* A finger does not hover: without this the icon would stay raised after a press. */
+@media (hover: hover) { #menu a:hover .tile { transform: translateY(-5px) rotate(-4deg) scale(1.12); box-shadow: 0 18px 28px rgb(3 40 64 / 36%), 0 0 30px var(--light), inset 0 -8px 16px rgb(255 255 255 / 40%); } }
 #menu a:active .tile { transform: scale(.94); }
-/* White next to dark blue, so it shows by day and by night. */
+/* White next to dark blue, so it shows by day and by night. The mark goes around the tile and not around it all. */
+#menu a:focus-visible { outline: none; box-shadow: none; }
 #menu a:focus-visible .tile { outline: 3px solid #fff; outline-offset: 3px; }
 #menu a:focus-visible span { border-radius: 9px; padding: 0 8px; margin: 0 -8px; background: var(--deep); }
 
-/* They come up one after another, like bubbles. */
-.desk-on #menu a { animation: surface .6s calc(var(--i) * 45ms) cubic-bezier(.2, 1.4, .4, 1) both; }
+/* They come up one after another, like bubbles. The first one waits a bit: right after the intro there is a lot to do. */
+.desk-on #menu a { animation: surface .6s calc(var(--i) * 45ms + 120ms) cubic-bezier(.2, 1.4, .4, 1) both; }
 @keyframes surface { from { opacity: 0; transform: translateY(46px) scale(.3); } }
 
 /* Phones: three columns, over the sky. */

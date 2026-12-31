@@ -25,12 +25,6 @@ test('a section that fails offers to try again', async ({ page }) => {
   await expect(page.locator('.cv-head')).toBeVisible();
 });
 
-test('if the scripts do not arrive there is a way out', async ({ page }) => {
-  await page.route('**/scene-*.js', (route) => route.abort());
-  await page.goto('/');
-  await expect(page.getByRole('alert')).toContainText('could not be loaded');
-});
-
 test('without JavaScript the CV can still be read', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();

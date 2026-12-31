@@ -11,6 +11,11 @@ let musicGain = null;
 let musicTimer = 0;
 export const sound = { on: readSaved(KEY) !== 'off' };
 
+/** Gets it ready, which can take a third of a second. The intro does it while it loads, so the first press does not stop. */
+export function prepareSound() {
+  if (sound.on && !ctx) setup();
+}
+
 function setup() {
   ctx = new AudioContext();
   // Everything goes through a warm low-pass and a gentle compressor, so nothing sounds sharp.

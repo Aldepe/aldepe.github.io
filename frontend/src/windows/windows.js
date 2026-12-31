@@ -9,6 +9,7 @@ import { VIEWS } from './views.js';
 
 const layer = document.createElement('div');
 layer.id = 'windows';
+layer.inert = true;
 layer.innerHTML = `
   <section class="win" tabindex="-1" role="dialog" hidden>
     <header class="win-head">
@@ -65,6 +66,18 @@ function jumpOut(id) {
   light.className = 'win-light';
   win.append(light);
   play(light, [{ transform: 'translateX(-130%) skewX(-18deg)' }, { transform: 'translateX(-130%) skewX(-18deg)', offset: 0.25 }, { transform: 'translateX(330%) skewX(-18deg)' }], 1200, 'ease-in-out').then(() => light.remove());
+}
+
+/** Draws a section once under the intro, where nobody sees it, so its data, its pictures and its effects are ready. */
+export async function rehearse(id) {
+  const view = await render(id);
+  await Promise.all([...view.querySelectorAll('img')].map((img) => img.decode().catch(() => {})));
+  if (current !== null) return;
+  dress(id);
+  body.replaceChildren(view);
+  win.hidden = false;
+  await wait(400);
+  if (current === null) win.hidden = true;
 }
 
 /** Shows a section in the window, opening the window if it was closed. */

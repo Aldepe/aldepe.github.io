@@ -1,6 +1,6 @@
 # ADR-0024: The desktop follows the time of day
 
-- **Status:** Accepted
+- **Status:** Accepted. How the background is drawn is replaced by ADR-0028
 - **Date:** 2026-12-23
 
 ## Context

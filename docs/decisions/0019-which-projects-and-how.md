@@ -1,6 +1,6 @@
 # ADR-0019: Which projects are shown, and with what picture
 
-- **Status:** Accepted
+- **Status:** Accepted. The cards are replaced by the carousel of ADR-0028
 - **Date:** 2026-12-22
 
 ## Context

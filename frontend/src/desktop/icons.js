@@ -126,13 +126,20 @@ export function drawIcon(ctx, id, x, y, s) {
   ctx.restore();
 }
 
-/** The icon as a picture for the page, twice as big as it is seen so it stays sharp. */
+/**
+ * The icon as a picture for the page, twice as big as it is seen so it stays sharp. Its shadow is part of the picture:
+ * as a style it had to be worked out again each time that the icon moved.
+ */
 export function iconPicture(id, size) {
+  const icon = document.createElement('canvas');
   const canvas = document.createElement('canvas');
-  const edge = 3;
-  canvas.width = canvas.height = (size + edge * 2) * 2;
+  const edge = Math.round(size * 0.12);
+  icon.width = icon.height = canvas.width = canvas.height = (size + edge * 2) * 2;
+  const draw = icon.getContext('2d');
+  draw.scale(2, 2);
+  drawIcon(draw, id, edge, edge, size);
   const ctx = canvas.getContext('2d');
-  ctx.scale(2, 2);
-  drawIcon(ctx, id, edge, edge, size);
+  Object.assign(ctx, { shadowColor: 'rgba(3, 40, 64, 0.45)', shadowBlur: size * 0.14, shadowOffsetY: size * 0.08 });
+  ctx.drawImage(icon, 0, 0);
   return canvas;
 }

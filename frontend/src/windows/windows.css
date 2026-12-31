@@ -30,7 +30,7 @@
 .win-head h2 { position: relative; z-index: 1; font: 700 calc(var(--head) * .3)/1.1 var(--font); letter-spacing: -.01em; color: #fff; text-shadow: 0 2px 3px rgb(3 40 64 / 55%), 0 0 18px var(--dark), 0 0 18px var(--dark); }
 /* On yellow, white cannot be read. */
 .win:is([data-section='recs'], [data-section='contact']) h2 { color: var(--ink); text-shadow: 0 1px 0 rgb(255 255 255 / 70%), 0 0 16px var(--light); }
-.win-icon { position: relative; z-index: 1; flex: none; width: calc(var(--head) * .68); aspect-ratio: 1; filter: drop-shadow(0 9px 10px rgb(3 40 64 / 40%)); animation: bob 5s 1s ease-in-out infinite; }
+.win-icon { position: relative; z-index: 1; flex: none; width: calc(var(--head) * .8); aspect-ratio: 1; margin: 0 calc(var(--head) * -.06); animation: bob 5s 1s ease-in-out infinite; }
 .win-icon canvas { width: 100%; height: 100%; animation: hop .7s .1s cubic-bezier(.2, 1.7, .4, 1) both; }
 @keyframes hop { from { opacity: 0; transform: scale(.3) rotate(-30deg); } }
 @keyframes bob { 50% { transform: translateY(-5px) rotate(2deg); } }
@@ -43,7 +43,7 @@
 @keyframes float { to { transform: translateY(calc(var(--head) * -1 - 50px)); } }
 
 .win-close { position: absolute; z-index: 2; top: 14px; right: 16px; width: 40px; height: 40px; cursor: pointer; border-radius: 50%; border: 2px solid #fff; background: linear-gradient(#fff, rgb(255 255 255 / 72%)); color: var(--ink); box-shadow: 0 3px 10px rgb(3 40 64 / 30%); transition: transform .2s; }
-.win-close:hover { background: linear-gradient(#ffd0c6, #f07a63 50%, var(--coral) 51%, #f07a63); color: #fff; transform: rotate(90deg); }
+@media (hover: hover) { .win-close:hover { background: linear-gradient(#ffd0c6, #f07a63 50%, var(--coral) 51%, #f07a63); color: #fff; transform: rotate(90deg); } }
 .win-close::before, .win-close::after { content: ''; position: absolute; left: 50%; top: 50%; width: 17px; height: 3.5px; border-radius: 2px; background: currentColor; }
 .win-close::before { transform: translate(-50%, -50%) rotate(45deg); }
 .win-close::after { transform: translate(-50%, -50%) rotate(-45deg); }
@@ -71,7 +71,7 @@
 .about-photo { margin: -20px calc(var(--edge) * -1) 0; height: clamp(120px, 25vh, 200px); overflow: hidden; }
 .about-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 64% 46%; animation: drift 18s ease-in-out infinite alternate; }
 @keyframes drift { from { transform: scale(1.08) translateX(1.5%); } to { transform: scale(1.14) translateX(-1.5%); } }
-.about-head { position: relative; margin: -34px 0 0; padding: 12px 16px; border-radius: 12px; border: 2px solid #fff; background: rgb(255 255 255 / 85%); backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgb(6 58 85 / 20%); }
+.about-head { position: relative; margin: -34px 0 0; padding: 12px 16px; border-radius: 12px; border: 2px solid #fff; background: rgb(255 255 255 / 92%); box-shadow: 0 6px 18px rgb(6 58 85 / 20%); }
 .about-head h3 { margin: 0; font: 600 26px var(--font); }
 .about-role { color: var(--deep); }
 .about-city::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--leaf); box-shadow: 0 0 0 3px rgb(142 224 103 / 35%); }
@@ -239,10 +239,10 @@ a.aero.looking-go { display: inline-block; margin-top: 16px; padding: 8px 22px; 
 /* Taskbar: Start menu, Intro, sound, Contact button, languages and clock. Only on the desktop. */
 #bar {
   position: fixed; inset: auto 0 0; z-index: 16; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 16px 0 6px; color: #fff; font: 600 15px var(--font);
-  background: linear-gradient(rgb(191 241 255 / 75%), #1d8fb8 7%, #0b5f86 49%, #06405f 51%, #0b6f94); box-shadow: 0 -6px 24px rgb(3 40 64 / 30%); animation: bar-up .5s cubic-bezier(.2, .9, .3, 1.1) both;
+  background: linear-gradient(rgb(191 241 255 / 75%), #1d8fb8 7%, #0b5f86 49%, #06405f 51%, #0b6f94); box-shadow: 0 -6px 24px rgb(3 40 64 / 30%);
 }
+.desk-on #bar { animation: bar-up .5s cubic-bezier(.2, .9, .3, 1.1) both; }
 @keyframes bar-up { from { transform: translateY(100%); } }
-body:not(.desk-on) #bar { display: none; }
 .start-button { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 16px 0 6px; margin-right: auto; cursor: pointer; border: 0; border-radius: 20px; background: none; color: inherit; font: inherit; }
 .start-button:hover, .start-button[aria-expanded='true'] { background: rgb(255 255 255 / 20%); }
 .start-orb { position: relative; width: 29px; height: 29px; border-radius: 50%; border: 2px solid #fff; background: radial-gradient(circle at 35% 28%, #fff, var(--leaf) 42%, var(--green)); }

@@ -22,12 +22,13 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0016](0016-sections-as-floating-windows.md) | The sections open as floating windows on the desktop (window behaviour replaced by 0020) |
 | [0017](0017-sections-that-sell-the-developer.md) | New set of sections, named plainly |
 | [0018](0018-linkedin-api-job-and-recommendation.md) | ~~LinkedIn posts through the official API~~ (withdrawn by 0021), what I am looking for, first recommendation |
-| [0019](0019-which-projects-and-how.md) | Which projects are shown, and with what picture |
+| [0019](0019-which-projects-and-how.md) | Which projects are shown, and with what picture (cards replaced by a carousel in 0028) |
 | [0020](0020-one-centered-window.md) | One window, always in the middle, and a button back to the intro |
 | [0021](0021-no-linkedin-section.md) | No LinkedIn section |
 | [0022](0022-quality-gates-and-measuring.md) | Publish only what passes the tests, hourly check with alerts, and visit counts without cookies |
 | [0023](0023-career-path-in-the-cv.md) | The career path as a climb up a hill, inside the CV |
-| [0024](0024-desktop-by-time-of-day.md) | The desktop follows the time of day |
+| [0024](0024-desktop-by-time-of-day.md) | The desktop follows the time of day (how it is drawn, replaced by 0028) |
 | [0025](0025-projects-with-private-code.md) | Projects with private code are written by hand |
 | [0026](0026-glossy-3d-look.md) | A glossy 3D look for the intro, with real light (the light of the room replaced by 0027) |
 | [0027](0027-open-air-intro.md) | The intro happens on an island in the open air |
+| [0028](0028-brighter-desktop.md) | A brighter desktop, painted by the graphics card, and projects in a carousel |
