@@ -96,7 +96,7 @@
 /* Big words for a 20 or a 1: yellow is kept for what matters. */
 .shout { position: fixed; z-index: 9; left: 50%; top: 40%; font-size: 72px; font-weight: 800; pointer-events: none; white-space: nowrap; -webkit-text-stroke: 2px #fff; paint-order: stroke fill; }
 .shout.crit { color: var(--sun); text-shadow: 0 4px 0 #c99400, 0 0 30px rgb(255 210 58 / 80%); }
-.shout.fail { color: var(--coral); text-shadow: 0 4px 0 #8a2a19, 0 0 30px rgb(232 85 60 / 60%); }
+.shout.fail { color: #fff; text-shadow: 0 4px 0 var(--blue), 0 0 4px var(--blue), 0 0 26px rgb(11 127 207 / 75%); }
 .confetti { position: fixed; top: 0; z-index: 9; pointer-events: none; border-radius: 50%; border: 1px solid rgb(255 255 255 / 80%); }
 .heart { position: fixed; z-index: 9; color: var(--coral); font-size: 22px; pointer-events: none; text-shadow: 0 0 6px #fff; }
 /* On upright screens the name goes in the middle of the sky and the button at the bottom. */

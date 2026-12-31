@@ -26,9 +26,9 @@ const CONTENT = {
   ca: {
     about: [
       "Hola, sóc l'Álvaro. Sóc enginyer informàtic: vaig estudiar Enginyeria Informàtica a La Salle Barcelona i després hi vaig fer el màster en Desenvolupament i Arquitectura de Programari.",
-      "Des del 2023 faig programari per a bancs, en projectes per a CaixaBank i Unicaja. És un entorn exigent: les coses han de funcionar sempre, i quan alguna cosa falla cal trobar el perquè de pressa.",
-      "El que més em defineix és que m'agrada treballar amb negoci. M'assec amb les persones que faran servir el que construeixo, entenc què necessiten de debò i ho converteixo en alguna cosa que funciona. En el meu últim projecte vaig ser el contacte tècnic principal amb el client: recollia el que demanaven, ho concretava i ho portava fins al final.",
-      "M'agrada fer-me càrrec de les coses de principi a fi, aprendre ràpid i deixar la feina millor de com me la vaig trobar.",
+      "Des del 2023 faig programari per a bancs, en projectes per a CaixaBank i Unicaja. És un entorn exigent: les coses han de funcionar sempre, i quan alguna cosa falla cal trobar-ne ràpidament el perquè.",
+      "El que més em defineix és que m'agrada treballar amb la part de negoci. M'assec amb les persones que faran servir el que construeixo, entenc què necessiten de debò i ho converteixo en alguna cosa que funciona. En el meu últim projecte vaig ser el contacte tècnic principal amb el client: recollia el que demanaven, ho concretava i ho portava fins al final.",
+      "M'agrada fer-me càrrec de les coses de principi a fi, aprendre amb rapidesa i deixar la feina millor de com me la vaig trobar.",
     ],
     looking: {
       lead: 'Busco el meu proper equip. Si creus que puc encaixar en el teu, en parlem.',
@@ -46,9 +46,9 @@ const CONTENT = {
   es: {
     about: [
       'Hola, soy Álvaro. Soy ingeniero informático: estudié Ingeniería Informática en La Salle Barcelona y después hice allí el máster en Desarrollo y Arquitectura de Software.',
-      'Desde 2023 hago software para bancos, en proyectos para CaixaBank y Unicaja. Es un entorno exigente: las cosas tienen que funcionar siempre, y cuando algo falla hay que encontrar el porqué rápido.',
-      'Lo que más me define es que me gusta trabajar con negocio. Me siento con las personas que van a usar lo que construyo, entiendo qué necesitan de verdad y lo convierto en algo que funciona. En mi último proyecto fui el contacto técnico principal con el cliente: recogía lo que pedían, lo aterrizaba y lo llevaba hasta el final.',
-      'Me gusta hacerme cargo de las cosas de principio a fin, aprender rápido y dejar el trabajo mejor de lo que me lo encontré.',
+      'Desde 2023 hago software para bancos, en proyectos para CaixaBank y Unicaja. Es un entorno exigente: las cosas tienen que funcionar siempre, y cuando algo falla hay que encontrar rápidamente el porqué.',
+      'Lo que más me define es que me gusta trabajar con la parte de negocio. Me siento con las personas que van a usar lo que construyo, entiendo qué necesitan de verdad y lo convierto en algo que funciona. En mi último proyecto fui el contacto técnico principal con el cliente: recogía lo que pedían, lo aterrizaba y lo llevaba hasta el final.',
+      'Me gusta hacerme cargo de las cosas de principio a fin, aprender con rapidez y dejar el trabajo mejor de lo que me lo encontré.',
     ],
     looking: {
       lead: 'Busco mi próximo equipo. Si crees que puedo encajar en el tuyo, hablemos.',
