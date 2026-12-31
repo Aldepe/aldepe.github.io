@@ -1,0 +1,140 @@
+1 of 14
+Taverna
+
+A campaign manager and virtual tabletop to play D&D with my friends from the browser. The map, the character sheets, the dice and the fights move at once on everybody's screen, and what the game master hides never leaves the server. The back end is Spring Boot with hexagonal modules, WebSocket and PostgreSQL; the web is Angular, with the map and the dice in 3D.
+
+Java
+TypeScript
+Last change: Dec 2026
+
+API code Web code
+
+2 of 14
+Poultry shop accounts
+
+An app to help my parents with the accounts of their poultry shop. Each sale and expense is written down on a big keypad, from the computer or the phone, and the total of the day is always in sight. It has a Spring Boot API with hexagonal architecture, an Angular website and sign-in with a code from the phone.
+
+Java
+Angular
+PostgreSQL
+Private code
+
+3 of 14
+Rumbo
+
+An app to run my job search. It scores each offer and says why, keeps what I have sent and tells me what to do today. It connects to Gmail and Google Calendar, and nothing goes out in my name until I approve it. It runs on my own computer, with Spring Boot, SQLite and Angular.
+
+Java
+Angular
+SQLite
+Private code
+
+4 of 14
+Ostraka
+
+A mobile web app to play a week of photo challenges with a few friends. The rules are a single function, the same one on the server and in the demo, and each challenge is described with data. What a player must not see never leaves the server. I am building it now, with Angular, Supabase and Cloudflare.
+
+TypeScript
+Last change: Dec 2026
+
+Code
+
+5 of 14
+aldepe.github.io
+
+This website. A Spring Boot backend with hexagonal architecture gathers my CV and my GitHub projects and exports them; the front end opens with a hand-made 3D intro and turns into a 2000s-style desktop.
+
+JavaScript
+Last change: Dec 2026
+
+Code
+
+6 of 14
+workout-api
+
+An API to log workouts, built with Django REST Framework, PostgreSQL, Redis and Celery. It is ready for real traffic: repeated requests never save a workout twice, there are request limits and the slow answers are cached.
+
+Python
+Last change: Dec 2026
+
+Code
+
+7 of 14
+workout-web
+
+The web app for workout-api, made with Flutter Web: workout history, a form to log new ones safely even if you press twice, and statistics.
+
+Dart
+Last change: Dec 2026
+
+Code
+
+8 of 14
+workout-lab
+
+A visual lab that puts workout-api under pressure and shows, live, how its request limits, duplicate protection, cache and retries behave.
+
+Dart
+Last change: Dec 2026
+
+Code
+
+9 of 14
+Aldepe VTT
+
+A virtual tabletop for fantasy role-playing campaigns, made with React, TypeScript and Supabase. Character sheets, lore wiki, notes, inventory and a tactical battle map with zoom, grid and tokens, with separate permissions for the game master and the players.
+
+TypeScript
+Last change: Jun 2026
+
+See it live Code
+
+10 of 14
+Archivo Infernal
+
+The archive of a role-playing campaign: a timeline of events, a lore library, notes, character stats and a battlefield, with Supabase for accounts and data. It imports everything the group had written in Notion and spreadsheets.
+
+JavaScript
+Last change: Jun 2026
+
+Code
+
+11 of 14
+Game night calendar
+
+A calendar for a group of friends to find the day to play: everyone marks when they are free and the app suggests the best sessions. It sends email reminders and Discord messages through Supabase functions.
+
+JavaScript
+Last change: Jun 2026
+
+Code
+
+12 of 14
+Aldepe Cards
+
+A collectible card game for friends: open packs with an animated reveal, build a collection and trade cards. Admins create their own cards and packs; it runs on Supabase or in a local demo mode.
+
+JavaScript
+Last change: May 2026
+
+See it live Code
+
+13 of 14
+alea-pokemon
+
+A technical test: a Spring Boot WebFlux API that reads the public PokéAPI and returns the heaviest, tallest and most experienced Pokémon. It validates its input, explains its errors clearly and has tests that cover over 90% of the code.
+
+Java
+Last change: Mar 2026
+
+Code
+
+14 of 14
+Habit-Tracker
+
+A habit tracker made in the master's System Design course, with NestJS and TypeScript. The code is split into modules (habits and social) with hexagonal architecture and its own tests.
+
+TypeScript
+Last change: Apr 2024
+
+Code

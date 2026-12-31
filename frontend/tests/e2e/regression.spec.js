@@ -18,3 +18,16 @@ for (const section of SECTIONS) {
     await expect(body).toMatchAriaSnapshot({ name: `${section}.aria.yml` });
   });
 }
+
+// Only one project is in sight at a time, so the carousel goes all the way round.
+test('what is said about each project has not changed', async ({ page }) => {
+  await open(page, 'projects');
+  const total = await page.locator('.flow-card').count();
+  const said = [];
+  for (let i = 1; i <= total; i++) {
+    await expect(page.locator('.flow-what .hidden')).toHaveText(`${i} of ${total}`);
+    said.push(await page.locator('.flow-what').innerText());
+    await page.getByRole('button', { name: 'Next project' }).click();
+  }
+  expect(`${said.join('\n\n')}\n`).toMatchSnapshot('projects.txt');
+});
