@@ -7,35 +7,47 @@ import { chance } from './shape.js';
 
 export const SIZE = 256;
 
-const wrap = (n, size) => ((n % size) + size) % size;
-
-/** Random waves that repeat after some cells. */
-function octave(cells, seed) {
-  const corner = (x, y) => chance(wrap(y, cells) * cells + wrap(x, cells), seed);
-  return (x, y) => {
-    const [px, py] = [(x / SIZE) * cells, (y / SIZE) * cells];
-    const [i, j] = [Math.floor(px), Math.floor(py)];
-    const [u, v] = [px - i, py - j].map((t) => t * t * (3 - 2 * t));
-    const row = (k) => corner(i, k) + (corner(i + 1, k) - corner(i, k)) * u;
-    return row(j) + (row(j + 1) - row(j)) * v;
-  };
+/** Adds random waves that repeat after some cells to a number for each point. */
+function addWaves(out, cells, seed, amount) {
+  const corners = Float64Array.from({ length: cells * cells }, (_, i) => chance(i, seed));
+  // For each row or column: the cells before and after it, and how close it is to the second one.
+  const axis = Array.from({ length: SIZE }, (_, n) => {
+    const at = (n / SIZE) * cells;
+    const cell = Math.floor(at);
+    const t = at - cell;
+    return [cell, (cell + 1) % cells, t * t * (3 - 2 * t)];
+  });
+  for (let y = 0; y < SIZE; y++) {
+    const [top, bottom, v] = axis[y];
+    for (let x = 0; x < SIZE; x++) {
+      const [left, right, u] = axis[x];
+      const a = corners[top * cells + left] + (corners[top * cells + right] - corners[top * cells + left]) * u;
+      const b = corners[bottom * cells + left] + (corners[bottom * cells + right] - corners[bottom * cells + left]) * u;
+      out[y * SIZE + x] += (a + (b - a) * v) * amount;
+    }
+  }
 }
 
 /** The numbers of the picture, four for each point. */
 export function hills() {
-  const big = [8, 16, 32, 64].map((cells, k) => octave(cells, 11 + k));
-  const fine = octave(128, 31);
-  const height = new Float32Array(SIZE * SIZE);
-  for (let i = 0; i < height.length; i++) {
-    const [x, y] = [i % SIZE, Math.floor(i / SIZE)];
-    height[i] = big.reduce((sum, wave, k) => sum + wave(x, y) * 0.5 ** (k + 1), 0) / 0.9375;
-  }
+  const height = new Float64Array(SIZE * SIZE);
+  const fine = new Float64Array(SIZE * SIZE);
+  [8, 16, 32, 64].forEach((cells, k) => addWaves(height, cells, 11 + k, 0.5 ** (k + 1) / 0.9375));
+  addWaves(fine, 128, 31, 1);
   const data = new Uint8Array(height.length * 4);
-  const at = (x, y) => height[wrap(y, SIZE) * SIZE + wrap(x, SIZE)];
-  for (let i = 0; i < height.length; i++) {
-    const [x, y] = [i % SIZE, Math.floor(i / SIZE)];
-    const slope = (d) => 128 + Math.max(-127, Math.min(127, d * 1100));
-    data.set([height[i] * 255, slope(at(x - 1, y) - at(x + 1, y)), slope(at(x, y - 1) - at(x, y + 1)), fine(x, y) * 255], i * 4);
+  const last = SIZE - 1;
+  const slope = (d) => 128 + Math.max(-127, Math.min(127, d * 1100));
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      const i = y * SIZE + x;
+      // The neighbours, going around the edges.
+      const across = height[y * SIZE + ((x - 1) & last)] - height[y * SIZE + ((x + 1) & last)];
+      const along = height[((y - 1) & last) * SIZE + x] - height[((y + 1) & last) * SIZE + x];
+      data[i * 4] = height[i] * 255;
+      data[i * 4 + 1] = slope(across);
+      data[i * 4 + 2] = slope(along);
+      data[i * 4 + 3] = fine[i] * 255;
+    }
   }
   return data;
 }
