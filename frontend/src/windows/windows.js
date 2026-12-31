@@ -39,6 +39,13 @@ const play = (el, frames, duration, easing = 'ease-out') => {
 
 export const isWindow = (id) => Object.hasOwn(VIEWS, id);
 
+const pen = document.createElement('canvas').getContext('2d');
+/** How wide the name of a section is, for each pixel of its size. The letters of each system have their own width. */
+function wideOf(name) {
+  pen.font = `700 100px ${getComputedStyle(title).fontFamily}`;
+  return pen.measureText(name).width / 100;
+}
+
 /** The top of the window has the name, the icon and the colour of its section. */
 function dress(id) {
   const [dark, light] = COLOURS[id];
@@ -48,8 +55,7 @@ function dress(id) {
   win.style.setProperty('--light', light);
   win.setAttribute('aria-label', name);
   title.textContent = name;
-  // Long names get smaller letters on phones.
-  title.style.setProperty('--letters', name.length);
+  title.style.setProperty('--wide', wideOf(name));
   win.querySelector('.win-icon').replaceChildren(iconPicture(id, 84));
 }
 

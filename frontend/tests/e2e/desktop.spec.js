@@ -65,17 +65,24 @@ for (const [width, height] of [[1366, 600], [1024, 480], [844, 390]]) {
 }
 
 for (const lang of ['en', 'ca', 'es']) {
-  test(`the taskbar and the name of each section fit on a small phone (${lang})`, async ({ page }) => {
+  test(`the taskbar and the name of each section fit on phones (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
-    await open(page, 'cv', lang);
+    await open(page, 'about', lang);
+    // Each system has its own letters. These are the widest of the usual ones.
+    await page.addStyleTag({ content: ":root { --font: Verdana, 'DejaVu Sans', sans-serif !important; }" });
     expect(await page.locator('#bar').evaluate((bar) => bar.scrollWidth)).toBeLessThanOrEqual(320);
-    // Where things are in the window, also while it is still moving.
-    const close = await page.locator('.win-close').evaluate((button) => button.offsetLeft);
-    for (const section of SECTIONS) {
+    for (const section of [...SECTIONS.slice(1), 'about']) {
       await page.evaluate((id) => document.querySelector(`#menu a[href="#/${id}"]`).click(), section);
       await expect(page.getByRole('dialog')).toHaveAttribute('data-section', section);
-      const wide = await page.locator('.win h2').evaluate((h2) => h2.offsetLeft + h2.scrollWidth);
-      expect(wide, section).toBeLessThanOrEqual(close);
+      for (const [width, height] of [[320, 640], [390, 844]]) {
+        await page.setViewportSize({ width, height });
+        // Where things are in the window, also while it is still moving.
+        const [ends, close] = await page.locator('.win-head').evaluate((head) => {
+          const name = head.querySelector('h2');
+          return [name.offsetLeft + name.scrollWidth, head.querySelector('.win-close').offsetLeft];
+        });
+        expect(ends, `${section} on a screen of ${width}`).toBeLessThanOrEqual(close);
+      }
     }
   });
 }
