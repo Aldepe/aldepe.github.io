@@ -149,6 +149,12 @@ export async function closeWindow() {
 
 win.querySelector('.win-close').addEventListener('click', closeWindow);
 
+// The part of a section that moves with the keys, like the projects, hears them from anywhere in the window.
+win.addEventListener('keydown', (event) => {
+  const part = body.querySelector('[data-keys]');
+  if (part && !part.contains(event.target)) part.dispatchEvent(new KeyboardEvent('keydown', event));
+});
+
 // Escape closes the window, before anything else hears the key.
 window.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || current === null) return;

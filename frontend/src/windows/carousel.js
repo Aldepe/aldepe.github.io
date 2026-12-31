@@ -30,7 +30,7 @@ export function carousel(box, cards, describe) {
   // The last one goes before the first, so the first one starts in front with one at each side.
   const order = cards.map((_, i) => step(i, -1, total));
   box.innerHTML = `
-    <div class="flow rise" style="--i:0" role="group" aria-label="${escape(tr('sec.projects'))}" tabindex="0">${order.map((n) => `
+    <div class="flow rise" style="--i:0" role="group" aria-label="${escape(tr('sec.projects'))}" tabindex="0" data-keys>${order.map((n) => `
       <div class="flow-card"><img src="${cards[n].image}" alt="" loading="lazy" draggable="false"></div>`).join('')}
     </div>
     <div class="flow-go rise" style="--i:1">
@@ -105,10 +105,11 @@ export function carousel(box, cards, describe) {
   });
   row.addEventListener('scroll', turn, { passive: true });
   row.addEventListener('keydown', (event) => {
-    const to = { ArrowLeft: step(now, -1, total), ArrowRight: step(now, 1, total) }[event.key];
-    if (to === undefined) return;
+    const steps = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    // Together with another key they are for the browser: Alt and left goes back.
+    if (!steps || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
-    go(to);
+    go(step(now, steps, total));
   });
   box.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => go(step(now, Number(button.dataset.go), total))));
   items.forEach((item, i) => item.addEventListener('click', () => {

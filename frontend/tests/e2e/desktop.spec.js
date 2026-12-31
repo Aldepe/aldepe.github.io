@@ -136,6 +136,16 @@ test.describe('the carousel of projects', () => {
     await expect(title(page)).toHaveText('Habit-Tracker');
   });
 
+  test('moves with the arrow keys as soon as it opens, from anywhere in the window', async ({ page }) => {
+    await open(page, 'projects');
+    await expect(title(page)).toHaveText('Taverna');
+    await page.keyboard.press('ArrowRight');
+    await expect(title(page)).toHaveText('Poultry shop accounts');
+    await page.locator('.flow-what p').first().click();
+    await page.keyboard.press('ArrowLeft');
+    await expect(title(page)).toHaveText('Taverna');
+  });
+
   test('follows the finger', async ({ page }) => {
     await open(page, 'projects');
     // It has its place once there is one in front.
