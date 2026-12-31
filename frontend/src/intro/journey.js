@@ -55,6 +55,7 @@ export function cameraAt(t, tall) {
   return { ...shot(along(arrival(tall), t)), roll: Math.sin(clamp(t / 2.6) * Math.PI) * -0.2 };
 }
 
+// The way of the dragon while the camera arrives: the second, and the place.
 const LEAD = [
   [-0.4, [-10.6, 13.9, 46]], [0.35, [-7.6, 11.4, 36]], [1.05, [-2.6, 7.2, 22]], [1.65, [0.7, 3.9, 10]], [2.15, [0.9, 2.35, 2]],
   [2.7, [-1.2, 3.1, -5]], [3.4, [-8.5, 4.6, -5.5]], [4.1, [-14, 4.7, 1.5]], [4.8, [-14.6, 4.3, 8]], [5.6, [-11, 4.2, 13]],
