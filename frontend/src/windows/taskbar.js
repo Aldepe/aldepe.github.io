@@ -1,6 +1,6 @@
 // What the desktop's taskbar does (ADR-0017): the Start menu, a button back to the intro, the sound,
 // a yellow Contact button, the three languages and the clock. About me opens by itself the first time the desktop shows.
-import photoUrl from '../intro/assets/photo.webp';
+import avatarUrl from '../intro/assets/avatar.webp?no-inline';
 import { COLOURS, SECTIONS } from '../desktop/icons.js';
 import { armSound, sound, toggleSound } from '../intro/audio.js';
 import { LANGS, lang, setLang, t as tr } from '../intro/i18n.js';
@@ -18,7 +18,7 @@ bar.inert = true;
 bar.innerHTML = `
   <button type="button" class="start-button" aria-haspopup="true" aria-expanded="false" aria-controls="start-menu"><i class="start-orb"></i>${escape(tr('bar.start'))}</button>
   <nav id="start-menu" hidden aria-label="${escape(tr('bar.sections'))}">
-    <header><img src="${photoUrl}" alt=""><b>Álvaro Delgado</b></header>
+    <header><img src="${avatarUrl}" alt="" loading="lazy"><b>Álvaro Delgado</b></header>
     <ul>${SECTIONS.map((id, i) => `<li style="--i:${i}"><a href="#/${id}">${dot(id)}${escape(tr(`sec.${id}`))}</a></li>`).join('')}</ul>
     <footer><span>${escape(tr('bar.lang'))}</span><span class="langs">${langButtons()}</span></footer>
   </nav>

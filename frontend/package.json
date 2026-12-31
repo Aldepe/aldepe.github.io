@@ -5,6 +5,7 @@
   "scripts": {
     "bake": "node scripts/bake-hero.js",
     "bake:clouds": "node scripts/bake-clouds.js",
+    "bake:face": "node scripts/bake-face.js",
     "predev": "npm run bake",
     "dev": "vite",
     "prebuild": "npm run bake",
