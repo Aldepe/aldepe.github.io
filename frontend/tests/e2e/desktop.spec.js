@@ -64,6 +64,21 @@ for (const [width, height] of [[1366, 600], [1024, 480], [844, 390]]) {
   });
 }
 
+for (const lang of ['en', 'ca', 'es']) {
+  test(`the taskbar and the name of each section fit on a small phone (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await open(page, 'cv', lang);
+    expect(await page.locator('#bar').evaluate((bar) => bar.scrollWidth)).toBeLessThanOrEqual(320);
+    const close = await page.locator('.win-close').boundingBox();
+    for (const section of SECTIONS) {
+      await page.evaluate((id) => document.querySelector(`#menu a[href="#/${id}"]`).click(), section);
+      await expect(page.getByRole('dialog')).toHaveAttribute('data-section', section);
+      const wide = await page.locator('.win h2').evaluate((h2) => h2.offsetLeft + h2.scrollWidth);
+      expect(wide, section).toBeLessThanOrEqual(close.x);
+    }
+  });
+}
+
 test('the sound can be turned off, and it is remembered', async ({ page }) => {
   await open(page, 'contact');
   const sound = page.getByRole('button', { name: 'Sound' });

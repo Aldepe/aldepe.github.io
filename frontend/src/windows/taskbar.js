@@ -23,7 +23,7 @@ bar.innerHTML = `
     <footer><span>${escape(tr('bar.lang'))}</span><span class="langs">${langButtons()}</span></footer>
   </nav>
   <button type="button" class="bar-pill bar-intro" title="${escape(tr('bar.introTitle'))}">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>${escape(tr('bar.intro'))}</button>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>${escape(tr('bar.intro'))}</span></button>
   <button type="button" class="bar-pill bar-sound" aria-label="${escape(tr('bar.sound'))}" title="${escape(tr('bar.sound'))}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="sound-waves" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6a9 9 0 0 1 0 12"/><path class="sound-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <a class="aero sun bar-contact" href="#/contact">${escape(tr('bar.contact'))}</a>

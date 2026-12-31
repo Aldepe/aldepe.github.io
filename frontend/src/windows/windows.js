@@ -42,11 +42,14 @@ export const isWindow = (id) => Object.hasOwn(VIEWS, id);
 /** The top of the window has the name, the icon and the colour of its section. */
 function dress(id) {
   const [dark, light] = COLOURS[id];
+  const name = tr(`sec.${id}`);
   win.dataset.section = id;
   win.style.setProperty('--dark', dark);
   win.style.setProperty('--light', light);
-  win.setAttribute('aria-label', tr(`sec.${id}`));
-  title.textContent = tr(`sec.${id}`);
+  win.setAttribute('aria-label', name);
+  title.textContent = name;
+  // Long names get smaller letters on phones.
+  title.style.setProperty('--letters', name.length);
   win.querySelector('.win-icon').replaceChildren(iconPicture(id, 84));
 }
 
