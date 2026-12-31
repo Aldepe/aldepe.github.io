@@ -12,17 +12,21 @@ const when = ({ start, end, current }) => `${start} - ${current ? tr('win.now') 
 // Each block rises in a little after the one before.
 const rise = (i, name = '') => `class="${name} rise" style="--i:${i}"`;
 
-// Small line drawings for the contact cards.
+// Small line drawings for the cards.
 const SHAPES = {
   mail: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 7l9 6 9-6"/>',
   person: '<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/>',
   code: '<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>',
   pin: '<path d="M12 21s-6-6.2-6-11a6 6 0 0112 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
+  summit: '<path d="M2.5 19.5L9.6 8l4 6.2 2.4-3.4 5.5 8.7z"/><path d="M9.6 8V2.8l5 2-5 2"/>',
+  bulb: '<path d="M9.4 18.4h5.2M10.4 21.4h3.2"/><path d="M12 2.8a6 6 0 00-3.7 10.7c.8.7 1.2 1.4 1.2 2.4h5c0-1 .4-1.7 1.2-2.4A6 6 0 0012 2.8z"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="M16 8l-2.4 5.6L8 16l2.4-5.6z"/>',
 };
 const glyph = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SHAPES[name]}</svg>`;
 
 async function renderAbout(body) {
   const { basics, languages } = await load(`resume.${lang}`);
+  const [hello, ...more] = content.about;
   body.innerHTML = `
     <figure ${rise(0, 'about-photo')}><img src="${aboutPhoto}" alt=""></figure>
     <div ${rise(1, 'about-head')}>
@@ -30,9 +34,13 @@ async function renderAbout(body) {
       <p class="about-role">${escape(basics.headline)}</p>
       <p class="about-city">${escape(basics.city)}</p>
     </div>
-    ${content.about.map((text, i) => `<p ${rise(i + 2, 'about-text')}>${escape(text)}</p>`).join('')}
-    <p ${rise(content.about.length + 2)}>${languages.map((l) => `<span class="chip">${escape(l.language)} · ${escape(l.fluency)}</span>`).join(' ')}</p>
-    <p ${rise(content.about.length + 3, 'about-links')}>
+    <p ${rise(2, 'about-text')}>${escape(hello)}</p>
+    <ul class="traits">
+      ${content.traits.map(([shape, name, text], i) => `<li ${rise(i + 3, `trait ${shape}`)}><i>${glyph(shape)}</i><h4>${escape(name)}</h4><p>${escape(text)}</p></li>`).join('')}
+    </ul>
+    ${more.map((text, i) => `<p ${rise(i + 6, 'about-text')}>${escape(text)}</p>`).join('')}
+    <p ${rise(more.length + 6)}>${languages.map((l) => `<span class="chip">${escape(l.language)} · ${escape(l.fluency)}</span>`).join(' ')}</p>
+    <p ${rise(more.length + 7, 'about-links')}>
       <a class="aero" href="#/cv">${escape(tr('about.more'))}</a>
       <a class="aero sun" href="#/contact">${escape(tr('bar.contact'))}</a>
     </p>`;

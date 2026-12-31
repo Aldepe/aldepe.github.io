@@ -33,3 +33,4 @@ Each file explains one decision: the problem, the options I looked at, what I ch
 | [0027](0027-open-air-intro.md) | The intro happens on an island in the open air |
 | [0028](0028-brighter-desktop.md) | A brighter desktop, painted by the graphics card, and projects in a carousel |
 | [0029](0029-shorter-loading.md) | A shorter loading screen for the intro, by changing the order of the work |
+| [0030](0030-what-i-am-like.md) | What I am like: three cards in About me, each with a fact |

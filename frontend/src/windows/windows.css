@@ -77,6 +77,28 @@
 .about-city::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--leaf); box-shadow: 0 0 0 3px rgb(142 224 103 / 35%); }
 .about-text { margin: 14px 0 0; font-size: 16px; line-height: 1.6; }
 .about-text:first-of-type { font-size: 18px; }
+/* What I am like: three cards, each with its drawing coming out at the top. */
+.traits { list-style: none; margin: 38px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.trait {
+  --dark: #0b7fcf; --light: #6fdcff;
+  position: relative; padding: 32px 14px 14px; text-align: center; border-radius: 18px; border: 1px solid #b9e3f5;
+  background: linear-gradient(#fff, #e9f8ff); box-shadow: 0 8px 20px rgb(6 58 85 / 13%);
+}
+.trait.summit { --dark: #1c8a24; --light: #9be86a; }
+.trait.bulb { --dark: #e08700; --light: #ffd94a; }
+.trait i {
+  position: absolute; left: 50%; top: -26px; display: grid; place-items: center; width: 50px; height: 50px; margin-left: -25px;
+  border-radius: 16px; border: 2px solid #fff; box-shadow: 0 6px 14px rgb(6 58 85 / 32%);
+  background: linear-gradient(rgb(255 255 255 / 70%), rgb(255 255 255 / 8%) 50%, transparent 51%), linear-gradient(var(--light), var(--dark));
+}
+.trait svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgb(3 40 64 / 45%)); }
+.trait h4 { margin: 0; font: 700 17px var(--font); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.trait p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: #23566e; }
+@media (max-width: 600px) {
+  .traits { grid-template-columns: 1fr; gap: 10px; margin-top: 16px; }
+  .trait { display: grid; grid-template-columns: 50px 1fr; column-gap: 14px; align-items: center; padding: 12px 14px; text-align: left; }
+  .trait i { position: static; margin: 0; grid-row: span 2; }
+}
 .about-links a.aero { display: inline-block; margin: 8px 8px 0 0; padding: 7px 18px; font-weight: 600; text-decoration: none; color: #fff; }
 
 /* The path up the hill, inside the CV */

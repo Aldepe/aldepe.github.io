@@ -41,6 +41,12 @@ test('every icon opens its section, with its name and its colour', async ({ page
   expect(colours.size).toBe(SECTIONS.length);
 });
 
+test('what I am like is in sight on a laptop as soon as About me opens', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 650 });
+  await open(page, 'about');
+  for (const name of ['Perseverance', 'Imagination', 'Curiosity']) await expect(page.getByRole('heading', { name })).toBeInViewport({ ratio: 1 });
+});
+
 test('when sections are opened quickly the last one stays', async ({ page }) => {
   await open(page, 'about');
   await page.evaluate(() => ['cv', 'projects', 'contact'].forEach((id) => document.querySelector(`#menu a[href="#/${id}"]`).click()));

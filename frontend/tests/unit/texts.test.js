@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
+import { CONTENT } from '../../src/windows/content.js';
+
+vi.mock('../../src/intro/i18n.js', () => ({ lang: 'en' }));
 
 // i18n.js only gives the texts of one language, so the keys are read from the file itself.
 const source = readFileSync(new URL('../../src/intro/i18n.js', import.meta.url), 'utf8');
@@ -11,6 +14,15 @@ test('every text is in the three languages', () => {
   expect(keys('en').length).toBeGreaterThan(50);
   expect(keys('ca')).toEqual(keys('en'));
   expect(keys('es')).toEqual(keys('en'));
+});
+
+test.each(['ca', 'es'])('the sections in %s have the same parts as in English', (code) => {
+  const shape = ({ about, traits, looking }) => ({
+    about: about.length,
+    traits: traits.map(([drawing, ...texts]) => [drawing, texts.length]),
+    looking: [looking.roles.length, looking.modes.length, looking.places.length],
+  });
+  expect(shape(CONTENT[code])).toEqual(shape(CONTENT.en));
 });
 
 const resume = (suffix) => JSON.parse(readFileSync(new URL(`../../../data/resume${suffix}.json`, import.meta.url), 'utf8'));
