@@ -50,3 +50,22 @@ The cards were also what turned, so the place to stop changed while the row move
 **Chosen.** The second one. The finger works as in any other page and there is less code to look after.
 Each card has its own perspective, from the middle of the row. With one 3D space for all of them, the
 pictures were blurred on phones.
+
+## The page stopped for a second while the graphics card was busy
+
+**Symptom.** While the intro loaded, the page did nothing for about a second, always in a different place. Moving
+code around only moved the stop to another line.
+
+**Cause.** Most orders to WebGL are left for later, but some are questions, like `getUniformLocation` or the size of
+a canvas after changing it. The page waits for the answer, and the graphics card answers when it ends what it was
+doing: preparing the big programs of the scene. Asking whether a program is ready was one of those questions too,
+because `KHR_parallel_shader_compile` was turned on after linking and not before.
+
+**Options.**
+- Ask everything before giving it work. It cannot be done: a program answers only when it is ready.
+- Ask nothing until everything has ended.
+- Not need the answers.
+
+**Chosen.** The last one where it could be done: the background gets its values in one block, that is always in the
+first place, and its canvas does not change size until it is going to be seen. The scene asks at the end, with
+everything ready. The extension is turned on before linking.
