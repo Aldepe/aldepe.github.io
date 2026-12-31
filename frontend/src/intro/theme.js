@@ -78,26 +78,25 @@ export const PLACES = {
   },
 };
 
-// The desktop at each time of day (ADR-0024). Sky: colour and height of each stop. Light: the sun or
-// the moon, with its place, its glow and, if it has a sharp edge, its radius. Hills: far and near.
+// The background of the desktop at each time of day (ADR-0024 and ADR-0028), as it is seen.
+// - sun: the sun or the moon. Its place from the middle, as part of the width and of the height, and how much it shines.
+// - hills: the edge of each one, that gets the light, and what is under it.
+// - stars: how much they are seen. By day there are none.
 export const WALLPAPERS = {
   day: {
-    sky: [[PALETTE.blue, 0], [PALETTE.sky, 0.45], [PALETTE.aqua, 0.7]],
-    light: { x: 0.82, y: 0.14, radius: 0, color: '#ffffff', glow: ['rgba(255,255,255,0.95)', 'rgba(255,243,168,0.55)', 'rgba(255,255,255,0)'], reach: 0.45 },
-    stars: 0, ribbons: 1, cloud: 'rgba(255,255,255,0.9)', edge: 'rgba(255,255,255,0.6)',
-    hills: [[PALETTE.leaf, PALETTE.green], ['#b5f08f', PALETTE.leaf]],
+    sky: { top: '#0b7fcf', middle: '#3dbcf0', low: '#c9f4ff' }, sun: { x: 0.3, y: 0.3, color: '#fffae0', power: 1 },
+    cloud: { light: '#ffffff', shade: '#9fd0ee' }, ribbons: ['#ffffff', '#9ff0ff', '#c8ffd0'], stars: 0,
+    hills: { far: ['#8ee067', '#2f9c1c'], middle: ['#a6ec72', '#3fae1e'], near: ['#b9f26c', '#4db522'] },
   },
   sunset: {
-    sky: [[PALETTE.deep, 0], ['#5fb0c8', 0.3], [PALETTE.sunLight, 0.5], [PALETTE.sun, 0.66]],
-    light: { x: 0.8, y: 0.47, radius: 0.055, color: PALETTE.sunLight, glow: ['rgba(255,255,255,0.9)', 'rgba(255,210,58,0.6)', 'rgba(255,210,58,0)'], reach: 0.5 },
-    stars: 0, ribbons: 0.8, cloud: 'rgba(255,243,200,0.8)', edge: 'rgba(255,243,168,0.7)',
-    hills: [['#5aa84a', '#2c7a1c'], ['#86c25f', '#4a9a35']],
+    sky: { top: '#2f5f9e', middle: '#f08f7a', low: '#ffe29a' }, sun: { x: 0.3, y: 0.06, color: '#ffc76b', power: 1.05 },
+    cloud: { light: '#ffe3c4', shade: '#c77f96' }, ribbons: ['#fff0b8', '#ffb0a0', '#ffe27a'], stars: 0.15,
+    hills: { far: ['#b4b950', '#3f7022'], middle: ['#c3c654', '#4d8029'], near: ['#cbd45e', '#568c2e'] },
   },
   night: {
-    sky: [['#04263a', 0], [PALETTE.deep, 0.75]],
-    light: { x: 0.8, y: 0.22, radius: 0.045, color: '#f4fbff', glow: ['rgba(244,251,255,0.5)', 'rgba(191,241,255,0.2)', 'rgba(191,241,255,0)'], reach: 0.3 },
-    stars: 90, ribbons: 0.35, cloud: 'rgba(191,225,240,0.22)', edge: 'rgba(191,241,255,0.3)',
-    hills: [['#1f6b3a', '#0d3f24'], ['#2c8048', '#155c31']],
+    sky: { top: '#020c1c', middle: '#0b3560', low: '#2a7a9c' }, sun: { x: 0.3, y: 0.28, color: '#bfe0ff', power: 0.7 },
+    cloud: { light: '#6fa8cc', shade: '#1a4468' }, ribbons: ['#5affc0', '#8a8bff', '#4ad8ff'], stars: 1,
+    hills: { far: ['#1f7a5a', '#06301f'], middle: ['#2a9a70', '#083a28'], near: ['#45c890', '#0c4a34'] },
   },
 };
 

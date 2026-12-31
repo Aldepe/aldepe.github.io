@@ -37,7 +37,7 @@ function backSections(grow) {
   return list;
 }
 
-export function createMonitor(screenTexture) {
+export function createMonitor(wallpaper, screenTexture) {
   const group = new THREE.Group();
   // It looks towards him, so its front is turned to -z.
   const body = new THREE.Group();
@@ -58,10 +58,12 @@ export function createMonitor(screenTexture) {
   const border = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.width + 0.012, SCREEN.height + 0.012), new THREE.MeshBasicMaterial({ color: PALETTE.ink }));
   border.position.z = -0.0012;
   body.add(border);
-  const screen = new THREE.Mesh(
-    new THREE.PlaneGeometry(SCREEN.width, SCREEN.height),
-    new THREE.MeshBasicMaterial({ map: screenTexture, toneMapped: false }),
-  );
+  // The background of the desktop, and in front of it the icons and the windows.
+  const sheet = new THREE.PlaneGeometry(SCREEN.width, SCREEN.height);
+  const screen = new THREE.Group();
+  const front = new THREE.Mesh(sheet, new THREE.MeshBasicMaterial({ map: screenTexture, toneMapped: false, transparent: true, depthWrite: false }));
+  front.position.z = 0.0004;
+  screen.add(new THREE.Mesh(sheet, new THREE.MeshBasicMaterial({ map: wallpaper, toneMapped: false })), front);
   body.add(screen);
 
   // Power light, sunk in the frame.
@@ -93,7 +95,10 @@ export function createMonitor(screenTexture) {
 
   return {
     group,
-    screen,
+    /** How much of the icons and the windows is seen. */
+    show(amount) {
+      front.material.opacity = amount;
+    },
     /** Gives the screen the proportions of the window, and the frame around it follows. */
     fit(aspect) {
       const wide = THREE.MathUtils.clamp(aspect, 0.42, 2.4) * SCREEN.height;

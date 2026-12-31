@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { chance } from './world/shape.js';
 import { GLASS } from './world/air.js';
 
-// What is seen after going through the screen: the desktop under the water, that calms down until it is
-// exactly the page. Its colours are the final ones, so nobody notices when the page takes its place.
+// What is seen after going through the screen: the background of the desktop under the water, that calms down
+// until it is exactly the page. Its colours are the final ones, so nobody notices when the page takes its place.
 
 /** How many seconds it lasts. */
 export const DIVE = 1.5;

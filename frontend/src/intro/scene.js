@@ -9,23 +9,23 @@ import { createWorld, loadClouds } from './world/world.js';
 import { ARRIVAL, cameraAt, dragonAt, diveShot, restShot } from './journey.js';
 import { createGlow } from './glow.js';
 import { createDive, DIVE } from './dive.js';
-import { toggleSound, play, armSound, sound } from './audio.js';
+import { toggleSound, play, sound } from './audio.js';
 import { say, placeBubble, hideBubble, shout, confetti } from './fx.js';
 import { createChair } from './chair.js';
-import { periodOf } from './time.js';
 import { createMonitor, SCREEN } from './monitor.js';
 import { createLight } from './light.js';
 import { createMirror, MIRRORED } from './mirror.js';
 import { aimHand, pointAt, restTargets, lapTargets } from './rig.js';
 import { addOutlines, SHARED, useSimpleMaterials } from './materials.js';
-import { drawDesktop, createDesktopState, layout, CODE_LENGTH, ICONS } from './desktop.js';
+import { drawScreen, createScreenState, CODE_LENGTH } from './screen.js';
+import { fitWallpaper, period, showDesktop, wallpaper } from '../desktop/desktop.js';
 import { t as tr, lang, setLang, comesFromLanguage, LANGS, LANG_NAMES, GREETINGS } from './i18n.js';
 import { PALETTE } from './theme.js';
 import './intro.css';
 
 const params = new URLSearchParams(location.search);
 
-// The intro lives in its own layer over the site. The desktop icons lead to the sections.
+// The intro lives in its own layer over the site.
 const root = document.createElement('div');
 root.id = 'intro';
 // The name comes in letter by letter, but it is read as one.
@@ -43,16 +43,10 @@ root.innerHTML = `
   </div>
   <button id="cv" class="aero" type="button">${tr('cv')}</button>
   <button id="sound" class="aero${sound.on ? ' green' : ''}" type="button">${tr(sound.on ? 'sound.on' : 'sound.off')}</button>
-  <nav id="menu" aria-label="AldepeOS">
-    <canvas id="desktop" aria-hidden="true"></canvas>
-    ${ICONS.map((id) => `<a href="#/${id}">${tr(`sec.${id}`)}</a>`).join('')}
-  </nav>
   <div id="boot"><p class="logo">AldepeOS</p><div class="bar"><i></i></div><p>${tr('loading')}</p></div>`;
 document.body.append(root);
-document.documentElement.lang = lang;
 
 const stage = document.getElementById('stage');
-const page = document.getElementById('menu');
 const start = document.getElementById('start');
 const who = document.getElementById('who');
 const cvButton = document.getElementById('cv');
@@ -66,7 +60,7 @@ const dpr = Math.min(window.devicePixelRatio || 1, light ? 1.5 : 2);
 // Without WebGL there is no scene, and the site starts on the desktop. The same without a graphics card,
 // as in the virtual desktops of some companies: each frame would take seconds.
 let renderer = null;
-try {
+if (wallpaper) try {
   // With the glow the edges are smoothed before they get to the canvas (glow.js).
   renderer = new THREE.WebGLRenderer({ antialias: light, failIfMajorPerformanceCaveat: true, preserveDrawingBuffer: import.meta.env.DEV && params.has('debug') });
   renderer.setPixelRatio(dpr);
@@ -76,22 +70,25 @@ try {
   console.warn('No WebGL, the intro is skipped.', error);
 }
 
-// Day, sunset or night, from the visitor's clock (or ?hora=13 to try).
-const hour = params.has('hora') ? Number(params.get('hora')) : new Date().getHours();
-const period = periodOf(hour);
-
-// The monitor shows the same picture as the page that replaces it at the end.
+/** A canvas that changes all the time, as a picture for the scene. */
+function moving(canvas) {
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  // Changing its colours on the way to the graphics card took 30 ms of every frame. three.js treats a
+  // video as it is and changes the colours later, in the material, which takes almost nothing.
+  texture.isVideoTexture = true;
+  texture.update = () => {};
+  return texture;
+}
+// The monitor has the background of the page, the same canvas that takes over at the end, and in front of it
+// what he is doing.
+const wallpaperTexture = wallpaper && moving(wallpaper.canvas);
 const screenCanvas = document.createElement('canvas');
 const screenCtx = screenCanvas.getContext('2d');
-const screenTexture = new THREE.CanvasTexture(screenCanvas);
-screenTexture.colorSpace = THREE.SRGBColorSpace;
-screenTexture.anisotropy = 8;
-// Changing its colours on the way to the graphics card took 30 ms of every frame. three.js treats a
-// video as it is and changes the colours later, in the material, which takes almost nothing.
-screenTexture.isVideoTexture = true;
-screenTexture.update = () => {};
-const desktop = createDesktopState(period);
-desktop.typed = 40;
+const screenTexture = moving(screenCanvas);
+const onScreen = createScreenState();
+onScreen.typed = 40;
 let nextScreen = 10;
 
 const scene = new THREE.Scene();
@@ -120,8 +117,8 @@ function build(pieces, photo, clouds) {
   desk = createDesk();
   world = createWorld(renderer, period, clouds, light);
   chair = createChair(pieces);
-  monitor = createMonitor(screenTexture);
-  dive = createDive(screenTexture);
+  monitor = createMonitor(wallpaperTexture, screenTexture);
+  dive = createDive(wallpaperTexture);
   // The one of the desk, as big as a hand, and the one that flies, as big as a horse.
   dragon = createDragon(pieces.dragon);
   dragon.group.visible = false;
@@ -179,30 +176,28 @@ function keepPace(delta) {
   pace = 1 / 60;
 }
 
-const pageCanvas = document.getElementById('desktop');
-const pageCtx = pageCanvas.getContext('2d');
-const links = [...page.querySelectorAll('a')];
+// From his chair the monitor is small: it does not need more pixels than these to the longest side.
+const MONITOR = 1280;
+const BEHIND = 720;
+let screenScale = 1;
 let width = 1;
 let height = 1;
 function resize() {
+  if (state === 'done') return;
   width = window.innerWidth;
   height = window.innerHeight;
   renderer?.setSize(width, height);
   camera.aspect = width / height;
   tall = THREE.MathUtils.clamp(1.25 - camera.aspect, 0, 1);
   rest = restShot(tall);
-  for (const c of [screenCanvas, pageCanvas]) {
-    c.width = Math.round(width * dpr);
-    c.height = Math.round(height * dpr);
-  }
-  screenTexture.dispose();
-  pageCanvas.style.width = `${width}px`;
-  pageCanvas.style.height = `${height}px`;
+  const longest = Math.max(width, height);
+  screenScale = Math.min(dpr, MONITOR / longest);
+  screenCanvas.width = Math.round(width * screenScale);
+  screenCanvas.height = Math.round(height * screenScale);
+  if (state === 'dive') fitWallpaper();
+  else wallpaper?.fit(width * (BEHIND / longest), height * (BEHIND / longest));
   monitor?.fit(camera.aspect);
   sharpen(sharp);
-  layout(width, height).icons.forEach((icon, i) => {
-    Object.assign(links[i].style, { left: `${icon.x}px`, top: `${icon.y}px`, width: `${icon.w}px`, height: `${icon.h}px` });
-  });
 }
 window.addEventListener('resize', resize);
 
@@ -212,46 +207,34 @@ const smooth01 = (t, a, b) => THREE.MathUtils.smoothstep(t, a, b);
 // "loading". "arrival": the camera comes down. "idle": he types, with a hello now and then. "dive": into the
 // screen and through the water. "done": the page.
 let state = 'loading';
+let loading = Promise.resolve();
 const clock = new THREE.Timer();
 
-function drawScreen(ctx) {
-  drawDesktop(ctx, width, height, dpr, now(), desktop);
+function refreshScreen() {
+  drawScreen(screenCtx, width, height, screenScale, now(), onScreen);
+  screenTexture.needsUpdate = true;
+}
+function refreshWallpaper() {
+  wallpaper.draw(now());
+  wallpaperTexture.needsUpdate = true;
 }
 
-// The taskbar and the first window wait a moment, so the desktop is seen first.
-let announceAt = Infinity;
-function announceDesktop() {
-  if (now() < announceAt) return;
-  announceAt = Infinity;
-  document.body.classList.add('desk-on');
-  window.dispatchEvent(new Event('aldepe:desktop'));
-}
-
+/** The end of the intro: the desktop takes over. skip is for who does not wait for it. */
 function showPage(skip = false) {
   if (state === 'done') return;
   state = 'done';
-  resize();
-  boot.classList.add('gone');
-  desktop.mode = 'desktop';
-  desktop.selected = 0;
-  announceAt = skip ? 0 : now() + 0.35;
-  drawScreen(pageCtx);
-  page.classList.add('on');
-  root.classList.add('done');
-  announceDesktop();
-  stage.style.display = 'none';
-  start.classList.add('gone');
-  who.classList.add('gone');
-  languages.classList.add('gone');
-  links[0].focus({ preventScroll: true });
   renderer?.setAnimationLoop(null);
-  const loop = () => {
-    drawScreen(pageCtx);
-    announceDesktop();
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
+  hideBubble();
+  root.classList.add('done');
+  // The icons come up first, and then the first window.
+  showDesktop(skip ? 0 : 450);
+  // The graphics card gets back the memory of the island, once nothing is being prepared.
+  loading.then(() => {
+    renderer?.dispose();
+    renderer?.forceContextLoss();
+  });
 }
+
 
 /** Sparks that fly out of the PRESS START text. */
 function burst() {
@@ -293,7 +276,8 @@ function beginDive() {
   play('chime');
   resetProps();
   state = 'dive';
-  desktop.mode = 'desktop';
+  // The screen is left with only its background, with as many pixels as the page.
+  resize();
   from.position.copy(view.position);
   from.target.copy(view.target);
   from.fov = view.fov;
@@ -345,7 +329,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.key.length !== 1) return;
   play('key');
-  if (desktop.mode === 'console') desktop.typed = Math.min(CODE_LENGTH, desktop.typed + 1);
+  if (onScreen.mode === 'console') onScreen.typed = Math.min(CODE_LENGTH, onScreen.typed + 1);
   word = (word + key).slice(-12);
   for (const [list, run] of WORDS) {
     if (list.some((x) => word.endsWith(x))) {
@@ -440,15 +424,11 @@ languages.addEventListener('click', (e) => {
   const code = e.target.closest('button')?.dataset.code;
   if (code && code !== lang) setLang(code);
 });
-armSound();
 const soundButton = document.getElementById('sound');
 soundButton.addEventListener('click', () => {
   const on = toggleSound();
   soundButton.textContent = tr(on ? 'sound.on' : 'sound.off');
   soundButton.classList.toggle('green', on);
-});
-links.forEach((link, i) => {
-  link.addEventListener('focus', () => (desktop.selected = i));
 });
 
 // --- His movements. ---
@@ -523,7 +503,7 @@ function typing(time, delta, busy = 0) {
       burstLeft--;
       if (state === 'idle') play('key');
       nextKey = time + 0.07 + Math.random() * 0.09;
-      if (desktop.mode === 'console') desktop.typed = Math.min(CODE_LENGTH, desktop.typed + 2);
+      if (onScreen.mode === 'console') onScreen.typed = Math.min(CODE_LENGTH, onScreen.typed + 2);
     }
   }
   // His back follows the hands a little.
@@ -887,8 +867,8 @@ function frame() {
   const time = clock.getElapsed();
   if (state === 'dive') {
     dived += passed;
-    drawScreen(screenCtx);
-    screenTexture.needsUpdate = true;
+    refreshWallpaper();
+    monitor.show(1 - smooth01(dived, 0, 0.4));
     if (dived > INTO) {
       if (dived - passed <= INTO) play('splash');
       const under = dived - INTO;
@@ -932,9 +912,9 @@ function frame() {
   // While waiting, the screen moves between the console, a team chat, a podcast and music.
   if (state === 'idle' && time > nextScreen) {
     const modes = ['console', 'chat', 'podcast', 'music'];
-    desktop.mode = modes[(modes.indexOf(desktop.mode) + 1) % modes.length];
-    desktop.sceneAt = now();
-    nextScreen = time + (desktop.mode === 'chat' ? 10 : 8);
+    onScreen.mode = modes[(modes.indexOf(onScreen.mode) + 1) % modes.length];
+    onScreen.sceneAt = now();
+    nextScreen = time + (onScreen.mode === 'chat' ? 10 : 8);
   }
   moveCamera(time, delta);
   if (window.intro?.hold) window.intro.hold();
@@ -948,9 +928,9 @@ function frame() {
   placeBubble((bubbleAt.x * 0.5 + 0.5) * width, (-bubbleAt.y * 0.5 + 0.5) * height);
 
   // From far away the monitor can go at half the pace.
-  if (state !== 'dive' && frames % 2) {
-    drawScreen(screenCtx);
-    screenTexture.needsUpdate = true;
+  if (state !== 'dive') {
+    if (frames % 2) refreshScreen();
+    else if (frames % 4 === 0) refreshWallpaper();
   }
   draw();
 }
@@ -992,10 +972,12 @@ async function loadScene() {
     await new Promise((resolve) => setTimeout(resolve));
     if (state === 'done') return;
     // Without the photo he gets a sculpted face.
-    const [pieces, photo, clouds] = await Promise.all([loadBaked(`./intro/${light ? 'hero-lite' : 'hero'}.bin`), loadFacePhoto().catch(() => null), loadClouds()]);
+    const [pieces, photo, clouds] = await Promise.all([loadBaked(`./intro/${light ? 'hero-lite' : 'hero'}.bin`), loadFacePhoto().catch(() => null), loadClouds(), wallpaper.ready]);
     if (state === 'done') return;
     build(pieces, photo, clouds);
     resize();
+    refreshWallpaper();
+    refreshScreen();
     await rehearse();
     if (state === 'done') return;
     state = 'arrival';
@@ -1011,13 +993,13 @@ async function loadScene() {
   }
 }
 if (!renderer || matchMedia('(prefers-reduced-motion: reduce)').matches) showPage(true);
-else loadScene();
+else loading = loadScene();
 
 // Test hooks, only while developing.
 if (import.meta.env.DEV && params.has('debug')) {
   window.intro = {
     get state() { return state; },
-    THREE, camera, clock, scene, desktop, swivel, renderer,
+    THREE, camera, clock, scene, onScreen, swivel, renderer,
     draw() { frames += 1; draw(); },
     get mirror() { return mirror; },
     get hero() { return hero; },
@@ -1035,7 +1017,7 @@ if (import.meta.env.DEV && params.has('debug')) {
   };
 }
 
-/** Goes straight to the desktop, without the intro. */
-export function showDesktop() {
+/** Goes straight to the desktop. */
+export function leave() {
   showPage(true);
 }

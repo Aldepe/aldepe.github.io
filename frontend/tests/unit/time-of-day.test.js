@@ -9,6 +9,6 @@ test('the day is split into day, sunset and night', () => {
   }
 });
 
-test('every hour has a desktop to draw', () => {
+test('every hour has a background', () => {
   for (let hour = 0; hour < 24; hour++) expect(WALLPAPERS[periodOf(hour)]).toBeDefined();
 });

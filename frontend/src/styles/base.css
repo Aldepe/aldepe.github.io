@@ -25,6 +25,23 @@ button:focus-visible {
   box-shadow: 0 0 0 2px var(--ink);
 }
 
+/* Glossy pill: the light top half and the shine are shared by every button. */
+.aero {
+  position: relative; overflow: hidden; cursor: pointer; color: #fff; border: 2px solid rgb(255 255 255 / 85%);
+  border-radius: 999px; text-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+  background: linear-gradient(var(--aqua), var(--sky) 48%, var(--blue) 52%, var(--sky));
+  box-shadow: 0 4px 14px rgb(6 58 85 / 35%), inset 0 0 6px rgb(255 255 255 / 60%);
+  transition: transform .15s, box-shadow .15s;
+}
+.aero::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 70%), transparent);
+  animation: shine 3.2s ease-in-out infinite;
+}
+.aero:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(6 58 85 / 40%), inset 0 0 8px rgb(255 255 255 / 80%); }
+.aero.green { background: linear-gradient(#d6f9c2, var(--leaf) 48%, var(--green) 52%, var(--leaf)); }
+@keyframes shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
