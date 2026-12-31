@@ -2,6 +2,7 @@
 import aboutPhoto from './assets/about.webp';
 import { content, RECOMMENDATIONS } from './content.js';
 import { FEATURED, PRIVATE, UNIVERSITY, picture, titleOf } from './projects.js';
+import { carousel } from './carousel.js';
 import { pathHtml, wirePath } from './path.js';
 import { load } from '../api.js';
 import { lang, t as tr } from '../intro/i18n.js';
@@ -142,33 +143,21 @@ async function renderCv(body) {
   wirePath(body, cv);
 }
 
-/** One project as a card. Without links when its code is private. */
-function projectCard({ name, title, description, chips, note, live, url, web }, i) {
-  const img = picture(name);
-  const image = `<img src="${img}" alt="" loading="lazy">`;
-  const link = live ?? url;
-  return `
-    <article ${rise(i, 'project')}>
-      ${!img ? '' : link
-        ? `<a class="project-shot" tabindex="-1" aria-hidden="true" href="${escape(link)}" target="_blank" rel="noopener">${image}</a>`
-        : `<span class="project-shot">${image}</span>`}
-      <div class="project-text">
-        <h4>${escape(title)}</h4>
-        <p>${escape(description ?? '')}</p>
-        <p class="project-foot">
-          ${chips.map((chip) => `<span class="chip">${escape(chip)}</span>`).join(' ')}
-          <span class="muted">${escape(note)}</span>
-        </p>
-        ${link ? `<p class="project-links">
-          ${live ? `<a class="aero sun" href="${escape(live)}" target="_blank" rel="noopener">${escape(tr('projects.live'))}</a>` : ''}
-          <a class="aero" href="${escape(url)}" target="_blank" rel="noopener">${escape(tr(web ? 'projects.codeApi' : 'projects.code'))}</a>
-          ${web ? `<a class="aero" href="${escape(web.url)}" target="_blank" rel="noopener">${escape(tr('projects.codeWeb'))}</a>` : ''}
-        </p>` : ''}
-      </div>
-    </article>`;
-}
+/** What is said about a project. Without links when its code is private. */
+const projectText = ({ title, description, chips, note, live, url, web }) => `
+  <h3>${escape(title)}</h3>
+  <p>${escape(description ?? '')}</p>
+  <p class="project-foot">
+    ${chips.map((chip) => `<span class="chip">${escape(chip)}</span>`).join(' ')}
+    <span class="muted">${escape(note)}</span>
+  </p>
+  ${live || url ? `<p class="project-links">
+    ${live ? `<a class="aero sun" href="${escape(live)}" target="_blank" rel="noopener">${escape(tr('projects.live'))}</a>` : ''}
+    <a class="aero" href="${escape(url)}" target="_blank" rel="noopener">${escape(tr(web ? 'projects.codeApi' : 'projects.code'))}</a>
+    ${web ? `<a class="aero" href="${escape(web.url)}" target="_blank" rel="noopener">${escape(tr('projects.codeWeb'))}</a>` : ''}
+  </p>` : ''}`;
 
-/** My projects: the main ones as cards with a picture, the university ones as a short list. */
+/** My projects: the main ones in a carousel, the university ones as a short list. */
 async function renderProjects(body) {
   const repos = await load(`code/repositories.${lang}`);
   if (!repos.length) {
@@ -191,17 +180,17 @@ async function renderProjects(body) {
     ];
   });
   const university = UNIVERSITY.filter((name) => byName.has(name)).map((name) => byName.get(name));
-  body.innerHTML = `
-    <p ${rise(0, 'contact-lead')}>${escape(tr('projects.lead'))}</p>
-    ${cards.map((card, i) => projectCard(card, i + 1)).join('')}
+  carousel(body, cards.map((card) => ({ ...card, image: picture(card.name), link: card.live ?? card.url })), projectText);
+  body.insertAdjacentHTML('beforeend', `
+    <p ${rise(3, 'project-lead')}>${escape(tr('projects.lead'))}</p>
     ${university.length ? `
-    <section ${rise(cards.length + 1, 'project-uni')}>
+    <section ${rise(4, 'project-uni')}>
       <h4>${escape(tr('projects.uni'))}</h4>
       <ul>${university.map((r) => `
         <li><a href="${escape(r.url)}" target="_blank" rel="noopener">${escape(r.name.replace(/_/g, ' '))}</a>
           ${r.language ? `<span class="chip">${escape(r.language)}</span>` : ''}
           <span>${escape(r.description ?? '')}</span></li>`).join('')}</ul>
-    </section>` : ''}`;
+    </section>` : ''}`);
 }
 
 const LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT'];

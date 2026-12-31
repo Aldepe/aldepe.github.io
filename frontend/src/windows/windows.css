@@ -158,18 +158,29 @@ a.aero.looking-go { display: inline-block; margin-top: 16px; padding: 8px 22px; 
 .cv-skills dd { margin: 0; }
 @media (max-width: 600px) { .cv-skills { grid-template-columns: 1fr; } .cv-job-top { flex-direction: column; gap: 4px; } }
 
-/* Projects */
-.project {
-  display: grid; grid-template-columns: 280px 1fr; gap: 16px; margin: 0 0 16px; padding: 12px; border-radius: 14px;
-  border: 1px solid #cdeefa; background: linear-gradient(#ffffff, #eaf8fe);
-  box-shadow: 0 2px 8px rgb(0 70 120 / 8%); transition: transform .25s, box-shadow .25s;
-}
-.project:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(0 70 120 / 16%); }
-.project-shot { display: block; overflow: hidden; border-radius: 10px; border: 1px solid #b9e3f5; align-self: start; aspect-ratio: 16 / 10; background: #0b1320; }
-.project-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform .6s ease; }
-.project:hover .project-shot img { transform: scale(1.06); }
-.win-body .project h4 { margin: 0 0 6px; font-size: 16px; letter-spacing: .02em; text-transform: none; }
-.project p { margin: 0 0 8px; }
+/* Projects: a row of pictures that turn, and under it what is said about the one in front */
+.flow { display: flex; align-items: center; overflow: auto hidden; scroll-snap-type: x mandatory; perspective: 900px; margin: -8px calc(var(--edge) * -1) 0; padding: 18px 0 62px; scrollbar-width: none; outline: none; }
+.flow::-webkit-scrollbar { display: none; }
+/* So the first and the last can be in the middle too. */
+.flow::before, .flow::after { content: ''; flex: 0 0 calc(50% - var(--card) / 2); }
+.view { --card: min(420px, 72vw, 54vh); }
+.flow-card { flex: 0 0 var(--card); scroll-snap-align: center; padding: 0 6px; cursor: pointer; will-change: transform; }
+.flow-card.front:not(.opens) { cursor: default; }
+.flow-card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 14px; border: 3px solid #fff; background: #0b1320; box-shadow: 0 16px 36px rgb(6 58 85 / 42%); -webkit-box-reflect: below 6px linear-gradient(transparent 74%, rgb(0 0 0 / 30%)); }
+.flow-card.front img { box-shadow: 0 18px 44px rgb(6 58 85 / 48%), 0 0 0 2px var(--sky), 0 0 34px rgb(95 208 242 / 70%); }
+.flow:focus-visible .front img { box-shadow: 0 0 0 4px var(--ink), 0 0 34px rgb(95 208 242 / 70%); }
+.flow-go { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: -46px; }
+.flow-go button { display: grid; place-items: center; width: 44px; height: 44px; }
+.flow-go svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.flow-dots { display: flex; gap: 6px; }
+.flow-dots i { width: 9px; height: 9px; border-radius: 6px; background: #a3d6ea; transition: width .25s; }
+.flow-dots i.on { width: 26px; background: linear-gradient(var(--sky), var(--blue)); }
+.flow-what { max-width: 640px; min-height: 226px; margin: 10px auto 0; text-align: center; }
+.flow-what h3 { margin: 0 0 4px; font: 700 26px var(--font); }
+.flow-what p { margin: 0 0 8px; }
+.flow-what .project-foot { justify-content: center; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.project-lead { margin-top: 10px; padding-top: 16px; border-top: 1px solid #d6eef8; }
 .project-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .win-body .project-foot .muted { display: inline; }
 .project-links a.aero { display: inline-block; margin: 2px 8px 0 0; padding: 6px 16px; font-size: 14px; font-weight: 600; text-decoration: none; color: #fff; }
@@ -177,7 +188,6 @@ a.aero.looking-go { display: inline-block; margin-top: 16px; padding: 8px 22px; 
 .project-uni li { padding: 8px 0; border-top: 1px solid #d6eef8; }
 .project-uni li a { font-weight: 600; margin-right: 6px; }
 .project-uni li > span:last-child { display: block; margin-top: 2px; font-size: 14px; }
-@media (max-width: 640px) { .project { grid-template-columns: 1fr; } }
 
 /* Technologies */
 .tech-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; align-items: start; }
@@ -278,6 +288,5 @@ body:not(.desk-on) #bar { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .project, .project-shot img { transition: none; transform: none !important; }
   .rise, .about-photo img, .looking-dot, .tech-bar i, .bar-contact, #start-menu, #start-menu li { animation: none; }
 }
